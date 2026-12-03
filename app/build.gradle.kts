@@ -4,7 +4,23 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val persistentDebugKeystore = System.getenv("STROBINSKI_DEBUG_KEYSTORE_PATH")
+val persistentDebugStorePassword = System.getenv("STROBINSKI_DEBUG_STORE_PASSWORD")
+val persistentDebugKeyAlias = System.getenv("STROBINSKI_DEBUG_KEY_ALIAS")
+val persistentDebugKeyPassword = System.getenv("STROBINSKI_DEBUG_KEY_PASSWORD")
+
 android {
+    signingConfigs {
+        if (!persistentDebugKeystore.isNullOrBlank()) {
+            create("persistentDebug") {
+                storeFile = file(persistentDebugKeystore)
+                storePassword = persistentDebugStorePassword ?: "android"
+                keyAlias = persistentDebugKeyAlias ?: "androiddebugkey"
+                keyPassword = persistentDebugKeyPassword ?: "android"
+            }
+        }
+    }
+
     namespace = "com.mamefan1945.strobinski"
     compileSdk = 36
 
@@ -18,6 +34,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (!persistentDebugKeystore.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("persistentDebug")
+            }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
