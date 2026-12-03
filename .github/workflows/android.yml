@@ -46,11 +46,10 @@ jobs:
             echo "STROBINSKI_DEBUG_STORE_PASSWORD=android" >> "$GITHUB_ENV"
             echo "STROBINSKI_DEBUG_KEY_PASSWORD=android" >> "$GITHUB_ENV"
             echo "Persistent Strobinski debug signing key loaded."
-          elif [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            echo "Secret unavailable to pull requests; using a temporary CI debug key."
           else
-            echo "::error::Missing repository Actions secret ANDROID_DEBUG_KEYSTORE_BASE64. Add the generated Strobinski keystore as instructed in README.md."
-            exit 1
+            echo "ANDROID_DEBUG_KEYSTORE_BASE64 is not configured."
+            echo "Building with Gradle temporary signing; this APK cannot update an install signed with the persistent key."
+            echo "STROBINSKI_TEMP_SIGNING=true" >> "$GITHUB_ENV"
           fi
 
       - name: Run unit tests
@@ -62,7 +61,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: Strobinski-debug-${{ github.run_number }}-${{ github.sha }}
+          name: Strobinski-debug-${{ github.run_number }}-${{ github.sha }}${{ env.STROBINSKI_TEMP_SIGNING == 'true' && '-TEMP-SIGNING' || '' }}
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
