@@ -29,7 +29,8 @@ class AudioPitchEngine(
 
     fun start() {
         if (!running.compareAndSet(false, true)) return
-        worker = thread(name = "Strobinski-Audio", priority = Process.THREAD_PRIORITY_AUDIO) {
+        worker = thread(name = "Strobinski-Audio") {
+            try { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO) } catch (_: SecurityException) { }
             captureLoop()
         }
     }
