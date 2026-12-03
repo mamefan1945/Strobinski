@@ -70,9 +70,11 @@ class YinPitchDetector(
             candidate = best
         }
 
-        val left = cmnd[maxOf(minTau, candidate - 1)]
-        val center = cmnd[candidate]
-        val right = cmnd[minOf(maxTau, candidate + 1)]
+        // Interpolate the raw difference-function trough rather than the CMND
+        // trough. This avoids a measurable bias around common guitar frequencies.
+        val left = difference[maxOf(minTau, candidate - 1)]
+        val center = difference[candidate]
+        val right = difference[minOf(maxTau, candidate + 1)]
         val denominator = left - 2.0 * center + right
         val shift = if (abs(denominator) > 1e-12) {
             (0.5 * (left - right) / denominator).coerceIn(-1.0, 1.0)
