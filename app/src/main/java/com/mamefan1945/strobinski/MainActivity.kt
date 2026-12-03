@@ -1,0 +1,234 @@
+package com.mamefan1945.strobinski
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.withFrameNanos
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.mamefan1945.strobinski.audio.AudioPitchEngine
+import com.mamefan1945.strobinski.dsp.PitchEstimate
+import kotlin.math.abs
+import kotlin.math.log2
+import kotlin.math.roundToInt
+
+private val Ink = Color(0xFF080B10)
+private val Panel = Color(0xFF111821)
+private val Cyan = Color(0xFF5BE7D0)
+private val Muted = Color(0xFF8493A5)
+private val White = Color(0xFFF3F7FA)
+private val Amber = Color(0xFFFFC46B)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { StrobinskiApp() }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun StrobinskiApp() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var estimate by remember { mutableStateOf<PitchEstimate?>(null) }
+    var running by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var referenceHz by remember { mutableDoubleStateOf(440.0) }
+    var phase by remember { mutableDoubleStateOf(0.0) }
+    var permissionGranted by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+    }
+    val engine = remember {
+        AudioPitchEngine(
+            onPitch = { estimate = it },
+            onError = { error = it; running = false }
+        )
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        permissionGranted = granted
+        if (granted) {
+            error = null
+            running = true
+            engine.start()
+        } else error = "Microphone permission is required to tune."
+    }
+
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { engine.stop() }
+    }
+
+    LaunchedEffect(running) {
+        var last = 0L
+        while (running) {
+            withFrameNanos { now ->
+                if (last != 0L) {
+                    val dt = ((now - last) / 1_000_000_000.0).coerceIn(0.0, 0.05)
+                    val cents = estimate?.let { 1200.0 * log2(it.frequencyHz / referenceHz) } ?: 0.0
+                    phase = (phase + cents * 0.0009 * dt).mod(1.0)
+                }
+                last = now
+            }
+        }
+    }
+
+    val measured = estimate?.frequencyHz
+    val cents = measured?.let { 1200.0 * log2(it / referenceHz) }
+    val note = measured?.let { noteName(it, referenceHz) }
+    val usable = estimate?.isUsable == true
+
+    MaterialTheme {
+        Surface(modifier = Modifier.fillMaxSize(), color = Ink) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("STROBINSKI", color = White, fontSize = 19.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                        Text("PRECISION STROBE TUNER", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+                    }
+                    Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                }
+                Spacer(Modifier.height(26.dp))
+                Column(
+                    Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(22.dp)).padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 11.sp, letterSpacing = 2.sp)
+                    Spacer(Modifier.height(5.dp))
+                    Text(note ?: "—", color = White, fontSize = 68.sp, lineHeight = 74.sp, fontWeight = FontWeight.Light)
+                    Text(
+                        measured?.let { "%.3f Hz".format(it) } ?: "Play a single note",
+                        color = Cyan, fontSize = 17.sp, fontFamily = FontFamily.Monospace
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        cents?.let { "%+.2f cents".format(it) } ?: "Waiting for stable signal",
+                        color = when { cents == null -> Muted; abs(cents) < 0.5 -> Cyan; else -> Amber },
+                        fontSize = 21.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace
+                    )
+                    Spacer(Modifier.height(18.dp))
+                    StrobeDisplay(phase = phase, active = usable, modifier = Modifier.fillMaxWidth().height(184.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                        Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK", color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                        Text("SHARP", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                    }
+                }
+                Spacer(Modifier.height(20.dp))
+                Row(
+                    Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text("REFERENCE PITCH", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                        Text("${referenceHz.roundToInt()} Hz", color = White, fontSize = 24.sp, fontFamily = FontFamily.Monospace)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz - 1).coerceAtLeast(400.0) }) { Text("−1") }
+                        Spacer(Modifier.width(8.dp))
+                        androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz + 1).coerceAtMost(480.0) }) { Text("+1") }
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                androidx.compose.material3.Button(
+                    onClick = {
+                        if (running) {
+                            engine.stop()
+                            running = false
+                            estimate = null
+                        } else if (permissionGranted) {
+                            error = null
+                            running = true
+                            engine.start()
+                        } else permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    },
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text(if (running) "PAUSE LISTENING" else "START TUNING", letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
+                }
+                if (error != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(error!!, color = Amber, fontSize = 12.sp)
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("STROBE MOTION IS PROPORTIONAL TO PITCH ERROR", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+            }
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun StrobeDisplay(phase: Double, active: Boolean, modifier: Modifier = Modifier) {
+    Canvas(modifier.background(Color(0xFF05080C), RoundedCornerShape(14.dp))) {
+        val bandCount = 4
+        val bandHeight = size.height / bandCount
+        val stripeWidth = size.width / 18f
+        for (band in 0 until bandCount) {
+            val top = band * bandHeight
+            val direction = if (band % 2 == 0) 1.0 else -1.0
+            val offset = if (active) phase * size.width.toDouble() * direction else 0.0
+            var x = -stripeWidth * 2f
+            while (x < size.width + stripeWidth * 2f) {
+                val shifted = x + offset.toFloat()
+                drawLine(
+                    color = if (band % 2 == 0) Cyan.copy(alpha = 0.95f) else Color(0xFFB5C8D5),
+                    start = Offset(shifted, top + bandHeight * 0.16f),
+                    end = Offset(shifted + stripeWidth * 0.55f, top + bandHeight * 0.84f),
+                    strokeWidth = stripeWidth * 0.48f,
+                    cap = StrokeCap.Butt
+                )
+                x += stripeWidth * 2f
+            }
+            if (band < bandCount - 1) {
+                drawLine(Color(0xFF26313B), Offset(0f, top + bandHeight), Offset(size.width, top + bandHeight), 1.dp.toPx())
+            }
+        }
+        if (!active) {
+            drawCircle(color = Muted.copy(alpha = 0.25f), radius = 4.dp.toPx(), center = Offset(size.width / 2, size.height / 2), style = Stroke(width = 1.dp.toPx()))
+        }
+    }
+}
+
+private fun noteName(frequency: Double, referenceHz: Double): String {
+    val midi = 69.0 + 12.0 * log2(frequency / referenceHz)
+    val names = arrayOf("C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B")
+    val rounded = midi.roundToInt()
+    val octave = Math.floorDiv(rounded, 12) - 1
+    return names[Math.floorMod(rounded, 12)] + octave
+}
