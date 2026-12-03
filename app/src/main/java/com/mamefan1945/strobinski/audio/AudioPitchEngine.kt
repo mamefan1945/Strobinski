@@ -19,8 +19,10 @@ class AudioPitchEngine(
 ) {
     companion object {
         const val SAMPLE_RATE = 48_000
-        private const val WINDOW_SIZE = 8_192
+        private const val WINDOW_SIZE = 2_048
         private const val HOP_SIZE = 1_024
+        private const val DECIMATION = 4
+        private const val ANALYSIS_RATE = SAMPLE_RATE / DECIMATION
     }
 
     private val running = AtomicBoolean(false)
@@ -54,8 +56,9 @@ class AudioPitchEngine(
 
             val chunk = ShortArray(HOP_SIZE)
             val window = FloatArray(WINDOW_SIZE)
+            val decimated = FloatArray(HOP_SIZE / DECIMATION)
             var filled = 0
-            val detector = YinPitchDetector(SAMPLE_RATE)
+            val detector = YinPitchDetector(ANALYSIS_RATE)
 
             audioRecord.startRecording()
             while (running.get()) {
@@ -63,13 +66,23 @@ class AudioPitchEngine(
                 if (count < 0) throw IllegalStateException("Microphone read failed ($count).")
                 if (count == 0) continue
 
-                if (filled + count > WINDOW_SIZE) {
-                    val overflow = filled + count - WINDOW_SIZE
+                val groups = count / DECIMATION
+                for (group in 0 until groups) {
+                    // Four-sample box average provides inexpensive anti-alias filtering
+                    // before reducing the analysis rate to 12 kHz.
+                    val base = group * DECIMATION
+                    val average = (chunk[base].toInt() + chunk[base + 1].toInt() +
+                        chunk[base + 2].toInt() + chunk[base + 3].toInt()) * 0.25f
+                    decimated[group] = average / 32768f
+                }
+
+                if (filled + groups > WINDOW_SIZE) {
+                    val overflow = filled + groups - WINDOW_SIZE
                     System.arraycopy(window, overflow, window, 0, filled - overflow)
                     filled -= overflow
                 }
-                for (i in 0 until count) window[filled + i] = chunk[i] / 32768f
-                filled += count
+                System.arraycopy(decimated, 0, window, filled, groups)
+                filled += groups
 
                 if (filled == WINDOW_SIZE) {
                     val estimate = detector.estimate(window)
