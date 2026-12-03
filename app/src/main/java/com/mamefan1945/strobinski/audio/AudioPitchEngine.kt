@@ -7,6 +7,7 @@ import android.os.Process
 import android.os.Handler
 import android.os.Looper
 import com.mamefan1945.strobinski.dsp.PitchEstimate
+import com.mamefan1945.strobinski.dsp.PitchStabilizer
 import com.mamefan1945.strobinski.dsp.YinPitchDetector
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
@@ -64,6 +65,7 @@ class AudioPitchEngine(
             var rawPendingCount = 0
             var filled = 0
             val detector = YinPitchDetector(ANALYSIS_RATE)
+            val stabilizer = PitchStabilizer()
 
             audioRecord.startRecording()
             while (running.get()) {
@@ -94,8 +96,8 @@ class AudioPitchEngine(
 
                 if (filled == WINDOW_SIZE) {
                     val estimate = detector.estimate(window)
-                    val usable = estimate?.takeIf { it.isUsable }
-                    mainHandler.post { if (running.get()) onPitch(usable) }
+                    val stable = stabilizer.update(estimate)
+                    mainHandler.post { if (running.get()) onPitch(stable) }
                 }
             }
         } catch (t: Throwable) {
