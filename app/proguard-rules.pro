@@ -1,0 +1,1 @@
+# Strobinski ProGuard rules
