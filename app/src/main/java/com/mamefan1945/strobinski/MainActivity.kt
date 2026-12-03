@@ -47,6 +47,7 @@ import com.mamefan1945.strobinski.audio.AudioPitchEngine
 import com.mamefan1945.strobinski.dsp.PitchEstimate
 import kotlin.math.abs
 import kotlin.math.log2
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 private val Ink = Color(0xFF080B10)
@@ -99,7 +100,11 @@ private fun StrobinskiApp() {
             withFrameNanos { now ->
                 if (last != 0L) {
                     val dt = ((now - last) / 1_000_000_000.0).coerceIn(0.0, 0.05)
-                    val cents = estimate?.let { 1200.0 * log2(it.frequencyHz / referenceHz) } ?: 0.0
+                    val cents = estimate?.let {
+                        val midi = 69.0 + 12.0 * log2(it.frequencyHz / referenceHz)
+                        val target = referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0)
+                        1200.0 * log2(it.frequencyHz / target)
+                    } ?: 0.0
                     phase = (phase + cents * 0.02 * dt).mod(1.0)
                 }
                 last = now
@@ -108,8 +113,12 @@ private fun StrobinskiApp() {
     }
 
     val measured = estimate?.frequencyHz
-    val cents = measured?.let { 1200.0 * log2(it / referenceHz) }
     val note = measured?.let { noteName(it, referenceHz) }
+    val cents = measured?.let {
+        val midi = 69.0 + 12.0 * log2(it / referenceHz)
+        val target = referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0)
+        1200.0 * log2(it / target)
+    }
     val usable = estimate?.isUsable == true
 
     MaterialTheme {
