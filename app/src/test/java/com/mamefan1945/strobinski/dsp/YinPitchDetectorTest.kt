@@ -8,12 +8,13 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 class YinPitchDetectorTest {
-    private val detector = YinPitchDetector(sampleRate = 48_000)
+    // Match the production analysis stream after 4:1 decimation.
+    private val detector = YinPitchDetector(sampleRate = 12_000)
 
     private fun tone(frequency: Double, harmonics: Boolean = false): FloatArray {
-        val n = 8_192
+        val n = 4_096
         return FloatArray(n) { i ->
-            val t = i.toDouble() / 48_000.0
+            val t = i.toDouble() / 12_000.0
             val fundamental = sin(2.0 * PI * frequency * t) * if (harmonics) 0.18 else 0.8
             val overtone = if (harmonics) sin(4.0 * PI * frequency * t) * 0.65 + sin(6.0 * PI * frequency * t) * 0.3 else 0.0
             (fundamental + overtone).toFloat()
