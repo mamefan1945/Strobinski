@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -97,7 +100,7 @@ private fun StrobinskiApp() {
                 if (last != 0L) {
                     val dt = ((now - last) / 1_000_000_000.0).coerceIn(0.0, 0.05)
                     val cents = estimate?.let { 1200.0 * log2(it.frequencyHz / referenceHz) } ?: 0.0
-                    phase = (phase + cents * 0.0009 * dt).mod(1.0)
+                    phase = (phase + cents * 0.02 * dt).mod(1.0)
                 }
                 last = now
             }
@@ -112,7 +115,7 @@ private fun StrobinskiApp() {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = Ink) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp),
+                modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 22.dp, vertical = 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
