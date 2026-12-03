@@ -38,4 +38,21 @@ class YinPitchDetectorTest {
         assertNotNull(result)
         assertTrue("Expected fundamental, got ${result!!.frequencyHz}", kotlin.math.abs(result.frequencyHz - 110.0) < 0.5)
     }
+    @Test fun rejectsLowConfidenceOctaveSpike() {
+        val stabilizer = PitchStabilizer()
+        val first = PitchEstimate(440.0, 0.99, 0.1)
+        stabilizer.update(first)
+        val second = stabilizer.update(first.copy(frequencyHz = 440.1))
+        val spike = stabilizer.update(first.copy(frequencyHz = 880.0, confidence = 0.80))
+        assertEquals(440.1, second!!.frequencyHz, 0.01)
+        assertEquals(440.1, spike!!.frequencyHz, 0.01)
+    }
+
+    @Test fun confidentNewNoteSnapsImmediately() {
+        val stabilizer = PitchStabilizer()
+        stabilizer.update(PitchEstimate(440.0, 0.99, 0.1))
+        val changed = stabilizer.update(PitchEstimate(659.255, 0.99, 0.1))
+        assertEquals(659.255, changed!!.frequencyHz, 0.001)
+    }
+
 }
