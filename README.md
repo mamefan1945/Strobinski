@@ -20,3 +20,21 @@ The GitHub Actions workflow builds and tests the debug APK on pushes to main and
 ## Status
 
 Early development. Accuracy targets are validation goals, not certified measurements. Results depend on the phone microphone, acoustic environment, instrument, and signal level.
+
+## Persistent debug signing (install updates over the previous build)
+
+The debug APK is signed with one persistent Android debug keystore so every main-branch build can update the previously installed Strobinski app without uninstalling it.
+
+For GitHub Actions, add this repository Actions secret:
+
+- Name: `ANDROID_DEBUG_KEYSTORE_BASE64`
+- Value: the complete single-line Base64 contents of `Strobinski-debug-keystore-base64.txt`
+
+The generated keystore is also supplied as `Strobinski-debug.keystore`. Keep it backed up securely. Do not regenerate it after distributing APKs: a different signing key cannot update an existing installation.
+
+Keystore details:
+- Alias: `androiddebugkey`
+- Store/key password: `android` (standard Android debug-key credentials)
+- SHA-1: `AF:89:71:21:56:B1:C3:42:C8:42:BA:C7:00:67:A8:AC:7A:5F:3F:79`
+
+After adding the secret, rerun the Android CI workflow. Push and manual workflow builds require the secret; pull-request builds can still run with a temporary debug key because GitHub does not expose repository secrets to forked PRs.
