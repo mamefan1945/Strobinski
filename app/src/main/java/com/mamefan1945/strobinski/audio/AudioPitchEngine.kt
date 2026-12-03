@@ -4,6 +4,8 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Process
+import android.os.Handler
+import android.os.Looper
 import com.mamefan1945.strobinski.dsp.PitchEstimate
 import com.mamefan1945.strobinski.dsp.YinPitchDetector
 import java.util.concurrent.atomic.AtomicBoolean
@@ -26,6 +28,7 @@ class AudioPitchEngine(
     }
 
     private val running = AtomicBoolean(false)
+    private val mainHandler = Handler(Looper.getMainLooper())
     @Volatile private var recorder: AudioRecord? = null
     private var worker: Thread? = null
 
@@ -57,6 +60,8 @@ class AudioPitchEngine(
             val chunk = ShortArray(HOP_SIZE)
             val window = FloatArray(WINDOW_SIZE)
             val decimated = FloatArray(HOP_SIZE / DECIMATION)
+            val rawPending = ShortArray(DECIMATION)
+            var rawPendingCount = 0
             var filled = 0
             val detector = YinPitchDetector(ANALYSIS_RATE)
 
@@ -66,16 +71,19 @@ class AudioPitchEngine(
                 if (count < 0) throw IllegalStateException("Microphone read failed ($count).")
                 if (count == 0) continue
 
-                val groups = count / DECIMATION
-                for (group in 0 until groups) {
-                    // Four-sample box average provides inexpensive anti-alias filtering
-                    // before reducing the analysis rate to 12 kHz.
-                    val base = group * DECIMATION
-                    val average = (chunk[base].toInt() + chunk[base + 1].toInt() +
-                        chunk[base + 2].toInt() + chunk[base + 3].toInt()) * 0.25f
-                    decimated[group] = average / 32768f
+                var groups = 0
+                for (i in 0 until count) {
+                    rawPending[rawPendingCount++] = chunk[i]
+                    if (rawPendingCount == DECIMATION) {
+                        // Four-sample box average provides inexpensive anti-alias filtering
+                        // before reducing the analysis rate to 12 kHz.
+                        val average = rawPending.sumOf { it.toInt() } * 0.25f
+                        decimated[groups++] = average / 32768f
+                        rawPendingCount = 0
+                    }
                 }
 
+                if (groups == 0) continue
                 if (filled + groups > WINDOW_SIZE) {
                     val overflow = filled + groups - WINDOW_SIZE
                     System.arraycopy(window, overflow, window, 0, filled - overflow)
@@ -86,11 +94,15 @@ class AudioPitchEngine(
 
                 if (filled == WINDOW_SIZE) {
                     val estimate = detector.estimate(window)
-                    onPitch(estimate?.takeIf { it.isUsable })
+                    val usable = estimate?.takeIf { it.isUsable }
+                    mainHandler.post { if (running.get()) onPitch(usable) }
                 }
             }
         } catch (t: Throwable) {
-            if (running.get()) onError(t.message ?: "Audio capture failed.")
+            if (running.get()) {
+                val message = t.message ?: "Audio capture failed."
+                mainHandler.post { if (running.get()) onError(message) }
+            }
         } finally {
             running.set(false)
             try { audioRecord?.stop() } catch (_: Throwable) { }
