@@ -106,8 +106,9 @@ private fun StrobinskiApp() {
                         val target = referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0)
                         1200.0 * log2(it.frequencyHz / target)
                     } ?: 0.0
-                    // A 34.6 Hz visual carrier makes the drift equal to the physical beat frequency.
-                    val beatHz = 34.6 * (2.0.pow(cents / 1200.0) - 1.0)
+                    // Nine stripe periods span the display, so convert the 34.6 Hz carrier
+                    // to whole-display phase before applying the exact beat frequency.
+                    val beatHz = (34.6 / 9.0) * (2.0.pow(cents / 1200.0) - 1.0)
                     phase = (phase + beatHz * dt).mod(1.0)
                 }
                 last = now
