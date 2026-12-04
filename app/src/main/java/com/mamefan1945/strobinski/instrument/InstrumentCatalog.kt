@@ -1,0 +1,44 @@
+package com.mamefan1945.strobinski.instrument
+
+/** A tuning preset lists open-string targets from the lowest-pitched string to the highest. */
+data class TuningPreset(
+    val id: String,
+    val name: String,
+    val strings: List<String>
+)
+
+data class InstrumentProfile(
+    val id: String,
+    val name: String,
+    val subOptionLabel: String,
+    val presets: List<TuningPreset>
+)
+
+/**
+ * Instrument catalog is deliberately data-driven: future instruments can supply their own
+ * sub-option label and choices without changing the selection UI.
+ */
+object InstrumentCatalog {
+    val instruments: List<InstrumentProfile> = listOf(
+        InstrumentProfile(
+            id = "guitar",
+            name = "Guitar",
+            subOptionLabel = "Tuning preset",
+            presets = listOf(
+                TuningPreset("standard", "Standard E", listOf("E2", "A2", "D3", "G3", "B3", "E4")),
+                TuningPreset("drop_d", "Drop D", listOf("D2", "A2", "D3", "G3", "B3", "E4")),
+                TuningPreset("dadgad", "DADGAD", listOf("D2", "A2", "D3", "G3", "A3", "D4")),
+                TuningPreset("open_g", "Open G", listOf("D2", "G2", "D3", "G3", "B3", "D4")),
+                TuningPreset("open_d", "Open D", listOf("D2", "A2", "D3", "F#3", "A3", "D4")),
+                TuningPreset("half_step_down", "Half-step down", listOf("Eb2", "Ab2", "Db3", "Gb3", "Bb3", "Eb4")),
+                TuningPreset("whole_step_down", "Whole-step down", listOf("D2", "G2", "C3", "F3", "A3", "D4"))
+            )
+        )
+    )
+
+    fun instrument(id: String): InstrumentProfile =
+        instruments.firstOrNull { it.id == id } ?: instruments.first()
+
+    fun preset(instrument: InstrumentProfile, id: String): TuningPreset =
+        instrument.presets.firstOrNull { it.id == id } ?: instrument.presets.first()
+}
