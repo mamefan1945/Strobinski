@@ -116,7 +116,7 @@ private fun StrobinskiApp() {
                             val previous = phases.getOrNull(index) ?: 0.0
                             if (partial == null) null
                             else previous + (partial - harmonic * targetFundamental) * dt
-                        }.map { it?.mod(1.0) }
+                        }.map { it?.mod(2.0) }
                     }
                 }
                 last = now
@@ -289,7 +289,7 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
             val period = size.width / barsAcross.toFloat()
             val rowPhase = phases.getOrNull(band)
             val offset = if (active && rowPhase != null) (rowPhase * period).toFloat() else 0f
-            var x = -period + offset
+            var x = -4f * period + offset
             var barIndex = 0
             while (x < size.width) {
                 // Alternating light/dark bars meet edge-to-edge with no gutters.
