@@ -407,7 +407,8 @@ private fun noteFrequency(note: String, referenceHz: Double): Double {
 private fun measuredStringMatch(frequencyHz: Double?, targets: List<Triple<Int, String, Double>>): Int? {
     if (frequencyHz == null || !frequencyHz.isFinite() || frequencyHz <= 0.0) return null
     val closest = targets.minByOrNull { abs(1200.0 * log2(frequencyHz / it.third)) } ?: return null
-    return closest.first.takeIf { abs(1200.0 * log2(frequencyHz / it.third)) <= 150.0 }
+    val errorCents = abs(1200.0 * log2(frequencyHz / closest.third))
+    return closest.first.takeIf { errorCents <= 150.0 }
 }
 
 @androidx.compose.runtime.Composable
