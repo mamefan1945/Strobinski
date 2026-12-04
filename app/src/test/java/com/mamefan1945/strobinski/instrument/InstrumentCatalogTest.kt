@@ -7,7 +7,7 @@ import org.junit.Test
 class InstrumentCatalogTest {
     @Test fun startsWithGuitarAndProvidesItsTuningPresets() {
         val instruments = InstrumentCatalog.instruments
-        assertEquals(listOf("Guitar", "Bulgarian Kaval"), instruments.map { it.name })
+        assertEquals(listOf("Guitar", "Bulgarian Kaval", "Armenian Duduk"), instruments.map { it.name })
 
         val guitar = instruments.first()
         assertEquals("Tuning preset", guitar.subOptionLabel)
@@ -45,6 +45,24 @@ class InstrumentCatalogTest {
         assertEquals(listOf("C4"), InstrumentCatalog.preset(kaval, "c").strings)
         assertEquals(listOf("Bb3"), InstrumentCatalog.preset(kaval, "bb").strings)
         assertEquals(listOf("A3"), InstrumentCatalog.preset(kaval, "a").strings)
+    }
+
+    @Test fun armenianDudukProvidesCommonInstrumentKeysAndReferenceNotes() {
+        val duduk = InstrumentCatalog.instrument("armenian_duduk")
+        assertEquals("Instrument key", duduk.subOptionLabel)
+        assertEquals("KEY REFERENCE NOTE", duduk.guidanceLabel)
+        assertEquals(
+            listOf("A (traditional)", "B♭", "B", "C", "D", "E", "F", "G"),
+            duduk.presets.map { it.name }
+        )
+        assertEquals(listOf("A3"), InstrumentCatalog.preset(duduk, "a").strings)
+        assertEquals(listOf("Bb3"), InstrumentCatalog.preset(duduk, "bb").strings)
+        assertEquals(listOf("B3"), InstrumentCatalog.preset(duduk, "b").strings)
+        assertEquals(listOf("C4"), InstrumentCatalog.preset(duduk, "c").strings)
+        assertEquals(listOf("D4"), InstrumentCatalog.preset(duduk, "d").strings)
+        assertEquals(listOf("E4"), InstrumentCatalog.preset(duduk, "e").strings)
+        assertEquals(listOf("F4"), InstrumentCatalog.preset(duduk, "f").strings)
+        assertEquals(listOf("G4"), InstrumentCatalog.preset(duduk, "g").strings)
     }
 
     @Test fun unknownSelectionsFallBackToFirstAvailableOption() {
