@@ -53,6 +53,7 @@ import com.mamefan1945.strobinski.audio.AudioPitchEngine
 import com.mamefan1945.strobinski.dsp.PitchEstimate
 import kotlin.math.abs
 import kotlin.math.log2
+import kotlin.math.floor
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -289,20 +290,21 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
             val period = size.width / barsAcross.toFloat()
             val rowPhase = phases.getOrNull(band)
             val offset = if (active && rowPhase != null) (rowPhase * period).toFloat() else 0f
-            var x = -2f * period + offset
-            var barIndex = 0
+            // Anchor stripe parity to the canvas origin, not the moving start edge.
+            // This keeps the alternating pattern continuous as the phase crosses a stripe.
+            var stripeIndex = floor(-offset / period).toInt() - 1
+            var x = stripeIndex * period + offset
             while (x < size.width) {
-                // Alternating light/dark bars meet edge-to-edge with no gutters.
-                val stripe = if (barIndex % 2 == 0) Color.White else Color(0xFF42464C)
+                val stripe = if (Math.floorMod(stripeIndex, 2) == 0) Color.White else Color(0xFF42464C)
                 val color = stripe.copy(alpha = if (rowPhase == null) 0.30f else 1.0f)
-                // One full-height stripe per bar; no paired lanes or gutters.
+                // Slight overlap covers fractional-pixel rasterization at both canvas edges.
                 drawRect(
                     color = color,
                     topLeft = Offset(x, top),
-                    size = Size(period + 0.5f, bandHeight + 0.5f)
+                    size = Size(period + 1.5f, bandHeight + 1.0f)
                 )
-                x += period
-                barIndex++
+                stripeIndex++
+                x = stripeIndex * period + offset
             }
         }
         if (!active) {
