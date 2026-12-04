@@ -36,8 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -220,38 +220,29 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
         for (band in 0 until bandCount) {
             val top = band * bandHeight
             // Top to bottom: 4th, 3rd, 2nd harmonic, then fundamental.
-            // Bar density follows the actual harmonic number, not powers of two:
-            // fundamental = 4, 2nd = 8, 3rd = 12, 4th = 16 bars across.
-            // Top-to-bottom rows are 4f, 3f, 2f, f.
+            // Fundamental = 4 bars across; higher harmonics scale linearly.
             val harmonic = bandCount - band
             val barsAcross = 4 * harmonic
             val period = size.width / barsAcross.toFloat()
-            val barWidth = period * 0.55f
-            // Move by a fraction of one repeating period, not the full display width.
             val rowPhase = phases.getOrNull(band)
             val offset = if (active && rowPhase != null) (rowPhase * period).toFloat() else 0f
             var x = -period + offset
-            while (x < size.width + period) {
-                // Visual hierarchy: the fundamental (bottom) is dominant;
-                // each higher harmonic is progressively quieter.
-                val prominence = listOf(0.38f, 0.54f, 0.74f, 1.0f)[band]
-                val baseColor = if (band % 2 == 0) Cyan else Color(0xFFB5C8D5)
-                val color = baseColor.copy(alpha = prominence * if (rowPhase == null) 0.22f else 1.0f)
-                // Each register is a paired track driven by that harmonic's measured phase.
+            var barIndex = 0
+            while (x < size.width) {
+                // Alternating light/dark bars meet edge-to-edge with no gutters.
+                val stripe = if (barIndex % 2 == 0) Color.White else Color(0xFF42464C)
+                val color = stripe.copy(alpha = if (rowPhase == null) 0.30f else 1.0f)
+                // Two parallel lanes form each harmonic register.
                 for (lane in 0..1) {
                     val laneCenter = top + bandHeight * if (lane == 0) 0.31f else 0.69f
-                    drawLine(
+                    drawRect(
                         color = color,
-                        start = Offset(x, laneCenter - bandHeight * 0.12f),
-                        end = Offset(x + barWidth, laneCenter + bandHeight * 0.12f),
-                        strokeWidth = barWidth * (0.52f + 0.36f * prominence),
-                        cap = StrokeCap.Butt
+                        topLeft = Offset(x, laneCenter - bandHeight * 0.12f),
+                        size = Size(period, bandHeight * 0.24f)
                     )
                 }
                 x += period
-            }
-            if (band < bandCount - 1) {
-                drawLine(Color(0xFF26313B), Offset(0f, top + bandHeight), Offset(size.width, top + bandHeight), 1.dp.toPx())
+                barIndex++
             }
         }
         if (!active) {
