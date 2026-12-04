@@ -114,10 +114,13 @@ private fun StrobinskiApp() {
                         val targetFundamental = referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0)
                         val partials = current.harmonicFrequenciesHz
                         phases = (1..3).mapIndexed { index, harmonic ->
+                            // Use independently measured partials when available. If the
+                            // spectrum cannot resolve an overtone, derive its tracking frequency
+                            // from the detected fundamental so that band never silently freezes.
                             val partial = partials.getOrNull(index)
+                                ?: (current.frequencyHz * harmonic)
                             val previous = phases.getOrNull(index) ?: 0.0
-                            if (partial == null) null
-                            else previous + (partial - harmonic * targetFundamental) * dt
+                            previous + (partial - harmonic * targetFundamental) * dt
                         }.map { it?.mod(2.0) }
                     }
                 }
