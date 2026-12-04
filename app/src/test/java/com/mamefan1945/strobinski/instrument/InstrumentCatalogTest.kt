@@ -9,7 +9,7 @@ class InstrumentCatalogTest {
         val instruments = InstrumentCatalog.instruments
         assertEquals(listOf("Armenian Duduk", "Bulgarian Kaval", "Guitar", "Piano", "Turkish Ney", "Turkish Oud"), instruments.map { it.name })
 
-        val guitar = instruments.first()
+        val guitar = InstrumentCatalog.instrument("guitar")
         assertEquals("Tuning preset", guitar.subOptionLabel)
         assertEquals(
             listOf("Standard E", "Drop D", "DADGAD", "Open G", "Open D", "Half-step down", "Whole-step down"),
@@ -108,7 +108,7 @@ class InstrumentCatalogTest {
 
     @Test fun unknownSelectionsFallBackToFirstAvailableOption() {
         val guitar = InstrumentCatalog.instrument("not-yet-supported")
-        assertEquals("guitar", guitar.id)
-        assertEquals("standard", InstrumentCatalog.preset(guitar, "not-a-preset").id)
+        assertEquals("armenian_duduk", guitar.id)
+        assertEquals("a", InstrumentCatalog.preset(guitar, "not-a-preset").id)
     }
 }
