@@ -323,6 +323,24 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
                 stripeIndex++
                 x = stripeIndex * period + offset
             }
+
+            // Final edge mask: repaint narrow strips at both edges with the exact
+            // stripe colors that should occupy those pixels. This hides any residual
+            // rasterization/background slivers at fractional offsets.
+            val leftIndex = floor(-offset / period).toInt()
+            val rightIndex = floor((size.width - 0.5f - offset) / period).toInt()
+            val leftColor = if (Math.floorMod(leftIndex, 2) == 0) Color.White else Color(0xFF42464C)
+            val rightColor = if (Math.floorMod(rightIndex, 2) == 0) Color.White else Color(0xFF42464C)
+            drawRect(
+                color = leftColor.copy(alpha = alpha),
+                topLeft = Offset.Zero.copy(y = top),
+                size = Size(3.dp.toPx(), bandHeight)
+            )
+            drawRect(
+                color = rightColor.copy(alpha = alpha),
+                topLeft = Offset(size.width - 3.dp.toPx(), top),
+                size = Size(3.dp.toPx(), bandHeight)
+            )
         }
         if (!active) {
             drawCircle(color = Muted.copy(alpha = 0.25f), radius = 4.dp.toPx(), center = Offset(size.width / 2, size.height / 2), style = Stroke(width = 1.dp.toPx()))
