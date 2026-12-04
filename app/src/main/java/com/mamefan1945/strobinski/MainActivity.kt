@@ -161,7 +161,20 @@ private fun StrobinskiApp() {
                             Spacer(Modifier.weight(1f))
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 10.sp, letterSpacing = 1.8.sp)
-                                Text(note ?: "—", color = White, fontSize = 52.sp, lineHeight = 56.sp, fontWeight = FontWeight.Light)
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().height(64.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        note ?: "—",
+                                        color = White,
+                                        fontSize = 52.sp,
+                                        lineHeight = 56.sp,
+                                        fontWeight = FontWeight.Light,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                }
                                 Text(measured?.let { "%.3f Hz".format(it) } ?: "Play a single note", color = Cyan, fontSize = 15.sp, fontFamily = FontFamily.Monospace)
                                 Text(cents?.let { "%+.2f cents".format(it) } ?: "Waiting for stable signal",
                                     color = when { cents == null -> Muted; abs(cents) < 0.5 -> Cyan; else -> Amber },
