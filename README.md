@@ -40,3 +40,4 @@ Keystore details:
 After adding the secret, rerun the Android CI workflow. Push and manual workflow builds require the secret; pull-request builds can still run with a temporary debug key because GitHub does not expose repository secrets to forked PRs.
 
 Build verification: the Android CI workflow runs unit tests before assembling the debug APK.
+CI verification includes the independent partial-frequency analyzer tests.
