@@ -182,7 +182,7 @@ private fun StrobinskiApp() {
                                 onPresetSelected = { selectedPresetId = it.id; lockedStringIndex = null },
                                 compact = true
                             )
-                            StringGuidance(strings = selectedPreset.strings, targetIndex = activeStringIndex,
+                            StringGuidance(strings = selectedPreset.strings, targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
                                 detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
                                 automatic = lockedStringIndex == null, compact = true,
                                 onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null })
@@ -276,7 +276,7 @@ private fun StrobinskiApp() {
                             onPresetSelected = { selectedPresetId = it.id }
                         )
                         Spacer(Modifier.height(8.dp))
-                        StringGuidance(strings = selectedPreset.strings, targetIndex = activeStringIndex,
+                        StringGuidance(strings = selectedPreset.strings, targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
                             detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
                             automatic = lockedStringIndex == null,
                             onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null })
@@ -413,7 +413,7 @@ private fun measuredStringMatch(frequencyHz: Double?, targets: List<Triple<Int, 
 
 @androidx.compose.runtime.Composable
 private fun StringGuidance(
-    strings: List<String>, targetIndex: Int?, detectedHz: Double?, targetHz: Double?,
+    strings: List<String>, targetIndex: Int?, guidanceLabel: String, detectedHz: Double?, targetHz: Double?,
     cents: Double?, automatic: Boolean, compact: Boolean = false,
     onSelect: (Int) -> Unit, onAuto: () -> Unit
 ) {
@@ -422,14 +422,14 @@ private fun StringGuidance(
         verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 5.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("STRING GUIDANCE", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+            Text(guidanceLabel, color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
             TextButton(onClick = onAuto) { Text("AUTO", color = if (automatic) Cyan else Muted, fontSize = 10.sp) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             strings.forEachIndexed { index, string ->
                 TextButton(onClick = { onSelect(index) },
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = if (compact) 3.dp else 6.dp, vertical = 0.dp)) {
-                    Text("${strings.size - index}\n$string", color = if (targetIndex == index) Cyan else Muted,
+                    Text(if (strings.size == 1) string else "${strings.size - index}\n$string", color = if (targetIndex == index) Cyan else Muted,
                         fontSize = if (compact) 10.sp else 12.sp,
                         fontWeight = if (targetIndex == index) FontWeight.Bold else FontWeight.Normal,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -438,9 +438,9 @@ private fun StringGuidance(
         }
         val targetName = targetIndex?.let { strings.getOrNull(it) }
         val status = when {
-            targetName == null -> "Play an open string to identify it"
-            detectedHz == null || targetHz == null -> "String $targetName • waiting for signal"
-            cents == null -> "String $targetName"
+            targetName == null -> if (strings.size == 1) "Play the lowest note to identify it" else "Play an open string to identify it"
+            detectedHz == null || targetHz == null -> "${if (strings.size == 1) "Note" else "String"} $targetName • waiting for signal"
+            cents == null -> "${if (strings.size == 1) "Note" else "String"} $targetName"
             else -> "String $targetName   ${"%+.1f¢".format(cents)}   •   ${"%.2f Hz".format(targetHz)}"
         }
         Text(status, Modifier.fillMaxWidth(), color = if (targetIndex == null) Muted else if (cents != null && abs(cents) < 0.5) Cyan else White,
