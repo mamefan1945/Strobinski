@@ -217,8 +217,9 @@ private fun StrobeDisplay(phase: Double, active: Boolean, modifier: Modifier = M
         val stripeWidth = size.width / 18f
         for (band in 0 until bandCount) {
             val top = band * bandHeight
-            val direction = if (band % 2 == 0) 1.0 else -1.0
-            val offset = if (active) phase * size.width.toDouble() * direction else 0.0
+            // Every register must move together so flat/sharp is unambiguous.
+            // Positive phase (sharp) moves right; negative phase (flat) moves left.
+            val offset = if (active) phase * size.width.toDouble() else 0.0
             var x = -stripeWidth * 2f
             while (x < size.width + stripeWidth * 2f) {
                 val shifted = x + offset.toFloat()
