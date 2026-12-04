@@ -12,6 +12,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -130,83 +135,141 @@ private fun StrobinskiApp() {
 
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = Ink) {
-            Column(
-                modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 22.dp, vertical = 18.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
             ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("STROBINSKI", color = White, fontSize = 19.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                        Text("PRECISION STROBE TUNER", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+                val landscape = maxWidth > maxHeight
+                if (landscape) {
+                    Row(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(18.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(0.88f).fillMaxHeight(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            Column(Modifier.fillMaxWidth()) {
+                                Text("STROBINSKI", color = White, fontSize = 18.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                                Text("PRECISION STROBE TUNER", color = Muted, fontSize = 9.sp, letterSpacing = 1.7.sp)
+                            }
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 10.sp, letterSpacing = 1.8.sp)
+                                Text(note ?: "—", color = White, fontSize = 52.sp, lineHeight = 56.sp, fontWeight = FontWeight.Light)
+                                Text(measured?.let { "%.3f Hz".format(it) } ?: "Play a single note", color = Cyan, fontSize = 15.sp, fontFamily = FontFamily.Monospace)
+                                Text(cents?.let { "%+.2f cents".format(it) } ?: "Waiting for stable signal",
+                                    color = when { cents == null -> Muted; abs(cents) < 0.5 -> Cyan; else -> Amber },
+                                    fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
+                            }
+                            Column(
+                                Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 8.dp)
+                            ) {
+                                Text("REFERENCE PITCH  •  ${referenceHz.roundToInt()} Hz", color = Muted, fontSize = 10.sp)
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+                                    androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz - 1).coerceAtLeast(400.0) }) { Text("−1 Hz") }
+                                    Spacer(Modifier.width(12.dp))
+                                    androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz + 1).coerceAtMost(480.0) }) { Text("+1 Hz") }
+                                }
+                            }
+                            androidx.compose.material3.Button(
+                                onClick = {
+                                    if (running) { engine.stop(); running = false; estimate = null }
+                                    else if (permissionGranted) { error = null; running = true; engine.start() }
+                                    else permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                },
+                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                shape = RoundedCornerShape(14.dp)
+                            ) { Text(if (running) "PAUSE LISTENING" else "START TUNING", letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold) }
+                            if (error != null) Text(error!!, color = Amber, fontSize = 11.sp)
+                        }
+                        Column(
+                            modifier = Modifier.weight(1.12f).fillMaxHeight(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                            Spacer(Modifier.height(8.dp))
+                            StrobeDisplay(
+                                phases = listOf(phases[3], phases[2], phases[1], phases[0]),
+                                active = usable,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 150.dp, max = 250.dp)
+                            )
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                                Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK", color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                                Text("SHARP", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Text("STROBE MOTION IS PROPORTIONAL TO PITCH ERROR", color = Muted, fontSize = 8.sp, letterSpacing = 0.7.sp)
+                        }
                     }
-                    Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-                }
-                Spacer(Modifier.height(26.dp))
-                Column(
-                    Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(22.dp)).padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 11.sp, letterSpacing = 2.sp)
-                    Spacer(Modifier.height(5.dp))
-                    Text(note ?: "—", color = White, fontSize = 68.sp, lineHeight = 74.sp, fontWeight = FontWeight.Light)
-                    Text(
-                        measured?.let { "%.3f Hz".format(it) } ?: "Play a single note",
-                        color = Cyan, fontSize = 17.sp, fontFamily = FontFamily.Monospace
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        cents?.let { "%+.2f cents".format(it) } ?: "Waiting for stable signal",
-                        color = when { cents == null -> Muted; abs(cents) < 0.5 -> Cyan; else -> Amber },
-                        fontSize = 21.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace
-                    )
-                    Spacer(Modifier.height(18.dp))
-                    StrobeDisplay(phases = listOf(phases[3], phases[2], phases[1], phases[0]), active = usable, modifier = Modifier.fillMaxWidth().height(184.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                        Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK", color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
-                        Text("SHARP", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 18.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("STROBINSKI", color = White, fontSize = 19.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                                Text("PRECISION STROBE TUNER", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+                            }
+                            Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                        }
+                        Spacer(Modifier.height(26.dp))
+                        Column(
+                            Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(22.dp)).padding(20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 11.sp, letterSpacing = 2.sp)
+                            Spacer(Modifier.height(5.dp))
+                            Text(note ?: "—", color = White, fontSize = 68.sp, lineHeight = 74.sp, fontWeight = FontWeight.Light)
+                            Text(measured?.let { "%.3f Hz".format(it) } ?: "Play a single note", color = Cyan, fontSize = 17.sp, fontFamily = FontFamily.Monospace)
+                            Spacer(Modifier.height(12.dp))
+                            Text(cents?.let { "%+.2f cents".format(it) } ?: "Waiting for stable signal",
+                                color = when { cents == null -> Muted; abs(cents) < 0.5 -> Cyan; else -> Amber },
+                                fontSize = 21.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
+                            Spacer(Modifier.height(18.dp))
+                            StrobeDisplay(phases = listOf(phases[3], phases[2], phases[1], phases[0]), active = usable,
+                                modifier = Modifier.fillMaxWidth().height(184.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                                Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK", color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                                Text("SHARP", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(20.dp))
+                        Row(
+                            Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column {
+                                Text("REFERENCE PITCH", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                                Text("${referenceHz.roundToInt()} Hz", color = White, fontSize = 24.sp, fontFamily = FontFamily.Monospace)
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz - 1).coerceAtLeast(400.0) }) { Text("−1") }
+                                Spacer(Modifier.width(8.dp))
+                                androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz + 1).coerceAtMost(480.0) }) { Text("+1") }
+                            }
+                        }
+                        Spacer(Modifier.height(20.dp))
+                        androidx.compose.material3.Button(
+                            onClick = {
+                                if (running) { engine.stop(); running = false; estimate = null }
+                                else if (permissionGranted) { error = null; running = true; engine.start() }
+                                else permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                            },
+                            modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)
+                        ) { Text(if (running) "PAUSE LISTENING" else "START TUNING", letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold) }
+                        if (error != null) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(error!!, color = Amber, fontSize = 12.sp)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text("STROBE MOTION IS PROPORTIONAL TO PITCH ERROR", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
                     }
                 }
-                Spacer(Modifier.height(20.dp))
-                Row(
-                    Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column {
-                        Text("REFERENCE PITCH", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                        Text("${referenceHz.roundToInt()} Hz", color = White, fontSize = 24.sp, fontFamily = FontFamily.Monospace)
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz - 1).coerceAtLeast(400.0) }) { Text("−1") }
-                        Spacer(Modifier.width(8.dp))
-                        androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz + 1).coerceAtMost(480.0) }) { Text("+1") }
-                    }
-                }
-                Spacer(Modifier.weight(1f))
-                androidx.compose.material3.Button(
-                    onClick = {
-                        if (running) {
-                            engine.stop()
-                            running = false
-                            estimate = null
-                        } else if (permissionGranted) {
-                            error = null
-                            running = true
-                            engine.start()
-                        } else permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                    },
-                    modifier = Modifier.fillMaxWidth().height(54.dp),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Text(if (running) "PAUSE LISTENING" else "START TUNING", letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
-                }
-                if (error != null) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(error!!, color = Amber, fontSize = 12.sp)
-                }
-                Spacer(Modifier.height(8.dp))
-                Text("STROBE MOTION IS PROPORTIONAL TO PITCH ERROR", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
             }
         }
     }
