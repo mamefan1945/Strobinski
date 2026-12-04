@@ -5,25 +5,32 @@ import kotlin.math.ln
 
 /**
  * Rejects isolated pitch spikes and stabilizes small frame-to-frame jitter.
- * Strong, confident note changes snap immediately instead of being averaged.
+ * Brief low-level or ambiguous analysis windows do not immediately drop a note.
  */
 class PitchStabilizer(
     private val historySize: Int = 3,
     private val snapThresholdCents: Double = 150.0,
-    private val snapConfidence: Double = 0.90
+    private val snapConfidence: Double = 0.90,
+    private val dropoutHoldMillis: Long = 700L
 ) {
     private val history = ArrayDeque<PitchEstimate>()
     private var lastStable: PitchEstimate? = null
+    private var lastAcceptedAtNanos: Long = 0L
 
     init {
         require(historySize >= 1)
         require(snapThresholdCents > 0.0)
+        require(dropoutHoldMillis >= 0L)
     }
 
     fun update(candidate: PitchEstimate?): PitchEstimate? {
         if (candidate?.isUsable != true) {
+            val previous = lastStable ?: return null
+            val elapsed = System.nanoTime() - lastAcceptedAtNanos
+            if (elapsed <= dropoutHoldMillis * 1_000_000L) return previous
             history.clear()
             lastStable = null
+            lastAcceptedAtNanos = 0L
             return null
         }
 
@@ -44,6 +51,9 @@ class PitchStabilizer(
         } else {
             history.map { it.frequencyHz }.sorted()[history.size / 2]
         }
-        return candidate.copy(frequencyHz = frequency).also { lastStable = it }
+        return candidate.copy(frequencyHz = frequency).also {
+            lastStable = it
+            lastAcceptedAtNanos = System.nanoTime()
+        }
     }
 }
