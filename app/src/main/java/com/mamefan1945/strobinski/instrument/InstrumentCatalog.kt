@@ -62,6 +62,26 @@ object InstrumentCatalog {
                 TuningPreset("f", "F", listOf("F4")),
                 TuningPreset("g", "G", listOf("G4"))
             )
+        ),
+        InstrumentProfile(
+            id = "turkish_ney",
+            name = "Turkish Ney",
+            subOptionLabel = "Ney type",
+            guidanceLabel = "DÜGÂH REFERENCE NOTE",
+            presets = listOf(
+                TuningPreset("davud_bolahenk_mabeyni", "Davud–Bolahenk Mabeyni (F)", listOf("F3")),
+                TuningPreset("davud", "Davud (F♯)", listOf("F#3")),
+                TuningPreset("shah", "Şah (G)", listOf("G3")),
+                TuningPreset("shah_mansur_mabeyni", "Şah–Mansur Mabeyni (G♯)", listOf("G#3")),
+                TuningPreset("mansur", "Mansur (A, standard)", listOf("A3")),
+                TuningPreset("mansur_kiz_mabeyni", "Mansur–Kız Mabeyni (B♭)", listOf("Bb3")),
+                TuningPreset("kiz", "Kız (B)", listOf("B3")),
+                TuningPreset("yildiz", "Yıldız (C)", listOf("C4")),
+                TuningPreset("mustahsen", "Müstahsen (C♯)", listOf("C#4")),
+                TuningPreset("supurde", "Süpürde (D)", listOf("D4")),
+                TuningPreset("supurde_bolahenk_mabeyni", "Süpürde–Bolahenk Mabeyni (E♭)", listOf("Eb4")),
+                TuningPreset("bolahenk_nisfiye", "Bolahenk Nısfiye (E)", listOf("E4"))
+            )
         )
     )
 
