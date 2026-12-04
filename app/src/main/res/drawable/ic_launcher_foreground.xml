@@ -4,23 +4,31 @@
     android:height="108dp"
     android:viewportWidth="432"
     android:viewportHeight="432">
-    <!-- Three crisp, phase-shifted strobe registers. Simple shapes stay legible at launcher size. -->
-    <path android:fillColor="#27C5FF" android:pathData="
-        M48,104 h18 v76 h-18 z M88,104 h18 v76 h-18 z
-        M128,104 h18 v76 h-18 z M168,104 h18 v76 h-18 z
-        M208,104 h18 v76 h-18 z M248,104 h18 v76 h-18 z
-        M288,104 h18 v76 h-18 z M328,104 h18 v76 h-18 z
-        M368,104 h16 v76 h-16 z"/>
-    <path android:fillColor="#EAF8FF" android:pathData="
-        M64,178 h18 v76 h-18 z M104,178 h18 v76 h-18 z
-        M144,178 h18 v76 h-18 z M184,178 h18 v76 h-18 z
-        M224,178 h18 v76 h-18 z M264,178 h18 v76 h-18 z
-        M304,178 h18 v76 h-18 z M344,178 h18 v76 h-18 z
-        M384,178 h8 v76 h-8 z"/>
-    <path android:fillColor="#27C5FF" android:pathData="
-        M48,252 h18 v76 h-18 z M88,252 h18 v76 h-18 z
-        M128,252 h18 v76 h-18 z M168,252 h18 v76 h-18 z
-        M208,252 h18 v76 h-18 z M248,252 h18 v76 h-18 z
-        M288,252 h18 v76 h-18 z M328,252 h18 v76 h-18 z
-        M368,252 h16 v76 h-16 z"/>
+    <!-- Three strobe registers: third harmonic, second harmonic, fundamental. -->
+    <path android:fillColor="#F4F7FA" android:pathData="
+        M64,112 h25.33 v56 h-25.33 z
+        M114.66,112 h25.34 v56 h-25.34 z
+        M165.33,112 h25.34 v56 h-25.34 z
+        M216,112 h25.33 v56 h-25.33 z
+        M266.66,112 h25.34 v56 h-25.34 z
+        M317.33,112 h25.34 v56 h-25.34 z
+        M64,188 h38 v56 h-38 z
+        M140,188 h38 v56 h-38 z
+        M216,188 h38 v56 h-38 z
+        M292,188 h38 v56 h-38 z
+        M64,264 h76 v56 h-76 z
+        M216,264 h76 v56 h-76 z"/>
+    <path android:fillColor="#42464C" android:pathData="
+        M89.33,112 h25.33 v56 h-25.33 z
+        M140,112 h25.33 v56 h-25.33 z
+        M190.67,112 h25.33 v56 h-25.33 z
+        M241.33,112 h25.33 v56 h-25.33 z
+        M292,112 h25.33 v56 h-25.33 z
+        M342.67,112 h25.33 v56 h-25.33 z
+        M102,188 h38 v56 h-38 z
+        M178,188 h38 v56 h-38 z
+        M254,188 h38 v56 h-38 z
+        M330,188 h38 v56 h-38 z
+        M140,264 h76 v56 h-76 z
+        M292,264 h76 v56 h-76 z"/>
 </vector>
