@@ -441,12 +441,12 @@ private fun StringGuidance(
             targetName == null -> if (strings.size == 1) "Play the lowest note to identify it" else "Play an open string to identify it"
             detectedHz == null || targetHz == null -> "${if (strings.size == 1) "Note" else "String"} $targetName • waiting for signal"
             cents == null -> "${if (strings.size == 1) "Note" else "String"} $targetName"
-            else -> "String $targetName   ${"%+.1f¢".format(cents)}   •   ${"%.2f Hz".format(targetHz)}"
+            else -> "${if (strings.size == 1) "Note" else "String"} $targetName   ${"%+.1f¢".format(cents)}   •   ${"%.2f Hz".format(targetHz)}"
         }
         Text(status, Modifier.fillMaxWidth(), color = if (targetIndex == null) Muted else if (cents != null && abs(cents) < 0.5) Cyan else White,
             fontSize = if (compact) 9.sp else 11.sp, fontFamily = FontFamily.Monospace,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        if (!automatic && targetIndex != null) Text("Manual string lock", color = Muted, fontSize = 8.sp,
+        if (!automatic && targetIndex != null) Text(if (strings.size == 1) "Manual note lock" else "Manual string lock", color = Muted, fontSize = 8.sp,
             modifier = Modifier.align(Alignment.CenterHorizontally))
     }
 }
