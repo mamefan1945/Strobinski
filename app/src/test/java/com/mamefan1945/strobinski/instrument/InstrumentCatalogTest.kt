@@ -7,7 +7,7 @@ import org.junit.Test
 class InstrumentCatalogTest {
     @Test fun startsWithGuitarAndProvidesItsTuningPresets() {
         val instruments = InstrumentCatalog.instruments
-        assertEquals(listOf("Guitar", "Bulgarian Kaval", "Armenian Duduk", "Turkish Ney", "Turkish Oud"), instruments.map { it.name })
+        assertEquals(listOf("Guitar", "Bulgarian Kaval", "Armenian Duduk", "Turkish Ney", "Turkish Oud", "Piano"), instruments.map { it.name })
 
         val guitar = instruments.first()
         assertEquals("Tuning preset", guitar.subOptionLabel)
@@ -93,6 +93,17 @@ class InstrumentCatalogTest {
             listOf("C#2", "F#2", "B2", "E3", "A3", "D4"),
             InstrumentCatalog.preset(oud, "bolahenk").strings
         )
+    }
+
+    @Test fun pianoCoversAllEightyEightKeysFromA0ThroughC8() {
+        val piano = InstrumentCatalog.instrument("piano")
+        assertEquals("Keyboard range", piano.subOptionLabel)
+        assertEquals("PIANO NOTE", piano.guidanceLabel)
+        val keys = InstrumentCatalog.preset(piano, "full_88").strings
+        assertEquals(88, keys.size)
+        assertEquals("A0", keys.first())
+        assertEquals("C8", keys.last())
+        assertTrue(keys.containsAll(listOf("A4", "C4", "C#4", "F#5")))
     }
 
     @Test fun unknownSelectionsFallBackToFirstAvailableOption() {
