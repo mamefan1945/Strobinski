@@ -82,6 +82,18 @@ object InstrumentCatalog {
                 TuningPreset("supurde_bolahenk_mabeyni", "Süpürde–Bolahenk Mabeyni (E♭)", listOf("Eb4")),
                 TuningPreset("bolahenk_nisfiye", "Bolahenk Nısfiye (E)", listOf("E4"))
             )
+        ),
+        InstrumentProfile(
+            id = "turkish_oud",
+            name = "Turkish Oud",
+            subOptionLabel = "Tuning preset",
+            presets = listOf(
+                TuningPreset(
+                    "bolahenk",
+                    "Bolahenk (standard Turkish)",
+                    listOf("C#2", "F#2", "B2", "E3", "A3", "D4")
+                )
+            )
         )
     )
 
