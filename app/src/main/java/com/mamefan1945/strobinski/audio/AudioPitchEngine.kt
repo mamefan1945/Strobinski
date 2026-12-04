@@ -66,6 +66,7 @@ class AudioPitchEngine(
             var filled = 0
             val detector = YinPitchDetector(ANALYSIS_RATE)
             val stabilizer = PitchStabilizer()
+            val harmonicAnalyzer = com.mamefan1945.strobinski.dsp.HarmonicAnalyzer(ANALYSIS_RATE)
 
             audioRecord.startRecording()
             while (running.get()) {
@@ -96,7 +97,8 @@ class AudioPitchEngine(
 
                 if (filled == WINDOW_SIZE) {
                     val estimate = detector.estimate(window)
-                    val stable = stabilizer.update(estimate)
+                    val enriched = estimate?.copy(harmonicFrequenciesHz = harmonicAnalyzer.estimate(window, estimate.frequencyHz))
+                    val stable = stabilizer.update(enriched)
                     mainHandler.post { if (running.get()) onPitch(stable) }
                 }
             }
