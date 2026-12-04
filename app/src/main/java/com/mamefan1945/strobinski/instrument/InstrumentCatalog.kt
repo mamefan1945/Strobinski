@@ -11,7 +11,8 @@ data class InstrumentProfile(
     val id: String,
     val name: String,
     val subOptionLabel: String,
-    val presets: List<TuningPreset>
+    val presets: List<TuningPreset>,
+    val guidanceLabel: String = "STRING GUIDANCE"
 )
 
 /**
@@ -32,6 +33,18 @@ object InstrumentCatalog {
                 TuningPreset("open_d", "Open D", listOf("D2", "A2", "D3", "F#3", "A3", "D4")),
                 TuningPreset("half_step_down", "Half-step down", listOf("Eb2", "Ab2", "Db3", "Gb3", "Bb3", "Eb4")),
                 TuningPreset("whole_step_down", "Whole-step down", listOf("D2", "G2", "C3", "F3", "A3", "D4"))
+            )
+        ),
+        InstrumentProfile(
+            id = "bulgarian_kaval",
+            name = "Bulgarian Kaval",
+            subOptionLabel = "Instrument key",
+            guidanceLabel = "LOWEST NOTE",
+            presets = listOf(
+                TuningPreset("d", "D (standard)", listOf("D4")),
+                TuningPreset("c", "C", listOf("C4")),
+                TuningPreset("bb", "B♭", listOf("Bb3")),
+                TuningPreset("a", "A", listOf("A3"))
             )
         )
     )
