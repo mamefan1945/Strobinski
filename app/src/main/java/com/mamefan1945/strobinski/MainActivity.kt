@@ -317,7 +317,7 @@ private fun StrobinskiApp() {
 private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier.background(Color(0xFF05080C), RoundedCornerShape(14.dp))) {
         val bandCount = 3
-        val frame = 5.dp.toPx()
+        val frame = 9.dp.toPx()
         val innerLeft = frame
         val innerTop = frame
         val innerWidth = (size.width - 2f * frame).coerceAtLeast(1f)
