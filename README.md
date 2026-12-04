@@ -38,3 +38,5 @@ Keystore details:
 - SHA-1: `AF:89:71:21:56:B1:C3:42:C8:42:BA:C7:00:67:A8:AC:7A:5F:3F:79`
 
 After adding the secret, rerun the Android CI workflow. Push and manual workflow builds require the secret; pull-request builds can still run with a temporary debug key because GitHub does not expose repository secrets to forked PRs.
+
+Build verification: the Android CI workflow runs unit tests before assembling the debug APK.
