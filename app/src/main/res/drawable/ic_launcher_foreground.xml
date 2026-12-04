@@ -1,34 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="432"
-    android:viewportHeight="432">
-    <!-- Three edge-to-edge strobe registers: 3rd, 2nd and fundamental. -->
-    <path android:fillColor="#F4F7FA" android:pathData="
-        M64,108 h25.33 v60 h-25.33 z
-        M114.66,108 h25.34 v60 h-25.34 z
-        M165.33,108 h25.34 v60 h-25.34 z
-        M216,108 h25.33 v60 h-25.33 z
-        M266.66,108 h25.34 v60 h-25.34 z
-        M317.33,108 h25.34 v60 h-25.34 z
-        M64,164 h38 v60 h-38 z
-        M140,164 h38 v60 h-38 z
-        M216,164 h38 v60 h-38 z
-        M292,164 h38 v60 h-38 z
-        M64,220 h76 v60 h-76 z
-        M216,220 h76 v60 h-76 z"/>
-    <path android:fillColor="#42464C" android:pathData="
-        M89.33,108 h25.33 v60 h-25.33 z
-        M140,108 h25.33 v60 h-25.33 z
-        M190.67,108 h25.33 v60 h-25.33 z
-        M241.33,108 h25.33 v60 h-25.33 z
-        M292,108 h25.33 v60 h-25.33 z
-        M342.67,108 h25.33 v60 h-25.33 z
-        M102,164 h38 v60 h-38 z
-        M178,164 h38 v60 h-38 z
-        M254,164 h38 v60 h-38 z
-        M330,164 h38 v60 h-38 z
-        M140,220 h76 v60 h-76 z
-        M292,220 h76 v60 h-76 z"/>
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M0,0h108v27h-108z M0,27h108v27h-108z M0,54h108v27h-108z M0,81h108v27h-108z"/>
+    <path android:fillColor="#000000" android:pathData="M0,0h3.375v27h-3.375z M6.75,0h3.375v27h-3.375z M13.5,0h3.375v27h-3.375z M20.25,0h3.375v27h-3.375z M27,0h3.375v27h-3.375z M33.75,0h3.375v27h-3.375z M40.5,0h3.375v27h-3.375z M47.25,0h3.375v27h-3.375z M54,0h3.375v27h-3.375z M60.75,0h3.375v27h-3.375z M67.5,0h3.375v27h-3.375z M74.25,0h3.375v27h-3.375z M81,0h3.375v27h-3.375z M87.75,0h3.375v27h-3.375z M94.5,0h3.375v27h-3.375z M101.25,0h3.375v27h-3.375z M0,27h6.75v27h-6.75z M13.5,27h6.75v27h-6.75z M27,27h6.75v27h-6.75z M40.5,27h6.75v27h-6.75z M54,27h6.75v27h-6.75z M67.5,27h6.75v27h-6.75z M81,27h6.75v27h-6.75z M94.5,27h6.75v27h-6.75z M0,54h13.5v27h-13.5z M27,54h13.5v27h-13.5z M54,54h13.5v27h-13.5z M81,54h13.5v27h-13.5z M0,81h27v27h-27z M54,81h27v27h-27z"/>
 </vector>
