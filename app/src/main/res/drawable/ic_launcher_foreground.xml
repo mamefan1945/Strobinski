@@ -4,7 +4,7 @@
     android:height="108dp"
     android:viewportWidth="432"
     android:viewportHeight="432">
-    <!-- Three strobe registers: third harmonic, second harmonic, fundamental. -->
+    <!-- Three edge-to-edge strobe registers: 3rd, 2nd and fundamental. -->
     <path android:fillColor="#F4F7FA" android:pathData="
         M64,112 h25.33 v56 h-25.33 z
         M114.66,112 h25.34 v56 h-25.34 z
@@ -12,12 +12,12 @@
         M216,112 h25.33 v56 h-25.33 z
         M266.66,112 h25.34 v56 h-25.34 z
         M317.33,112 h25.34 v56 h-25.34 z
-        M64,188 h38 v56 h-38 z
-        M140,188 h38 v56 h-38 z
-        M216,188 h38 v56 h-38 z
-        M292,188 h38 v56 h-38 z
-        M64,264 h76 v56 h-76 z
-        M216,264 h76 v56 h-76 z"/>
+        M64,168 h38 v56 h-38 z
+        M140,168 h38 v56 h-38 z
+        M216,168 h38 v56 h-38 z
+        M292,168 h38 v56 h-38 z
+        M64,224 h76 v56 h-76 z
+        M216,224 h76 v56 h-76 z"/>
     <path android:fillColor="#42464C" android:pathData="
         M89.33,112 h25.33 v56 h-25.33 z
         M140,112 h25.33 v56 h-25.33 z
@@ -25,10 +25,10 @@
         M241.33,112 h25.33 v56 h-25.33 z
         M292,112 h25.33 v56 h-25.33 z
         M342.67,112 h25.33 v56 h-25.33 z
-        M102,188 h38 v56 h-38 z
-        M178,188 h38 v56 h-38 z
-        M254,188 h38 v56 h-38 z
-        M330,188 h38 v56 h-38 z
-        M140,264 h76 v56 h-76 z
-        M292,264 h76 v56 h-76 z"/>
+        M102,168 h38 v56 h-38 z
+        M178,168 h38 v56 h-38 z
+        M254,168 h38 v56 h-38 z
+        M330,168 h38 v56 h-38 z
+        M140,224 h76 v56 h-76 z
+        M292,224 h76 v56 h-76 z"/>
 </vector>
