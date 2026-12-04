@@ -30,6 +30,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -52,6 +55,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.mamefan1945.strobinski.audio.AudioPitchEngine
 import com.mamefan1945.strobinski.dsp.PitchEstimate
+import com.mamefan1945.strobinski.instrument.InstrumentCatalog
+import com.mamefan1945.strobinski.instrument.InstrumentProfile
+import com.mamefan1945.strobinski.instrument.TuningPreset
 import kotlin.math.abs
 import kotlin.math.log2
 import kotlin.math.floor
@@ -79,6 +85,10 @@ private fun StrobinskiApp() {
     var running by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var referenceHz by remember { mutableDoubleStateOf(440.0) }
+    var selectedInstrumentId by remember { mutableStateOf(InstrumentCatalog.instruments.first().id) }
+    var selectedPresetId by remember { mutableStateOf(InstrumentCatalog.instruments.first().presets.first().id) }
+    val selectedInstrument = InstrumentCatalog.instrument(selectedInstrumentId)
+    val selectedPreset = InstrumentCatalog.preset(selectedInstrument, selectedPresetId)
     var phases by remember { mutableStateOf<List<Double?>>(List(3) { 0.0 }) }
     var permissionGranted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
@@ -158,6 +168,13 @@ private fun StrobinskiApp() {
                                 Text("STROBINSKI", color = White, fontSize = 18.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                                 Text("PRECISION STROBE TUNER", color = Muted, fontSize = 9.sp, letterSpacing = 1.7.sp)
                             }
+                            InstrumentSelectors(
+                                instrument = selectedInstrument,
+                                preset = selectedPreset,
+                                onInstrumentSelected = { selectedInstrumentId = it.id; selectedPresetId = it.presets.first().id },
+                                onPresetSelected = { selectedPresetId = it.id },
+                                compact = true
+                            )
                             Spacer(Modifier.weight(1f))
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 10.sp, letterSpacing = 1.8.sp)
@@ -240,7 +257,14 @@ private fun StrobinskiApp() {
                             }
                             Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
                         }
-                        Spacer(Modifier.height(26.dp))
+                        Spacer(Modifier.height(12.dp))
+                        InstrumentSelectors(
+                            instrument = selectedInstrument,
+                            preset = selectedPreset,
+                            onInstrumentSelected = { selectedInstrumentId = it.id; selectedPresetId = it.presets.first().id },
+                            onPresetSelected = { selectedPresetId = it.id }
+                        )
+                        Spacer(Modifier.height(14.dp))
                         Column(
                             Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(22.dp)).padding(20.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -313,6 +337,49 @@ private fun StrobinskiApp() {
     }
 }
 
+
+@androidx.compose.runtime.Composable
+private fun InstrumentSelectors(
+    instrument: InstrumentProfile,
+    preset: TuningPreset,
+    onInstrumentSelected: (InstrumentProfile) -> Unit,
+    onPresetSelected: (TuningPreset) -> Unit,
+    compact: Boolean = false
+) {
+    var instrumentMenuOpen by remember { mutableStateOf(false) }
+    var presetMenuOpen by remember { mutableStateOf(false) }
+    Column(
+        modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp))
+            .padding(horizontal = if (compact) 8.dp else 12.dp, vertical = if (compact) 4.dp else 8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 2.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("INSTRUMENT", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+            Box {
+                TextButton(onClick = { instrumentMenuOpen = true }) { Text(instrument.name + "  ▾", color = White, fontSize = if (compact) 12.sp else 14.sp) }
+                DropdownMenu(expanded = instrumentMenuOpen, onDismissRequest = { instrumentMenuOpen = false }) {
+                    InstrumentCatalog.instruments.forEach { option ->
+                        DropdownMenuItem(text = { Text(option.name) }, onClick = { instrumentMenuOpen = false; onInstrumentSelected(option) })
+                    }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(instrument.subOptionLabel.uppercase(), color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+            Box {
+                TextButton(onClick = { presetMenuOpen = true }) { Text(preset.name + "  ▾", color = Cyan, fontSize = if (compact) 12.sp else 14.sp) }
+                DropdownMenu(expanded = presetMenuOpen, onDismissRequest = { presetMenuOpen = false }) {
+                    instrument.presets.forEach { option ->
+                        DropdownMenuItem(text = { Text(option.name) }, onClick = { presetMenuOpen = false; onPresetSelected(option) })
+                    }
+                }
+            }
+        }
+        Text(preset.strings.joinToString("   "), modifier = Modifier.fillMaxWidth().padding(bottom = if (compact) 2.dp else 4.dp),
+            color = Muted, fontSize = if (compact) 9.sp else 11.sp, fontFamily = FontFamily.Monospace,
+            textAlign = androidx.compose.ui.text.style.TextAlign.End)
+    }
+}
 @androidx.compose.runtime.Composable
 private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier.background(Color(0xFF05080C), RoundedCornerShape(14.dp))) {
