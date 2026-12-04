@@ -7,7 +7,7 @@ import org.junit.Test
 class InstrumentCatalogTest {
     @Test fun startsWithGuitarAndProvidesItsTuningPresets() {
         val instruments = InstrumentCatalog.instruments
-        assertEquals(listOf("Guitar", "Bulgarian Kaval", "Armenian Duduk"), instruments.map { it.name })
+        assertEquals(listOf("Guitar", "Bulgarian Kaval", "Armenian Duduk", "Turkish Ney"), instruments.map { it.name })
 
         val guitar = instruments.first()
         assertEquals("Tuning preset", guitar.subOptionLabel)
@@ -63,6 +63,26 @@ class InstrumentCatalogTest {
         assertEquals(listOf("E4"), InstrumentCatalog.preset(duduk, "e").strings)
         assertEquals(listOf("F4"), InstrumentCatalog.preset(duduk, "f").strings)
         assertEquals(listOf("G4"), InstrumentCatalog.preset(duduk, "g").strings)
+    }
+
+    @Test fun turkishNeyProvidesNamedAhenkOptionsAndDugahReferencePitches() {
+        val ney = InstrumentCatalog.instrument("turkish_ney")
+        assertEquals("Ney type", ney.subOptionLabel)
+        assertEquals("DÜGÂH REFERENCE NOTE", ney.guidanceLabel)
+        assertEquals(12, ney.presets.size)
+        assertEquals("Mansur (A, standard)", ney.presets[4].name)
+        assertEquals(listOf("F3"), InstrumentCatalog.preset(ney, "davud_bolahenk_mabeyni").strings)
+        assertEquals(listOf("F#3"), InstrumentCatalog.preset(ney, "davud").strings)
+        assertEquals(listOf("G3"), InstrumentCatalog.preset(ney, "shah").strings)
+        assertEquals(listOf("G#3"), InstrumentCatalog.preset(ney, "shah_mansur_mabeyni").strings)
+        assertEquals(listOf("A3"), InstrumentCatalog.preset(ney, "mansur").strings)
+        assertEquals(listOf("Bb3"), InstrumentCatalog.preset(ney, "mansur_kiz_mabeyni").strings)
+        assertEquals(listOf("B3"), InstrumentCatalog.preset(ney, "kiz").strings)
+        assertEquals(listOf("C4"), InstrumentCatalog.preset(ney, "yildiz").strings)
+        assertEquals(listOf("C#4"), InstrumentCatalog.preset(ney, "mustahsen").strings)
+        assertEquals(listOf("D4"), InstrumentCatalog.preset(ney, "supurde").strings)
+        assertEquals(listOf("Eb4"), InstrumentCatalog.preset(ney, "supurde_bolahenk_mabeyni").strings)
+        assertEquals(listOf("E4"), InstrumentCatalog.preset(ney, "bolahenk_nisfiye").strings)
     }
 
     @Test fun unknownSelectionsFallBackToFirstAvailableOption() {
