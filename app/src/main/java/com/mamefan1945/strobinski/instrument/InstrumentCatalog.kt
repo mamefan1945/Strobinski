@@ -46,6 +46,22 @@ object InstrumentCatalog {
                 TuningPreset("bb", "B♭", listOf("Bb3")),
                 TuningPreset("a", "A", listOf("A3"))
             )
+        ),
+        InstrumentProfile(
+            id = "armenian_duduk",
+            name = "Armenian Duduk",
+            subOptionLabel = "Instrument key",
+            guidanceLabel = "KEY REFERENCE NOTE",
+            presets = listOf(
+                TuningPreset("a", "A (traditional)", listOf("A3")),
+                TuningPreset("bb", "B♭", listOf("Bb3")),
+                TuningPreset("b", "B", listOf("B3")),
+                TuningPreset("c", "C", listOf("C4")),
+                TuningPreset("d", "D", listOf("D4")),
+                TuningPreset("e", "E", listOf("E4")),
+                TuningPreset("f", "F", listOf("F4")),
+                TuningPreset("g", "G", listOf("G4"))
+            )
         )
     )
 
