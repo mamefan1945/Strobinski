@@ -157,7 +157,7 @@ private fun StrobinskiApp() {
                         fontSize = 21.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace
                     )
                     Spacer(Modifier.height(18.dp))
-                    StrobeDisplay(phase = phase, active = usable, modifier = Modifier.fillMaxWidth().height(184.dp))
+                    StrobeDisplay(phases = List(4) { phase }, active = usable, modifier = Modifier.fillMaxWidth().height(184.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
                         Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK", color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
@@ -210,7 +210,7 @@ private fun StrobinskiApp() {
 }
 
 @androidx.compose.runtime.Composable
-private fun StrobeDisplay(phase: Double, active: Boolean, modifier: Modifier = Modifier) {
+private fun StrobeDisplay(phases: List<Double>, active: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier.background(Color(0xFF05080C), RoundedCornerShape(14.dp))) {
         val bandCount = 4
         val bandHeight = size.height / bandCount
@@ -223,18 +223,18 @@ private fun StrobeDisplay(phase: Double, active: Boolean, modifier: Modifier = M
             val period = size.width / barsAcross.toFloat()
             val barWidth = period * 0.55f
             // Move by a fraction of one repeating period, not the full display width.
-            val offset = if (active) (phase * period).toFloat() else 0f
+            val rowPhase = phases.getOrElse(band) { 0.0 }\n            val offset = if (active) (rowPhase * period).toFloat() else 0f
             var x = -period + offset
             while (x < size.width + period) {
-                val color = if (band % 2 == 0) Cyan.copy(alpha = 0.95f) else Color(0xFFB5C8D5)
+                // Visual hierarchy: the fundamental (bottom) is dominant;\n                // each higher harmonic is progressively quieter.\n                val prominence = listOf(0.38f, 0.54f, 0.74f, 1.0f)[band]\n                val baseColor = if (band % 2 == 0) Cyan else Color(0xFFB5C8D5)\n                val color = baseColor.copy(alpha = prominence)
                 // Each register is rendered as a paired track sharing the same phase.
                 for (lane in 0..1) {
-                    val laneCenter = top + bandHeight * if (lane == 0) 0.34f else 0.66f
+                    val laneCenter = top + bandHeight * if (lane == 0) 0.31f else 0.69f
                     drawLine(
                         color = color,
                         start = Offset(x, laneCenter - bandHeight * 0.12f),
                         end = Offset(x + barWidth, laneCenter + bandHeight * 0.12f),
-                        strokeWidth = barWidth * 0.88f,
+                        strokeWidth = barWidth * (0.52f + 0.36f * prominence),
                         cap = StrokeCap.Butt
                     )
                 }
