@@ -295,15 +295,12 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
                 // Alternating light/dark bars meet edge-to-edge with no gutters.
                 val stripe = if (barIndex % 2 == 0) Color.White else Color(0xFF42464C)
                 val color = stripe.copy(alpha = if (rowPhase == null) 0.30f else 1.0f)
-                // Two parallel lanes form each harmonic register.
-                for (lane in 0..1) {
-                    val laneCenter = top + bandHeight * if (lane == 0) 0.31f else 0.69f
-                    drawRect(
-                        color = color,
-                        topLeft = Offset(x, laneCenter - bandHeight * 0.12f),
-                        size = Size(period, bandHeight * 0.24f)
-                    )
-                }
+                // One full-height stripe per bar; no paired lanes or gutters.
+                drawRect(
+                    color = color,
+                    topLeft = Offset(x, top),
+                    size = Size(period + 0.5f, bandHeight + 0.5f)
+                )
                 x += period
                 barIndex++
             }
