@@ -94,6 +94,19 @@ object InstrumentCatalog {
                     listOf("C#2", "F#2", "B2", "E3", "A3", "D4")
                 )
             )
+        ),
+        InstrumentProfile(
+            id = "piano",
+            name = "Piano",
+            subOptionLabel = "Keyboard range",
+            guidanceLabel = "PIANO NOTE",
+            presets = listOf(
+                TuningPreset(
+                    "full_88",
+                    "Full 88-key range (A0–C8)",
+                    listOf("A0", "A#0", "B0", "C8")
+                )
+            )
         )
     )
 
