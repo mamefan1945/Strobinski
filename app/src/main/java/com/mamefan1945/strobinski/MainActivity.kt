@@ -316,6 +316,10 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
         val brightMetal = Color(0xFFE3E9EE)
         val innerMetal = Color(0xFF68737E)
 
+        // Establish the bezel substrate first. Drawing this after the stripes
+        // would cover the entire display opening and leave only a gray field.
+        drawRect(darkMetal, Offset.Zero, Size(size.width, size.height))
+
         // Draw the animated stripe field strictly inside the bezel's inner opening.
         clipRect(
             left = innerLeft,
@@ -360,8 +364,8 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
             }
         }
 
-        // Draw one continuous metal bezel last, so animated stripes can never cover it.
-        drawRect(darkMetal, Offset.Zero, Size(size.width, size.height))
+        // Finish the continuous metal bezel edges after the stripes; do not
+        // repaint its full rectangle here, or the animated field would be hidden.
         drawRect(brightMetal.copy(alpha = 0.95f), Offset.Zero, Size(size.width, 1.0.dp.toPx()))
         drawRect(innerMetal, Offset(0f, size.height - 1.5.dp.toPx()), Size(size.width, 1.5.dp.toPx()))
         drawRect(brightMetal.copy(alpha = 0.9f), Offset.Zero, Size(1.0.dp.toPx(), size.height))
