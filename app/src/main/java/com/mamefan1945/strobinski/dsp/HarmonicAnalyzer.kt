@@ -9,7 +9,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Tracks the first four spectral partials independently.
+ * Tracks the fundamental and first two overtones independently.
  * Frequencies are measured from the spectrum; they are not inferred by
  * multiplying the fundamental, so inharmonic partials remain independent.
  */
@@ -17,7 +17,7 @@ class HarmonicAnalyzer(private val sampleRate: Int) {
     fun estimate(samples: FloatArray, fundamentalHz: Double): List<Double?> {
         val n = samples.size
         if (n < 256 || Integer.bitCount(n) != 1 || fundamentalHz <= 0.0) {
-            return List(4) { null }
+            return List(3) { null }
         }
 
         val real = DoubleArray(n)
@@ -28,9 +28,9 @@ class HarmonicAnalyzer(private val sampleRate: Int) {
         }
         fft(real, imag)
 
-        val peaks = DoubleArray(4)
-        val bins = DoubleArray(4)
-        for (harmonic in 1..4) {
+        val peaks = DoubleArray(3)
+        val bins = DoubleArray(3)
+        for (harmonic in 1..3) {
             val expected = fundamentalHz * harmonic
             if (expected >= sampleRate * 0.49) continue
             val expectedBin = expected * n / sampleRate
@@ -64,7 +64,7 @@ class HarmonicAnalyzer(private val sampleRate: Int) {
         }
 
         val fundamentalPower = peaks[0]
-        return (1..4).map { harmonic ->
+        return (1..3).map { harmonic ->
             val index = harmonic - 1
             if (peaks[index] <= 0.0 ||
                 (harmonic > 1 && peaks[index] < fundamentalPower * 0.0001)
