@@ -7,7 +7,7 @@ import org.junit.Test
 class InstrumentCatalogTest {
     @Test fun startsWithGuitarAndProvidesItsTuningPresets() {
         val instruments = InstrumentCatalog.instruments
-        assertEquals(listOf("Guitar", "Bulgarian Kaval", "Armenian Duduk", "Turkish Ney"), instruments.map { it.name })
+        assertEquals(listOf("Guitar", "Bulgarian Kaval", "Armenian Duduk", "Turkish Ney", "Turkish Oud"), instruments.map { it.name })
 
         val guitar = instruments.first()
         assertEquals("Tuning preset", guitar.subOptionLabel)
@@ -83,6 +83,16 @@ class InstrumentCatalogTest {
         assertEquals(listOf("D4"), InstrumentCatalog.preset(ney, "supurde").strings)
         assertEquals(listOf("Eb4"), InstrumentCatalog.preset(ney, "supurde_bolahenk_mabeyni").strings)
         assertEquals(listOf("E4"), InstrumentCatalog.preset(ney, "bolahenk_nisfiye").strings)
+    }
+
+    @Test fun turkishOudProvidesStandardBolahenkCourseTargetsLowToHigh() {
+        val oud = InstrumentCatalog.instrument("turkish_oud")
+        assertEquals("Tuning preset", oud.subOptionLabel)
+        assertEquals(listOf("Bolahenk (standard Turkish)"), oud.presets.map { it.name })
+        assertEquals(
+            listOf("C#2", "F#2", "B2", "E3", "A3", "D4"),
+            InstrumentCatalog.preset(oud, "bolahenk").strings
+        )
     }
 
     @Test fun unknownSelectionsFallBackToFirstAvailableOption() {
