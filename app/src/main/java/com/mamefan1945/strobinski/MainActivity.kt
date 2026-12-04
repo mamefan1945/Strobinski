@@ -194,7 +194,7 @@ private fun StrobinskiApp() {
                             StrobeDisplay(
                                 phases = listOf(phases[2], phases[1], phases[0]),
                                 active = usable,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 150.dp, max = 250.dp)
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 300.dp)
                             )
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
@@ -207,9 +207,13 @@ private fun StrobinskiApp() {
                     }
                 } else {
                     Column(
-                        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 18.dp),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        Column(
+                            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("STROBINSKI", color = White, fontSize = 19.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
@@ -232,7 +236,7 @@ private fun StrobinskiApp() {
                                 fontSize = 21.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
                             Spacer(Modifier.height(18.dp))
                             StrobeDisplay(phases = listOf(phases[2], phases[1], phases[0]), active = usable,
-                                modifier = Modifier.fillMaxWidth().height(184.dp))
+                                modifier = Modifier.fillMaxWidth().height(250.dp))
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
                                 Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK", color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
@@ -255,6 +259,13 @@ private fun StrobinskiApp() {
                             }
                         }
                         Spacer(Modifier.height(20.dp))
+                        if (error != null) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(error!!, color = Amber, fontSize = 12.sp)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text("STROBE MOTION IS PROPORTIONAL TO PITCH ERROR", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+                        }
                         androidx.compose.material3.Button(
                             onClick = {
                                 if (running) { engine.stop(); running = false; estimate = null }
@@ -263,12 +274,6 @@ private fun StrobinskiApp() {
                             },
                             modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)
                         ) { Text(if (running) "PAUSE LISTENING" else "START TUNING", letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold) }
-                        if (error != null) {
-                            Spacer(Modifier.height(8.dp))
-                            Text(error!!, color = Amber, fontSize = 12.sp)
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Text("STROBE MOTION IS PROPORTIONAL TO PITCH ERROR", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
                     }
                 }
             }
