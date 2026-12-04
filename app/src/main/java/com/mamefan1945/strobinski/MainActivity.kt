@@ -77,7 +77,7 @@ private fun StrobinskiApp() {
     var running by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var referenceHz by remember { mutableDoubleStateOf(440.0) }
-    var phases by remember { mutableStateOf<List<Double?>>(List(4) { 0.0 }) }
+    var phases by remember { mutableStateOf<List<Double?>>(List(3) { 0.0 }) }
     var permissionGranted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
     }
@@ -111,7 +111,7 @@ private fun StrobinskiApp() {
                         val midi = 69.0 + 12.0 * log2(current.frequencyHz / referenceHz)
                         val targetFundamental = referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0)
                         val partials = current.harmonicFrequenciesHz
-                        phases = (1..4).mapIndexed { index, harmonic ->
+                        phases = (1..3).mapIndexed { index, harmonic ->
                             val partial = partials.getOrNull(index)
                             val previous = phases.getOrNull(index) ?: 0.0
                             if (partial == null) null
@@ -191,7 +191,7 @@ private fun StrobinskiApp() {
                             Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                             Spacer(Modifier.height(8.dp))
                             StrobeDisplay(
-                                phases = listOf(phases[3], phases[2], phases[1], phases[0]),
+                                phases = listOf(phases[2], phases[1], phases[0]),
                                 active = usable,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 150.dp, max = 250.dp)
                             )
@@ -230,7 +230,7 @@ private fun StrobinskiApp() {
                                 color = when { cents == null -> Muted; abs(cents) < 0.5 -> Cyan; else -> Amber },
                                 fontSize = 21.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
                             Spacer(Modifier.height(18.dp))
-                            StrobeDisplay(phases = listOf(phases[3], phases[2], phases[1], phases[0]), active = usable,
+                            StrobeDisplay(phases = listOf(phases[2], phases[1], phases[0]), active = usable,
                                 modifier = Modifier.fillMaxWidth().height(184.dp))
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
@@ -278,11 +278,11 @@ private fun StrobinskiApp() {
 @androidx.compose.runtime.Composable
 private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier.background(Color(0xFF05080C), RoundedCornerShape(14.dp))) {
-        val bandCount = 4
+        val bandCount = 3
         val bandHeight = size.height / bandCount
         for (band in 0 until bandCount) {
             val top = band * bandHeight
-            // Top to bottom: 4th, 3rd, 2nd harmonic, then fundamental.
+            // Top to bottom: second overtone (3rd harmonic), first overtone (2nd), fundamental.
             // Fundamental = 4 bars across; higher harmonics scale linearly.
             val harmonic = bandCount - band
             val barsAcross = 4 * harmonic
