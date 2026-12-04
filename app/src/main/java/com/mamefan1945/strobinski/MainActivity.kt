@@ -92,7 +92,7 @@ private fun StrobinskiApp() {
     val selectedInstrument = InstrumentCatalog.instrument(selectedInstrumentId)
     val selectedPreset = InstrumentCatalog.preset(selectedInstrument, selectedPresetId)
     val stringTargets = selectedPreset.strings.mapIndexed { index, label -> Triple(index, label, noteFrequency(label, referenceHz)) }
-    val automaticString = measuredStringMatch(estimate?.frequencyHz, stringTargets)
+    val automaticString = measuredStringMatch(estimate?.takeIf { it.isUsable }?.frequencyHz, stringTargets)
     val activeStringIndex = lockedStringIndex ?: automaticString
     val tuningTargetHz = activeStringIndex?.let { index -> stringTargets.firstOrNull { it.first == index }?.third }
     val latestTuningTargetHz = rememberUpdatedState(tuningTargetHz)
