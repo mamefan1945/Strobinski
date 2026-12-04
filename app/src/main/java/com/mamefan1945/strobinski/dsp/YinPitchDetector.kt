@@ -13,7 +13,7 @@ class YinPitchDetector(
     private val sampleRate: Int = 48_000,
     private val minFrequencyHz: Double = 25.0,
     private val maxFrequencyHz: Double = 1_500.0,
-    private val threshold: Double = 0.12
+    private val threshold: Double = 0.15
 ) {
     fun estimate(samples: FloatArray): PitchEstimate? {
         if (samples.size < 2_048) return null
@@ -24,7 +24,7 @@ class YinPitchDetector(
             energy += centered * centered
         }
         val rms = sqrt(energy / samples.size)
-        if (rms < 0.0015) return null
+        if (rms < 0.0004) return null
 
         val minTau = max(2, (sampleRate / maxFrequencyHz).toInt())
         val maxTau = minOf(samples.size / 2, (sampleRate / minFrequencyHz).toInt())
@@ -66,7 +66,7 @@ class YinPitchDetector(
         if (candidate < 0) {
             var best = minTau
             for (i in minTau..maxTau) if (cmnd[i] < cmnd[best]) best = i
-            if (cmnd[best] > 0.30) return null
+            if (cmnd[best] > 0.35) return null
             candidate = best
         }
 
