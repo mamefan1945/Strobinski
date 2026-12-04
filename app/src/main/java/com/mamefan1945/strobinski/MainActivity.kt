@@ -40,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,8 +88,14 @@ private fun StrobinskiApp() {
     var referenceHz by remember { mutableDoubleStateOf(440.0) }
     var selectedInstrumentId by remember { mutableStateOf(InstrumentCatalog.instruments.first().id) }
     var selectedPresetId by remember { mutableStateOf(InstrumentCatalog.instruments.first().presets.first().id) }
+    var lockedStringIndex by remember { mutableStateOf<Int?>(null) }
     val selectedInstrument = InstrumentCatalog.instrument(selectedInstrumentId)
     val selectedPreset = InstrumentCatalog.preset(selectedInstrument, selectedPresetId)
+    val stringTargets = selectedPreset.strings.mapIndexed { index, label -> Triple(index, label, noteFrequency(label, referenceHz)) }
+    val automaticString = measuredStringMatch(estimate?.frequencyHz, stringTargets)
+    val activeStringIndex = lockedStringIndex ?: automaticString
+    val tuningTargetHz = activeStringIndex?.let { index -> stringTargets.firstOrNull { it.first == index }?.third }
+    val latestTuningTargetHz = rememberUpdatedState(tuningTargetHz)
     var phases by remember { mutableStateOf<List<Double?>>(List(3) { 0.0 }) }
     var permissionGranted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
@@ -121,7 +128,7 @@ private fun StrobinskiApp() {
                     val current = estimate
                     if (current?.isUsable == true) {
                         val midi = 69.0 + 12.0 * log2(current.frequencyHz / referenceHz)
-                        val targetFundamental = referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0)
+                        val targetFundamental = latestTuningTargetHz.value ?: referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0)
                         val partials = current.harmonicFrequenciesHz
                         phases = (1..3).mapIndexed { index, harmonic ->
                             // Use independently measured partials when available. If the
@@ -144,7 +151,7 @@ private fun StrobinskiApp() {
     val cents = measured?.let {
         val midi = 69.0 + 12.0 * log2(it / referenceHz)
         val target = referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0)
-        1200.0 * log2(it / target)
+        1200.0 * log2(it / (tuningTargetHz ?: target))
     }
     val usable = estimate?.isUsable == true
 
@@ -171,10 +178,14 @@ private fun StrobinskiApp() {
                             InstrumentSelectors(
                                 instrument = selectedInstrument,
                                 preset = selectedPreset,
-                                onInstrumentSelected = { selectedInstrumentId = it.id; selectedPresetId = it.presets.first().id },
-                                onPresetSelected = { selectedPresetId = it.id },
+                                onInstrumentSelected = { selectedInstrumentId = it.id; selectedPresetId = it.presets.first().id; lockedStringIndex = null },
+                                onPresetSelected = { selectedPresetId = it.id; lockedStringIndex = null },
                                 compact = true
                             )
+                            StringGuidance(strings = selectedPreset.strings, targetIndex = activeStringIndex,
+                                detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
+                                automatic = lockedStringIndex == null, compact = true,
+                                onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null })
                             Spacer(Modifier.weight(1f))
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 10.sp, letterSpacing = 1.8.sp)
@@ -264,7 +275,12 @@ private fun StrobinskiApp() {
                             onInstrumentSelected = { selectedInstrumentId = it.id; selectedPresetId = it.presets.first().id },
                             onPresetSelected = { selectedPresetId = it.id }
                         )
-                        Spacer(Modifier.height(14.dp))
+                        Spacer(Modifier.height(8.dp))
+                        StringGuidance(strings = selectedPreset.strings, targetIndex = activeStringIndex,
+                            detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
+                            automatic = lockedStringIndex == null,
+                            onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null })
+                        Spacer(Modifier.height(10.dp))
                         Column(
                             Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(22.dp)).padding(20.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -380,6 +396,60 @@ private fun InstrumentSelectors(
             textAlign = androidx.compose.ui.text.style.TextAlign.End)
     }
 }
+private fun noteFrequency(note: String, referenceHz: Double): Double {
+    val match = Regex("^([A-G])(#|b)?(-?\\d+)$").matchEntire(note) ?: return referenceHz
+    val semitone = mapOf("C" to 0, "D" to 2, "E" to 4, "F" to 5, "G" to 7, "A" to 9, "B" to 11)
+    val accidental = when (match.groupValues[2]) { "#" -> 1; "b" -> -1; else -> 0 }
+    val midi = (match.groupValues[3].toInt() + 1) * 12 + semitone.getValue(match.groupValues[1]) + accidental
+    return referenceHz * 2.0.pow((midi - 69) / 12.0)
+}
+
+private fun measuredStringMatch(frequencyHz: Double?, targets: List<Triple<Int, String, Double>>): Int? {
+    if (frequencyHz == null || !frequencyHz.isFinite() || frequencyHz <= 0.0) return null
+    val closest = targets.minByOrNull { abs(1200.0 * log2(frequencyHz / it.third)) } ?: return null
+    return closest.first.takeIf { abs(1200.0 * log2(frequencyHz / it.third)) <= 150.0 }
+}
+
+@androidx.compose.runtime.Composable
+private fun StringGuidance(
+    strings: List<String>, targetIndex: Int?, detectedHz: Double?, targetHz: Double?,
+    cents: Double?, automatic: Boolean, compact: Boolean = false,
+    onSelect: (Int) -> Unit, onAuto: () -> Unit
+) {
+    Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp))
+        .padding(horizontal = if (compact) 8.dp else 12.dp, vertical = if (compact) 5.dp else 8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 5.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("STRING GUIDANCE", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+            TextButton(onClick = onAuto) { Text("AUTO", color = if (automatic) Cyan else Muted, fontSize = 10.sp) }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            strings.forEachIndexed { index, string ->
+                TextButton(onClick = { onSelect(index) },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = if (compact) 3.dp else 6.dp, vertical = 0.dp)) {
+                    Text("${strings.size - index}\n$string", color = if (targetIndex == index) Cyan else Muted,
+                        fontSize = if (compact) 10.sp else 12.sp,
+                        fontWeight = if (targetIndex == index) FontWeight.Bold else FontWeight.Normal,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+        }
+        val targetName = targetIndex?.let { strings.getOrNull(it) }
+        val status = when {
+            targetName == null -> "Play an open string to identify it"
+            detectedHz == null || targetHz == null -> "String $targetName • waiting for signal"
+            cents == null -> "String $targetName"
+            else -> "String $targetName   ${"%+.1f¢".format(cents)}   •   ${"%.2f Hz".format(targetHz)}"
+        }
+        Text(status, Modifier.fillMaxWidth(), color = if (targetIndex == null) Muted else if (cents != null && abs(cents) < 0.5) Cyan else White,
+            fontSize = if (compact) 9.sp else 11.sp, fontFamily = FontFamily.Monospace,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (!automatic && targetIndex != null) Text("Manual string lock", color = Muted, fontSize = 8.sp,
+            modifier = Modifier.align(Alignment.CenterHorizontally))
+    }
+}
+
 @androidx.compose.runtime.Composable
 private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier.background(Color(0xFF05080C), RoundedCornerShape(14.dp))) {
