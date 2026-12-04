@@ -1,0 +1,44 @@
+package com.mamefan1945.strobinski.instrument
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class InstrumentCatalogTest {
+    @Test fun startsWithGuitarAndProvidesItsTuningPresets() {
+        val instruments = InstrumentCatalog.instruments
+        assertEquals(listOf("Guitar"), instruments.map { it.name })
+
+        val guitar = instruments.first()
+        assertEquals("Tuning preset", guitar.subOptionLabel)
+        assertEquals(
+            listOf("Standard E", "Drop D", "DADGAD", "Open G", "Open D", "Half-step down", "Whole-step down"),
+            guitar.presets.map { it.name }
+        )
+        assertTrue(guitar.presets.all { it.strings.size == 6 })
+    }
+
+    @Test fun presetsContainCorrectOpenStringTargetsFromLowToHigh() {
+        val guitar = InstrumentCatalog.instrument("guitar")
+        assertEquals(listOf("E2", "A2", "D3", "G3", "B3", "E4"),
+            InstrumentCatalog.preset(guitar, "standard").strings)
+        assertEquals(listOf("D2", "A2", "D3", "G3", "B3", "E4"),
+            InstrumentCatalog.preset(guitar, "drop_d").strings)
+        assertEquals(listOf("D2", "A2", "D3", "G3", "A3", "D4"),
+            InstrumentCatalog.preset(guitar, "dadgad").strings)
+        assertEquals(listOf("D2", "G2", "D3", "G3", "B3", "D4"),
+            InstrumentCatalog.preset(guitar, "open_g").strings)
+        assertEquals(listOf("D2", "A2", "D3", "F#3", "A3", "D4"),
+            InstrumentCatalog.preset(guitar, "open_d").strings)
+        assertEquals(listOf("Eb2", "Ab2", "Db3", "Gb3", "Bb3", "Eb4"),
+            InstrumentCatalog.preset(guitar, "half_step_down").strings)
+        assertEquals(listOf("D2", "G2", "C3", "F3", "A3", "D4"),
+            InstrumentCatalog.preset(guitar, "whole_step_down").strings)
+    }
+
+    @Test fun unknownSelectionsFallBackToFirstAvailableOption() {
+        val guitar = InstrumentCatalog.instrument("not-yet-supported")
+        assertEquals("guitar", guitar.id)
+        assertEquals("standard", InstrumentCatalog.preset(guitar, "not-a-preset").id)
+    }
+}
