@@ -149,12 +149,12 @@ private fun StrobinskiApp() {
                         Column(
                             modifier = Modifier.weight(0.88f).fillMaxHeight(),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.SpaceEvenly
                         ) {
                             Column(Modifier.fillMaxWidth()) {
                                 Text("STROBINSKI", color = White, fontSize = 18.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                                 Text("PRECISION STROBE TUNER", color = Muted, fontSize = 9.sp, letterSpacing = 1.7.sp)
                             }
+                            Spacer(Modifier.weight(1f))
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 10.sp, letterSpacing = 1.8.sp)
                                 Text(note ?: "—", color = White, fontSize = 52.sp, lineHeight = 56.sp, fontWeight = FontWeight.Light)
@@ -163,6 +163,7 @@ private fun StrobinskiApp() {
                                     color = when { cents == null -> Muted; abs(cents) < 0.5 -> Cyan; else -> Amber },
                                     fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
                             }
+                            Spacer(Modifier.weight(1f))
                             Column(
                                 Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 8.dp)
                             ) {
@@ -173,6 +174,7 @@ private fun StrobinskiApp() {
                                     androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz + 1).coerceAtMost(480.0) }) { Text("+1 Hz") }
                                 }
                             }
+                            Spacer(Modifier.weight(1f))
                             androidx.compose.material3.Button(
                                 onClick = {
                                     if (running) { engine.stop(); running = false; estimate = null }
@@ -194,7 +196,7 @@ private fun StrobinskiApp() {
                             StrobeDisplay(
                                 phases = listOf(phases[2], phases[1], phases[0]),
                                 active = usable,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 300.dp)
+                                modifier = Modifier.weight(1f).fillMaxWidth()
                             )
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
