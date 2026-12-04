@@ -3,6 +3,7 @@ package com.mamefan1945.strobinski
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -113,6 +114,18 @@ private fun StrobinskiApp() {
             running = true
             engine.start()
         } else error = "Microphone permission is required to tune."
+    }
+
+    androidx.compose.runtime.DisposableEffect(running) {
+        val window = (context as? ComponentActivity)?.window
+        if (running) {
+            window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        onDispose {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
     }
 
     androidx.compose.runtime.DisposableEffect(Unit) {
