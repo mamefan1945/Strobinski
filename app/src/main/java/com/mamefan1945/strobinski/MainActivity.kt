@@ -223,13 +223,19 @@ private fun StrobeDisplay(phase: Double, active: Boolean, modifier: Modifier = M
             var x = -stripeWidth * 2f
             while (x < size.width + stripeWidth * 2f) {
                 val shifted = x + offset.toFloat()
-                drawLine(
-                    color = if (band % 2 == 0) Cyan.copy(alpha = 0.95f) else Color(0xFFB5C8D5),
-                    start = Offset(shifted, top + bandHeight * 0.16f),
-                    end = Offset(shifted + stripeWidth * 0.55f, top + bandHeight * 0.84f),
-                    strokeWidth = stripeWidth * 0.48f,
-                    cap = StrokeCap.Butt
-                )
+                val color = if (band % 2 == 0) Cyan.copy(alpha = 0.95f) else Color(0xFFB5C8D5)
+                // A real strobe register reads as a doubled track: two matching
+                // rows of bars. They share exactly the same phase and direction.
+                for (lane in 0..1) {
+                    val laneCenter = top + bandHeight * if (lane == 0) 0.34f else 0.66f
+                    drawLine(
+                        color = color,
+                        start = Offset(shifted, laneCenter - bandHeight * 0.12f),
+                        end = Offset(shifted + stripeWidth * 0.55f, laneCenter + bandHeight * 0.12f),
+                        strokeWidth = stripeWidth * 0.48f,
+                        cap = StrokeCap.Butt
+                    )
+                }
                 x += stripeWidth * 2f
             }
             if (band < bandCount - 1) {
