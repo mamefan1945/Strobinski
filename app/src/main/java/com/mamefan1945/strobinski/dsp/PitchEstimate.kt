@@ -7,5 +7,5 @@ data class PitchEstimate(
     val harmonicFrequenciesHz: List<Double?> = emptyList()
 ) {
     val isUsable: Boolean
-        get() = frequencyHz.isFinite() && frequencyHz > 0.0 && confidence >= 0.72 && rms >= 0.002
+        get() = frequencyHz.isFinite() && frequencyHz > 0.0 && confidence >= 0.72 && rms >= 0.0005
 }
