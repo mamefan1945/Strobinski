@@ -110,7 +110,7 @@ private fun StrobinskiApp() {
                             val partial = partials.getOrNull(index)
                             val previous = phases.getOrNull(index) ?: 0.0
                             if (partial == null) null
-                            else (previous ?: 0.0) + ((partial / harmonic) - targetFundamental) * dt
+                            else previous + ((partial / harmonic) - targetFundamental) * dt
                         }.map { it?.mod(1.0) }
                     }
                 }
