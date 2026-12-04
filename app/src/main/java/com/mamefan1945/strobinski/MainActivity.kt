@@ -72,7 +72,7 @@ private fun StrobinskiApp() {
     var running by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var referenceHz by remember { mutableDoubleStateOf(440.0) }
-    var phase by remember { mutableDoubleStateOf(0.0) }
+    var phases by remember { mutableStateOf<List<Double?>>(List(4) { 0.0 }) }
     var permissionGranted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
     }
@@ -101,15 +101,18 @@ private fun StrobinskiApp() {
             withFrameNanos { now ->
                 if (last != 0L) {
                     val dt = ((now - last) / 1_000_000_000.0).coerceIn(0.0, 0.05)
-                    val cents = estimate?.let {
-                        val midi = 69.0 + 12.0 * log2(it.frequencyHz / referenceHz)
-                        val target = referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0)
-                        1200.0 * log2(it.frequencyHz / target)
-                    } ?: 0.0
-                    // Nine stripe periods span the display, so convert the 34.6 Hz carrier
-                    // to whole-display phase before applying the exact beat frequency.
-                    val beatHz = (2.0.pow(cents / 1200.0) - 1.0) * (estimate?.frequencyHz ?: 0.0)
-                    phase = (phase + beatHz * dt).mod(1.0)
+                    val current = estimate
+                    if (current?.isUsable == true) {
+                        val midi = 69.0 + 12.0 * log2(current.frequencyHz / referenceHz)
+                        val targetFundamental = referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0)
+                        val partials = current.harmonicFrequenciesHz
+                        phases = (1..4).mapIndexed { index, harmonic ->
+                            val partial = partials.getOrNull(index)
+                            val previous = phases.getOrNull(index) ?: 0.0
+                            if (partial == null) null
+                            else (previous ?: 0.0) + ((partial / harmonic) - targetFundamental) * dt
+                        }.map { it?.mod(1.0) }
+                    }
                 }
                 last = now
             }
@@ -157,7 +160,7 @@ private fun StrobinskiApp() {
                         fontSize = 21.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace
                     )
                     Spacer(Modifier.height(18.dp))
-                    StrobeDisplay(phases = List(4) { phase }, active = usable, modifier = Modifier.fillMaxWidth().height(184.dp))
+                    StrobeDisplay(phases = listOf(phases[3], phases[2], phases[1], phases[0]), active = usable, modifier = Modifier.fillMaxWidth().height(184.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
                         Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK", color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
@@ -210,7 +213,7 @@ private fun StrobinskiApp() {
 }
 
 @androidx.compose.runtime.Composable
-private fun StrobeDisplay(phases: List<Double>, active: Boolean, modifier: Modifier = Modifier) {
+private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier.background(Color(0xFF05080C), RoundedCornerShape(14.dp))) {
         val bandCount = 4
         val bandHeight = size.height / bandCount
@@ -223,15 +226,15 @@ private fun StrobeDisplay(phases: List<Double>, active: Boolean, modifier: Modif
             val period = size.width / barsAcross.toFloat()
             val barWidth = period * 0.55f
             // Move by a fraction of one repeating period, not the full display width.
-            val rowPhase = phases.getOrElse(band) { 0.0 }
-            val offset = if (active) (rowPhase * period).toFloat() else 0f
+            val rowPhase = phases.getOrNull(band)
+            val offset = if (active && rowPhase != null) (rowPhase * period).toFloat() else 0f
             var x = -period + offset
             while (x < size.width + period) {
                 // Visual hierarchy: the fundamental (bottom) is dominant;
                 // each higher harmonic is progressively quieter.
                 val prominence = listOf(0.38f, 0.54f, 0.74f, 1.0f)[band]
                 val baseColor = if (band % 2 == 0) Cyan else Color(0xFFB5C8D5)
-                val color = baseColor.copy(alpha = prominence)
+                val color = baseColor.copy(alpha = prominence * if (rowPhase == null) 0.22f else 1.0f)
                 // Each register is rendered as a paired track sharing the same phase.
                 for (lane in 0..1) {
                     val laneCenter = top + bandHeight * if (lane == 0) 0.31f else 0.69f
