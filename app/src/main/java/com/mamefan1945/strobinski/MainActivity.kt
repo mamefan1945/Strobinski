@@ -110,7 +110,7 @@ private fun StrobinskiApp() {
                             val partial = partials.getOrNull(index)
                             val previous = phases.getOrNull(index) ?: 0.0
                             if (partial == null) null
-                            else previous + ((partial / harmonic) - targetFundamental) * dt
+                            else previous + (partial - harmonic * targetFundamental) * dt
                         }.map { it?.mod(1.0) }
                     }
                 }
@@ -220,9 +220,11 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
         for (band in 0 until bandCount) {
             val top = band * bandHeight
             // Top to bottom: 4th, 3rd, 2nd harmonic, then fundamental.
-            // Each lower register has half as many bars as the one above it.
-            // This gives 32 / 16 / 8 / 4 bars across the four registers.
-            val barsAcross = 4 * (1 shl (bandCount - 1 - band))
+            // Bar density follows the actual harmonic number, not powers of two:
+            // fundamental = 4, 2nd = 8, 3rd = 12, 4th = 16 bars across.
+            // Top-to-bottom rows are 4f, 3f, 2f, f.
+            val harmonic = bandCount - band
+            val barsAcross = 4 * harmonic
             val period = size.width / barsAcross.toFloat()
             val barWidth = period * 0.55f
             // Move by a fraction of one repeating period, not the full display width.
@@ -235,7 +237,7 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
                 val prominence = listOf(0.38f, 0.54f, 0.74f, 1.0f)[band]
                 val baseColor = if (band % 2 == 0) Cyan else Color(0xFFB5C8D5)
                 val color = baseColor.copy(alpha = prominence * if (rowPhase == null) 0.22f else 1.0f)
-                // Each register is rendered as a paired track sharing the same phase.
+                // Each register is a paired track driven by that harmonic's measured phase.
                 for (lane in 0..1) {
                     val laneCenter = top + bandHeight * if (lane == 0) 0.31f else 0.69f
                     drawLine(
