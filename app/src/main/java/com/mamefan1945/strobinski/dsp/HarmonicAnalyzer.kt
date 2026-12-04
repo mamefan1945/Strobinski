@@ -16,7 +16,7 @@ import kotlin.math.sqrt
 class HarmonicAnalyzer(private val sampleRate: Int) {
     fun estimate(samples: FloatArray, fundamentalHz: Double): List<Double?> {
         val n = samples.size
-        if (n < 256 || n and (n - 1) != 0 || fundamentalHz <= 0.0) {
+        if (n < 256 || Integer.bitCount(n) != 1 || fundamentalHz <= 0.0) {
             return List(4) { null }
         }
 
