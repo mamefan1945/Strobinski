@@ -7,7 +7,7 @@ data class TuningPreset(
     val strings: List<String>
 )
 
-data class InstrumenInstrumentProfile(
+data class InstrumentProfile(
     val id: String,
     val name: String,
     val subOptionLabel: String,
