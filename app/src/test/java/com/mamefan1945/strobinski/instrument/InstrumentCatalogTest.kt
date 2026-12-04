@@ -5,9 +5,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class InstrumentCatalogTest {
-    @Test fun startsWithGuitarAndProvidesItsTuningPresets() {
+    @Test fun listsInstrumentsAlphabeticallyAndProvidesGuitarTuningPresets() {
         val instruments = InstrumentCatalog.instruments
-        assertEquals(listOf("Guitar", "Bulgarian Kaval", "Armenian Duduk", "Turkish Ney", "Turkish Oud", "Piano"), instruments.map { it.name })
+        assertEquals(listOf("Armenian Duduk", "Bulgarian Kaval", "Guitar", "Piano", "Turkish Ney", "Turkish Oud"), instruments.map { it.name })
 
         val guitar = instruments.first()
         assertEquals("Tuning preset", guitar.subOptionLabel)
