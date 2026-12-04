@@ -289,7 +289,7 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
             val period = size.width / barsAcross.toFloat()
             val rowPhase = phases.getOrNull(band)
             val offset = if (active && rowPhase != null) (rowPhase * period).toFloat() else 0f
-            var x = -4f * period + offset
+            var x = -2f * period + offset
             var barIndex = 0
             while (x < size.width) {
                 // Alternating light/dark bars meet edge-to-edge with no gutters.
