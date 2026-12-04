@@ -108,7 +108,7 @@ private fun StrobinskiApp() {
                     } ?: 0.0
                     // Nine stripe periods span the display, so convert the 34.6 Hz carrier
                     // to whole-display phase before applying the exact beat frequency.
-                    val beatHz = (34.6 / 9.0) * (2.0.pow(cents / 1200.0) - 1.0)
+                    val beatHz = (2.0.pow(cents / 1200.0) - 1.0) * (estimate?.frequencyHz ?: 0.0)
                     phase = (phase + beatHz * dt).mod(1.0)
                 }
                 last = now
@@ -223,10 +223,15 @@ private fun StrobeDisplay(phases: List<Double>, active: Boolean, modifier: Modif
             val period = size.width / barsAcross.toFloat()
             val barWidth = period * 0.55f
             // Move by a fraction of one repeating period, not the full display width.
-            val rowPhase = phases.getOrElse(band) { 0.0 }\n            val offset = if (active) (rowPhase * period).toFloat() else 0f
+            val rowPhase = phases.getOrElse(band) { 0.0 }
+            val offset = if (active) (rowPhase * period).toFloat() else 0f
             var x = -period + offset
             while (x < size.width + period) {
-                // Visual hierarchy: the fundamental (bottom) is dominant;\n                // each higher harmonic is progressively quieter.\n                val prominence = listOf(0.38f, 0.54f, 0.74f, 1.0f)[band]\n                val baseColor = if (band % 2 == 0) Cyan else Color(0xFFB5C8D5)\n                val color = baseColor.copy(alpha = prominence)
+                // Visual hierarchy: the fundamental (bottom) is dominant;
+                // each higher harmonic is progressively quieter.
+                val prominence = listOf(0.38f, 0.54f, 0.74f, 1.0f)[band]
+                val baseColor = if (band % 2 == 0) Cyan else Color(0xFFB5C8D5)
+                val color = baseColor.copy(alpha = prominence)
                 // Each register is rendered as a paired track sharing the same phase.
                 for (lane in 0..1) {
                     val laneCenter = top + bandHeight * if (lane == 0) 0.31f else 0.69f
