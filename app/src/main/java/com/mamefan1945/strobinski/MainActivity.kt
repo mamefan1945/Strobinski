@@ -290,16 +290,26 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
             val period = size.width / barsAcross.toFloat()
             val rowPhase = phases.getOrNull(band)
             val offset = if (active && rowPhase != null) (rowPhase * period).toFloat() else 0f
-            // Anchor stripe parity to the canvas origin, not the moving start edge.
-            // This keeps the alternating pattern continuous as the phase crosses a stripe.
-            var stripeIndex = floor(-offset / period).toInt() - 1
+            // Underpaint the complete band with the stripe that occupies x=0.
+            // This guarantees that neither edge can expose the Canvas background,
+            // even when fractional stripe coordinates are rasterized differently.
+            val alpha = if (rowPhase == null) 0.30f else 1.0f
+            val firstStripeIndex = floor(-offset / period).toInt()
+            val firstStripeColor = if (Math.floorMod(firstStripeIndex, 2) == 0) Color.White else Color(0xFF42464C)
+            drawRect(
+                color = firstStripeColor.copy(alpha = alpha),
+                topLeft = Offset(0f, top),
+                size = Size(size.width, bandHeight)
+            )
+
+            // Paint every stripe across the underpaint. The extra width intentionally
+            // overlaps adjacent stripes so fractional-pixel rounding cannot leave seams.
+            var stripeIndex = firstStripeIndex - 1
             var x = stripeIndex * period + offset
             while (x < size.width) {
                 val stripe = if (Math.floorMod(stripeIndex, 2) == 0) Color.White else Color(0xFF42464C)
-                val color = stripe.copy(alpha = if (rowPhase == null) 0.30f else 1.0f)
-                // Slight overlap covers fractional-pixel rasterization at both canvas edges.
                 drawRect(
-                    color = color,
+                    color = stripe.copy(alpha = alpha),
                     topLeft = Offset(x, top),
                     size = Size(period + 1.5f, bandHeight + 1.0f)
                 )
