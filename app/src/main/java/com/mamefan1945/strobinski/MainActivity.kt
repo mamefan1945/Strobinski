@@ -214,29 +214,31 @@ private fun StrobeDisplay(phase: Double, active: Boolean, modifier: Modifier = M
     Canvas(modifier.background(Color(0xFF05080C), RoundedCornerShape(14.dp))) {
         val bandCount = 4
         val bandHeight = size.height / bandCount
-        val stripeWidth = size.width / 18f
         for (band in 0 until bandCount) {
             val top = band * bandHeight
-            // Every register must move together so flat/sharp is unambiguous.
-            // Positive phase (sharp) moves right; negative phase (flat) moves left.
-            val offset = if (active) phase * size.width.toDouble() else 0.0
-            var x = -stripeWidth * 2f
-            while (x < size.width + stripeWidth * 2f) {
-                val shifted = x + offset.toFloat()
+            // Top to bottom: 4th, 3rd, 2nd harmonic, then fundamental.
+            // Each lower register has half as many bars as the one above it.
+            // This gives 32 / 16 / 8 / 4 bars across the four registers.
+            val barsAcross = 4 * (1 shl (bandCount - 1 - band))
+            val period = size.width / barsAcross.toFloat()
+            val barWidth = period * 0.55f
+            // Move by a fraction of one repeating period, not the full display width.
+            val offset = if (active) (phase * period).toFloat() else 0f
+            var x = -period + offset
+            while (x < size.width + period) {
                 val color = if (band % 2 == 0) Cyan.copy(alpha = 0.95f) else Color(0xFFB5C8D5)
-                // A real strobe register reads as a doubled track: two matching
-                // rows of bars. They share exactly the same phase and direction.
+                // Each register is rendered as a paired track sharing the same phase.
                 for (lane in 0..1) {
                     val laneCenter = top + bandHeight * if (lane == 0) 0.34f else 0.66f
                     drawLine(
                         color = color,
-                        start = Offset(shifted, laneCenter - bandHeight * 0.12f),
-                        end = Offset(shifted + stripeWidth * 0.55f, laneCenter + bandHeight * 0.12f),
-                        strokeWidth = stripeWidth * 0.48f,
+                        start = Offset(x, laneCenter - bandHeight * 0.12f),
+                        end = Offset(x + barWidth, laneCenter + bandHeight * 0.12f),
+                        strokeWidth = barWidth * 0.88f,
                         cap = StrokeCap.Butt
                     )
                 }
-                x += stripeWidth * 2f
+                x += period
             }
             if (band < bandCount - 1) {
                 drawLine(Color(0xFF26313B), Offset(0f, top + bandHeight), Offset(size.width, top + bandHeight), 1.dp.toPx())
