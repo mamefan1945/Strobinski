@@ -287,64 +287,73 @@ private fun StrobinskiApp() {
 private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier.background(Color(0xFF05080C), RoundedCornerShape(14.dp))) {
         val bandCount = 3
-        val bandHeight = size.height / bandCount
-        val frameThickness = 2.dp.toPx()
+        val frame = 5.dp.toPx()
+        val innerLeft = frame
+        val innerTop = frame
+        val innerWidth = (size.width - 2f * frame).coerceAtLeast(1f)
+        val innerHeight = (size.height - 2f * frame).coerceAtLeast(1f)
+        val bandHeight = innerHeight / bandCount
         val edgeMaskWidth = 3.dp.toPx()
         val darkMetal = Color(0xFF303943)
         val midMetal = Color(0xFF9AA5AF)
         val brightMetal = Color(0xFFE3E9EE)
         val innerMetal = Color(0xFF68737E)
 
+        // One continuous brushed-metal bezel surrounds the complete three-row
+        // display. The stripe field is inset inside it; no individual row frames.
+        drawRect(darkMetal, Offset.Zero, Size(size.width, size.height))
+        drawRect(brightMetal.copy(alpha = 0.95f), Offset.Zero, Size(size.width, 1.0.dp.toPx()))
+        drawRect(innerMetal, Offset(0f, size.height - 1.5.dp.toPx()), Size(size.width, 1.5.dp.toPx()))
+        drawRect(brightMetal.copy(alpha = 0.9f), Offset.Zero, Size(1.0.dp.toPx(), size.height))
+        drawRect(innerMetal, Offset(size.width - 1.5.dp.toPx(), 0f), Size(1.5.dp.toPx(), size.height))
+        // Fine inner lip gives the bezel some depth without dividing the rows.
+        drawRect(midMetal.copy(alpha = 0.85f), Offset(frame - 1.dp.toPx(), frame - 1.dp.toPx()),
+            Size(innerWidth + 2.dp.toPx(), 0.7.dp.toPx()))
+        drawRect(darkMetal, Offset(frame - 1.dp.toPx(), size.height - frame),
+            Size(innerWidth + 2.dp.toPx(), 0.7.dp.toPx()))
+
         for (band in 0 until bandCount) {
-            val top = band * bandHeight
+            val top = innerTop + band * bandHeight
             // Top to bottom: second overtone (3rd harmonic), first overtone (2nd), fundamental.
             val harmonic = bandCount - band
             val barsAcross = 4 * harmonic
-            val period = size.width / barsAcross.toFloat()
+            val period = innerWidth / barsAcross.toFloat()
             val rowPhase = phases.getOrNull(band)
             val offset = if (active && rowPhase != null) (rowPhase * period).toFloat() else 0f
             val alpha = if (rowPhase == null) 0.30f else 1.0f
 
-            // Draw the stripe field beneath the frame so no canvas background can
-            // peek through at either edge during fractional-pixel movement.
             val firstStripeIndex = floor(-offset / period).toInt()
             val firstStripeColor = if (Math.floorMod(firstStripeIndex, 2) == 0) Color.White else Color(0xFF42464C)
-            drawRect(firstStripeColor.copy(alpha = alpha), Offset(0f, top), Size(size.width, bandHeight))
+            drawRect(firstStripeColor.copy(alpha = alpha), Offset(innerLeft, top), Size(innerWidth, bandHeight))
 
             var stripeIndex = firstStripeIndex - 1
-            var x = stripeIndex * period + offset
-            while (x < size.width) {
+            var x = innerLeft + stripeIndex * period + offset
+            while (x < innerLeft + innerWidth) {
                 val stripe = if (Math.floorMod(stripeIndex, 2) == 0) Color.White else Color(0xFF42464C)
                 drawRect(
                     color = stripe.copy(alpha = alpha),
                     topLeft = Offset(x, top),
-                    size = Size(period + 1.5f, bandHeight + 1.0f)
+                    size = Size(period + 1.5f, bandHeight + 0.5f)
                 )
                 stripeIndex++
-                x = stripeIndex * period + offset
+                x = innerLeft + stripeIndex * period + offset
             }
 
-            // Exact-color edge masks conceal any residual rasterization slivers.
+            // Mask both edges of the inset stripe field to prevent background slivers.
             val leftIndex = floor(-offset / period).toInt()
-            val rightIndex = floor((size.width - 0.5f - offset) / period).toInt()
+            val rightIndex = floor((innerWidth - 0.5f - offset) / period).toInt()
             val leftColor = if (Math.floorMod(leftIndex, 2) == 0) Color.White else Color(0xFF42464C)
             val rightColor = if (Math.floorMod(rightIndex, 2) == 0) Color.White else Color(0xFF42464C)
-            drawRect(leftColor.copy(alpha = alpha), Offset.Zero.copy(y = top), Size(edgeMaskWidth, bandHeight))
-            drawRect(rightColor.copy(alpha = alpha), Offset(size.width - edgeMaskWidth, top), Size(edgeMaskWidth, bandHeight))
-
-            // Brushed-metal instrument bezel: dark outer edge, bright hairline,
-            // and a restrained inner shadow. Borders meet with no row gutters.
-            drawRect(darkMetal, Offset(0f, top), Size(size.width, frameThickness))
-            drawRect(brightMetal.copy(alpha = 0.92f), Offset(0f, top), Size(size.width, 0.65.dp.toPx()))
-            drawRect(innerMetal, Offset(0f, top + bandHeight - frameThickness), Size(size.width, frameThickness))
-            drawRect(midMetal.copy(alpha = 0.9f), Offset(0f, top + bandHeight - 0.65.dp.toPx()), Size(size.width, 0.65.dp.toPx()))
-            drawRect(darkMetal, Offset.Zero.copy(y = top), Size(frameThickness, bandHeight))
-            drawRect(brightMetal.copy(alpha = 0.9f), Offset(0f, top), Size(0.65.dp.toPx(), bandHeight))
-            drawRect(darkMetal, Offset(size.width - frameThickness, top), Size(frameThickness, bandHeight))
-            drawRect(midMetal.copy(alpha = 0.9f), Offset(size.width - 0.65.dp.toPx(), top), Size(0.65.dp.toPx(), bandHeight))
+            drawRect(leftColor.copy(alpha = alpha), Offset(innerLeft, top), Size(edgeMaskWidth, bandHeight))
+            drawRect(rightColor.copy(alpha = alpha), Offset(innerLeft + innerWidth - edgeMaskWidth, top), Size(edgeMaskWidth, bandHeight))
         }
+
+        // Single continuous inner shadow at the perimeter of the whole display.
+        drawRect(darkMetal.copy(alpha = 0.8f), Offset(innerLeft, innerTop), Size(innerWidth, 0.6.dp.toPx()))
+        drawRect(darkMetal.copy(alpha = 0.8f), Offset(innerLeft, innerTop), Size(0.6.dp.toPx(), innerHeight))
         if (!active) {
-            drawCircle(color = Muted.copy(alpha = 0.25f), radius = 4.dp.toPx(), center = Offset(size.width / 2, size.height / 2), style = Stroke(width = 1.dp.toPx()))
+            drawCircle(color = Muted.copy(alpha = 0.25f), radius = 4.dp.toPx(),
+                center = Offset(size.width / 2, size.height / 2), style = Stroke(width = 1.dp.toPx()))
         }
     }
 }
