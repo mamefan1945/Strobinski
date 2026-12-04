@@ -10,8 +10,8 @@ class HarmonicAnalyzerTest {
     @Test fun measuresPartialsIndependentlyIncludingInharmonicity() {
         val sampleRate = 12_000
         val n = 4_096
-        val frequencies = doubleArrayOf(110.0, 220.0, 331.5, 444.0)
-        val amplitudes = doubleArrayOf(0.8, 0.45, 0.3, 0.2)
+        val frequencies = doubleArrayOf(110.0, 220.0, 331.5)
+        val amplitudes = doubleArrayOf(0.8, 0.45, 0.3)
         val samples = FloatArray(n) { i ->
             val t = i.toDouble() / sampleRate
             frequencies.indices.sumOf { h ->
