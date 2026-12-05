@@ -93,7 +93,7 @@ private fun StrobinskiApp() {
     var sensitivity by remember { mutableFloatStateOf(65f) }
     var inTuneTolerance by remember { mutableFloatStateOf(5f) }
     var stripeDensity by remember { mutableFloatStateOf(4f) }
-    var pitchHistory by remember { mutableStateOf<List<Double>>(emptyList()) }
+    val pitchHistory = remember { androidx.compose.runtime.mutableStateListOf<Double>() }
     val latestFrozen = rememberUpdatedState(frozen)
     var referenceHz by remember { mutableDoubleStateOf(440.0) }
     var temperament by remember { mutableStateOf(TuningTemperament.EQUAL) }
@@ -116,7 +116,7 @@ private fun StrobinskiApp() {
             onPitch = {
                 if (!latestFrozen.value) {
                     estimate = it
-                    if (it?.isUsable == true) pitchHistory = (pitchHistory + it.frequencyHz).takeLast(80)
+                    if (it?.isUsable == true) { pitchHistory.add(it.frequencyHz); while (pitchHistory.size > 80) pitchHistory.removeAt(0) }
                 }
             },
             onError = { error = it; running = false }
@@ -276,6 +276,8 @@ private fun StrobinskiApp() {
                             Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                             Spacer(Modifier.height(8.dp))
                             PitchAccuracyIndicator(note = note, cents = cents, active = usable, toleranceCents = inTuneTolerance)
+                            PitchHistoryChart(history = pitchHistory, compact = true)
+                            TunerControls(sensitivity, { sensitivity = it; engine.setSensitivity(it) }, inTuneTolerance, { inTuneTolerance = it }, stripeDensity, { stripeDensity = it }, compact = true)
                             Spacer(Modifier.height(8.dp))
                             StrobeDisplay(
                                 phases = listOf(phases[2], phases[1], phases[0]),
@@ -358,7 +360,7 @@ private fun StrobinskiApp() {
                                 color = when { cents == null -> Muted; abs(cents) < 0.5 -> Cyan; else -> Amber },
                                 fontSize = 21.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
                             Spacer(Modifier.height(18.dp))
-                            PitchAccuracyIndicator(note = note, cents = cents, active = usable)
+                            PitchAccuracyIndicator(note = note, cents = cents, active = usable, toleranceCents = inTuneTolerance)
                             Spacer(Modifier.height(10.dp))
                             StrobeDisplay(phases = listOf(phases[2], phases[1], phases[0]), active = usable,
                                 modifier = Modifier.fillMaxWidth().height(250.dp), stripeDensity = stripeDensity.roundToInt())
