@@ -122,6 +122,14 @@ private fun StrobinskiApp() {
             onError = { error = it; running = false }
         )
     }
+    androidx.compose.runtime.LaunchedEffect(selectedInstrument.id) {
+        engine.setInstrumentRange(
+            selectedInstrument.minFundamentalHz,
+            selectedInstrument.maxFundamentalHz,
+            selectedInstrument.harmonicCeilingHz
+        )
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         permissionGranted = granted
         if (granted) {
