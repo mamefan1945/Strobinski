@@ -499,6 +499,14 @@ private fun InstrumentSelectors(
         Text(preset.strings.joinToString("   "), modifier = Modifier.fillMaxWidth().padding(bottom = if (compact) 2.dp else 4.dp),
             color = Muted, fontSize = if (compact) 9.sp else 11.sp, fontFamily = FontFamily.Monospace,
             textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        Text(
+            "FUNDAMENTAL ${instrument.minFundamentalHz}–${instrument.maxFundamentalHz.roundToInt()} Hz  •  HARMONICS ≤ ${instrument.harmonicCeilingHz.roundToInt()} Hz",
+            modifier = Modifier.fillMaxWidth(),
+            color = Muted,
+            fontSize = if (compact) 7.sp else 8.sp,
+            fontFamily = FontFamily.Monospace,
+            textAlign = androidx.compose.ui.text.style.TextAlign.End
+        )
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text("TEMPERAMENT", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
             var temperamentMenuOpen by remember { mutableStateOf(false) }
