@@ -105,7 +105,7 @@ internal fun KavalFingeringChart(instrumentId: String, presetId: String, detecte
                 kavalPositions.forEach { p ->
                     TextButton(
                         onClick = { manual = p },
-                        modifier = Modifier.height(30.dp),
+                        modifier = Modifier.height(27.dp),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                     ) {
                         Text(p.note + when (p.register) { "Low middle" -> "·LM"; "High middle" -> "·HM"; "High" -> "·H"; else -> "·L" }, color = if (selected == p) Color(0xFF5BE7D0) else Color(0xFF8493A5),
@@ -115,7 +115,7 @@ internal fun KavalFingeringChart(instrumentId: String, presetId: String, detecte
             }
             if (crop != null && selected != null) {
                 Image(crop.asImageBitmap(), "Original " + selected.note + " fingering from Zhivko Vasilev's D-kaval chart",
-                    Modifier.height(if (compact) 145.dp else 190.dp).align(Alignment.CenterHorizontally), contentScale = ContentScale.Fit)
+                    Modifier.height(if (compact) 112.dp else 170.dp).align(Alignment.CenterHorizontally), contentScale = ContentScale.Fit)
                 Text(selected.note + " · " + selected.register + " register", Modifier.fillMaxWidth(),
                     color = Color(0xFFF3F7FA), fontSize = 9.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             } else if (loadError) {
@@ -158,10 +158,12 @@ private fun cropKavalPosition(bitmap: Bitmap, p: KavalChartPosition): Bitmap {
     val sx = bitmap.width / 1024f
     val sy = bitmap.height / 1448f
     val center = (p.x * sx).roundToInt()
-    val halfWidth = (49 * sx).roundToInt()
+    val halfWidth = (27 * sx).roundToInt()
     val left = (center - halfWidth).coerceIn(0, bitmap.width - 2)
     val right = (center + halfWidth).coerceIn(left + 1, bitmap.width)
-    val top = (p.top * sy).roundToInt().coerceIn(0, bitmap.height - 2)
-    val bottom = (p.bottom * sy).roundToInt().coerceIn(top + 1, bitmap.height)
+    // Keep a small safety margin inside each note's row so markings from
+    // neighboring registers cannot leak into the displayed fingering.
+    val top = ((p.top + 7) * sy).roundToInt().coerceIn(0, bitmap.height - 2)
+    val bottom = ((p.bottom - 7) * sy).roundToInt().coerceIn(top + 1, bitmap.height)
     return Bitmap.createBitmap(bitmap, left, top, right - left, bottom - top)
 }
