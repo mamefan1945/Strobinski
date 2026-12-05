@@ -95,6 +95,7 @@ private fun StrobinskiApp() {
     var sensitivity by remember { mutableFloatStateOf(65f) }
     var inTuneTolerance by remember { mutableFloatStateOf(5f) }
     var stripeDensity by remember { mutableFloatStateOf(4f) }
+    var strobeDamping by remember { mutableFloatStateOf(0.25f) }
     val pitchHistory = remember { androidx.compose.runtime.mutableStateListOf<Double>() }
     val latestFrozen = rememberUpdatedState(frozen)
     var referenceHz by remember { mutableDoubleStateOf(440.0) }
@@ -110,6 +111,7 @@ private fun StrobinskiApp() {
     val tuningTargetHz = activeStringIndex?.let { index -> stringTargets.firstOrNull { it.first == index }?.third }
     val latestTuningTargetHz = rememberUpdatedState(tuningTargetHz)
     var phases by remember { mutableStateOf<List<Double?>>(List(3) { 0.0 }) }
+    var phaseVelocities by remember { mutableStateOf(List(3) { 0.0 }) }
     var inputDevices by remember { mutableStateOf(readAudioInputs(context)) }
     var selectedInputDeviceId by remember { mutableStateOf<Int?>(null) }
     var permissionGranted by remember {
@@ -174,15 +176,22 @@ private fun StrobinskiApp() {
                         val midi = 69.0 + 12.0 * log2(current.frequencyHz / referenceHz)
                         val targetFundamental = latestTuningTargetHz.value ?: referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0 + temperament.offsetCents(midi.roundToInt()) / 1200.0)
                         val partials = current.harmonicFrequenciesHz
-                        phases = (1..3).mapIndexed { index, harmonic ->
-                            // Use independently measured partials when available. If the
-                            // spectrum cannot resolve an overtone, derive its tracking frequency
-                            // from the detected fundamental so that band never silently freezes.
-                            val partial = partials.getOrNull(index)
-                                ?: (current.frequencyHz * harmonic)
-                            val previous = phases.getOrNull(index) ?: 0.0
-                            previous + (partial - harmonic * targetFundamental) * dt
-                        }.map { it?.mod(2.0) }
+                        val nextVelocities = mutableListOf<Double>()
+                        val nextPhases = mutableListOf<Double?>()
+                        (1..3).forEachIndexed { index, harmonic ->
+                            // Low-pass the measured pitch error to make strobe response
+                            // adjustable without altering the detected pitch or cents reading.
+                            val partial = partials.getOrNull(index) ?: (current.frequencyHz * harmonic)
+                            val rawVelocity = partial - harmonic * targetFundamental
+                            val previousVelocity = phaseVelocities.getOrNull(index) ?: 0.0
+                            val response = (1.0 - strobeDamping.toDouble()).coerceIn(0.05, 1.0)
+                            val smoothedVelocity = previousVelocity + (rawVelocity - previousVelocity) * response
+                            val previousPhase = phases.getOrNull(index) ?: 0.0
+                            nextVelocities += smoothedVelocity
+                            nextPhases += (previousPhase + smoothedVelocity * dt).mod(2.0)
+                        }
+                        phaseVelocities = nextVelocities
+                        phases = nextPhases
                     }
                 }
                 last = now
@@ -354,7 +363,8 @@ private fun StrobinskiApp() {
                         TunerControls(
                             sensitivity = sensitivity, onSensitivity = { sensitivity = it; engine.setSensitivity(it) },
                             tolerance = inTuneTolerance, onTolerance = { inTuneTolerance = it },
-                            stripeDensity = stripeDensity, onStripeDensity = { stripeDensity = it }
+                            stripeDensity = stripeDensity, onStripeDensity = { stripeDensity = it },
+                            damping = strobeDamping, onDamping = { strobeDamping = it }
                         )
                         Spacer(Modifier.height(10.dp))
                         Column(
@@ -400,7 +410,8 @@ private fun StrobinskiApp() {
                         TunerControls(
                             sensitivity = sensitivity, onSensitivity = { sensitivity = it; engine.setSensitivity(it) },
                             tolerance = inTuneTolerance, onTolerance = { inTuneTolerance = it },
-                            stripeDensity = stripeDensity, onStripeDensity = { stripeDensity = it }, compact = true
+                            stripeDensity = stripeDensity, onStripeDensity = { stripeDensity = it },
+                            damping = strobeDamping, onDamping = { strobeDamping = it }, compact = true
                         )
                         PitchHistoryChart(history = pitchHistory, compact = true)
                         Spacer(Modifier.height(12.dp))
@@ -663,6 +674,7 @@ private fun TunerControls(
     sensitivity: Float, onSensitivity: (Float) -> Unit,
     tolerance: Float, onTolerance: (Float) -> Unit,
     stripeDensity: Float, onStripeDensity: (Float) -> Unit,
+    damping: Float, onDamping: (Float) -> Unit,
     compact: Boolean = false
 ) {
     Column(
@@ -685,6 +697,11 @@ private fun TunerControls(
             Text("Stripe density", color = White, fontSize = if (compact) 9.sp else 11.sp, modifier = Modifier.width(78.dp))
             Slider(value = stripeDensity, onValueChange = onStripeDensity, valueRange = 2f..8f, steps = 5, modifier = Modifier.weight(1f))
             Text(stripeDensity.roundToInt().toString(), color = Cyan, fontSize = 9.sp, modifier = Modifier.width(38.dp))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Strobe damping", color = White, fontSize = if (compact) 9.sp else 11.sp, modifier = Modifier.width(78.dp))
+            Slider(value = damping, onValueChange = onDamping, valueRange = 0f..0.9f, steps = 8, modifier = Modifier.weight(1f))
+            Text("${(damping * 100).roundToInt()}%", color = Cyan, fontSize = 9.sp, modifier = Modifier.width(38.dp))
         }
     }
 }
