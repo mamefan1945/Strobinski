@@ -34,11 +34,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -87,6 +89,12 @@ private fun StrobinskiApp() {
     var estimate by remember { mutableStateOf<PitchEstimate?>(null) }
     var running by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var frozen by remember { mutableStateOf(false) }
+    var sensitivity by remember { mutableFloatStateOf(65f) }
+    var inTuneTolerance by remember { mutableFloatStateOf(5f) }
+    var stripeDensity by remember { mutableFloatStateOf(4f) }
+    var pitchHistory by remember { mutableStateOf<List<Double>>(emptyList()) }
+    val latestFrozen = rememberUpdatedState(frozen)
     var referenceHz by remember { mutableDoubleStateOf(440.0) }
     var temperament by remember { mutableStateOf(TuningTemperament.EQUAL) }
     var selectedInstrumentId by remember { mutableStateOf(InstrumentCatalog.instruments.first().id) }
@@ -105,7 +113,12 @@ private fun StrobinskiApp() {
     }
     val engine = remember {
         AudioPitchEngine(
-            onPitch = { estimate = it },
+            onPitch = {
+                if (!latestFrozen.value) {
+                    estimate = it
+                    if (it?.isUsable == true) pitchHistory = (pitchHistory + it.frequencyHz).takeLast(80)
+                }
+            },
             onError = { error = it; running = false }
         )
     }
@@ -205,7 +218,10 @@ private fun StrobinskiApp() {
                                 onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null })
                             Spacer(Modifier.weight(1f))
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 10.sp, letterSpacing = 1.8.sp)
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                    Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 10.sp, letterSpacing = 1.8.sp)
+                                    TextButton(onClick = { frozen = !frozen }) { Text(if (frozen) "UNFREEZE" else "FREEZE", color = if (frozen) Amber else Cyan, fontSize = 10.sp) }
+                                }
                                 Box(
                                     modifier = Modifier.fillMaxWidth().height(64.dp),
                                     contentAlignment = Alignment.Center
@@ -259,12 +275,13 @@ private fun StrobinskiApp() {
                         ) {
                             Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                             Spacer(Modifier.height(8.dp))
-                            PitchAccuracyIndicator(note = note, cents = cents, active = usable)
+                            PitchAccuracyIndicator(note = note, cents = cents, active = usable, toleranceCents = inTuneTolerance)
                             Spacer(Modifier.height(8.dp))
                             StrobeDisplay(
                                 phases = listOf(phases[2], phases[1], phases[0]),
                                 active = usable,
-                                modifier = Modifier.weight(1f).fillMaxWidth()
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                stripeDensity = stripeDensity.roundToInt()
                             )
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
@@ -305,12 +322,21 @@ private fun StrobinskiApp() {
                             detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
                             automatic = lockedStringIndex == null,
                             onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null })
+                        Spacer(Modifier.height(8.dp))
+                        TunerControls(
+                            sensitivity = sensitivity, onSensitivity = { sensitivity = it; engine.setSensitivity(it) },
+                            tolerance = inTuneTolerance, onTolerance = { inTuneTolerance = it },
+                            stripeDensity = stripeDensity, onStripeDensity = { stripeDensity = it }
+                        )
                         Spacer(Modifier.height(10.dp))
                         Column(
                             Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(22.dp)).padding(20.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 11.sp, letterSpacing = 2.sp)
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 11.sp, letterSpacing = 2.sp)
+                                TextButton(onClick = { frozen = !frozen }) { Text(if (frozen) "UNFREEZE" else "FREEZE", color = if (frozen) Amber else Cyan, fontSize = 10.sp) }
+                            }
                             Spacer(Modifier.height(5.dp))
                             Box(
                                 modifier = Modifier.fillMaxWidth().height(88.dp),
@@ -335,14 +361,21 @@ private fun StrobinskiApp() {
                             PitchAccuracyIndicator(note = note, cents = cents, active = usable)
                             Spacer(Modifier.height(10.dp))
                             StrobeDisplay(phases = listOf(phases[2], phases[1], phases[0]), active = usable,
-                                modifier = Modifier.fillMaxWidth().height(250.dp))
+                                modifier = Modifier.fillMaxWidth().height(250.dp), stripeDensity = stripeDensity.roundToInt())
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
                                 Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK", color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
                                 Text("SHARP", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
                             }
                         }
-                        Spacer(Modifier.height(20.dp))
+                        Spacer(Modifier.height(8.dp))
+                        TunerControls(
+                            sensitivity = sensitivity, onSensitivity = { sensitivity = it; engine.setSensitivity(it) },
+                            tolerance = inTuneTolerance, onTolerance = { inTuneTolerance = it },
+                            stripeDensity = stripeDensity, onStripeDensity = { stripeDensity = it }, compact = true
+                        )
+                        PitchHistoryChart(history = pitchHistory, compact = true)
+                        Spacer(Modifier.height(12.dp))
                         Row(
                             Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
@@ -502,7 +535,7 @@ private fun StringGuidance(
 }
 
 @androidx.compose.runtime.Composable
-private fun PitchAccuracyIndicator(note: String?, cents: Double?, active: Boolean) {
+private fun PitchAccuracyIndicator(note: String?, cents: Double?, active: Boolean, toleranceCents: Float) {
     Column(
         modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp))
             .padding(horizontal = 14.dp, vertical = 9.dp),
@@ -516,7 +549,7 @@ private fun PitchAccuracyIndicator(note: String?, cents: Double?, active: Boolea
             val railHeight = 7.dp.toPx()
             val top = (size.height - railHeight) / 2f
             val halfRange = size.width / 2f
-            val greenHalfWidth = halfRange * (5f / 50f)
+            val greenHalfWidth = halfRange * (toleranceCents.coerceIn(1f, 20f) / 50f)
             drawRoundRect(
                 color = Color(0xFF3A4652),
                 topLeft = Offset(0f, top),
@@ -542,8 +575,8 @@ private fun PitchAccuracyIndicator(note: String?, cents: Double?, active: Boolea
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("FLAT", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
-            Text(if (active && cents != null) "%+.1f¢".format(cents) else "±5¢ IN TUNE",
-                color = if (active && cents != null && abs(cents) <= 5.0) Color(0xFF55D995) else Muted,
+            Text(if (active && cents != null) "%+.1f¢".format(cents) else "±${toleranceCents.roundToInt()}¢ IN TUNE",
+                color = if (active && cents != null && abs(cents) <= toleranceCents) Color(0xFF55D995) else Muted,
                 fontSize = 10.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold)
             Text("SHARP", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
         }
@@ -551,7 +584,58 @@ private fun PitchAccuracyIndicator(note: String?, cents: Double?, active: Boolea
 }
 
 @androidx.compose.runtime.Composable
-private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modifier = Modifier) {
+private fun TunerControls(
+    sensitivity: Float, onSensitivity: (Float) -> Unit,
+    tolerance: Float, onTolerance: (Float) -> Unit,
+    stripeDensity: Float, onStripeDensity: (Float) -> Unit,
+    compact: Boolean = false
+) {
+    Column(
+        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = if (compact) 5.dp else 9.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 3.dp)
+    ) {
+        Text("TUNER CONTROLS", color = Muted, fontSize = 9.sp, letterSpacing = 1.2.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Sensitivity", color = White, fontSize = if (compact) 9.sp else 11.sp, modifier = Modifier.width(78.dp))
+            Slider(value = sensitivity, onValueChange = onSensitivity, valueRange = 10f..100f, modifier = Modifier.weight(1f))
+            Text("${sensitivity.roundToInt()}%", color = Cyan, fontSize = 9.sp, modifier = Modifier.width(38.dp))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("In-tune zone", color = White, fontSize = if (compact) 9.sp else 11.sp, modifier = Modifier.width(78.dp))
+            Slider(value = tolerance, onValueChange = onTolerance, valueRange = 2f..15f, modifier = Modifier.weight(1f))
+            Text("±${tolerance.roundToInt()}¢", color = Cyan, fontSize = 9.sp, modifier = Modifier.width(38.dp))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Stripe density", color = White, fontSize = if (compact) 9.sp else 11.sp, modifier = Modifier.width(78.dp))
+            Slider(value = stripeDensity, onValueChange = onStripeDensity, valueRange = 2f..8f, steps = 5, modifier = Modifier.weight(1f))
+            Text(stripeDensity.roundToInt().toString(), color = Cyan, fontSize = 9.sp, modifier = Modifier.width(38.dp))
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun PitchHistoryChart(history: List<Double>, compact: Boolean) {
+    if (history.size < 2) return
+    Column(Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 3.dp)) {
+        Text("PITCH HISTORY", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
+        Canvas(Modifier.fillMaxWidth().height(if (compact) 24.dp else 34.dp)) {
+            val low = history.minOrNull() ?: return@Canvas
+            val high = history.maxOrNull() ?: return@Canvas
+            val span = (high - low).coerceAtLeast(0.01)
+            val points = history.mapIndexed { index, value ->
+                Offset(size.width * index / (history.size - 1).toFloat(),
+                    size.height * (1f - ((value - low) / span).toFloat()))
+            }
+            for (i in 0 until points.lastIndex) {
+                drawLine(Cyan.copy(alpha = 0.85f), points[i], points[i + 1], strokeWidth = 2.dp.toPx())
+            }
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modifier = Modifier, stripeDensity: Int = 4) {
     Canvas(modifier.background(Color(0xFF05080C), RoundedCornerShape(14.dp))) {
         val bandCount = 3
         val frame = 9.dp.toPx()
@@ -581,7 +665,7 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
                 val top = innerTop + band * bandHeight
                 // Top to bottom: second overtone (3rd harmonic), first overtone (2nd), fundamental.
                 val harmonic = bandCount - band
-                val barsAcross = 4 * harmonic
+                val barsAcross = stripeDensity.coerceIn(2, 8) * harmonic
                 val period = innerWidth / barsAcross.toFloat()
                 val rowPhase = phases.getOrNull(band)
                 val offset = if (active && rowPhase != null) (rowPhase * period).toFloat() else 0f
