@@ -1,6 +1,7 @@
 package com.mamefan1945.strobinski.audio
 
 import android.media.AudioFormat
+import android.media.AudioDeviceInfo
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Process
@@ -31,6 +32,12 @@ class AudioPitchEngine(
     private val running = AtomicBoolean(false)
     private val mainHandler = Handler(Looper.getMainLooper())
     @Volatile private var recorder: AudioRecord? = null
+    @Volatile private var preferredInputDevice: AudioDeviceInfo? = null
+
+    fun setInputDevice(device: AudioDeviceInfo?) {
+        preferredInputDevice = device
+        recorder?.setPreferredDevice(device)
+    }
     @Volatile private var activeDetector: YinPitchDetector? = null
     @Volatile private var activeHarmonicAnalyzer: com.mamefan1945.strobinski.dsp.HarmonicAnalyzer? = null
     @Volatile private var minimumFundamentalHz = 25.0
@@ -77,6 +84,7 @@ class AudioPitchEngine(
             val bufferBytes = maxOf(minBuffer * 2, HOP_SIZE * 4)
             audioRecord = createRecorder(bufferBytes)
             recorder = audioRecord
+            preferredInputDevice?.let { audioRecord.setPreferredDevice(it) }
             if (audioRecord.state != AudioRecord.STATE_INITIALIZED) {
                 throw IllegalStateException("The microphone could not be initialized.")
             }
