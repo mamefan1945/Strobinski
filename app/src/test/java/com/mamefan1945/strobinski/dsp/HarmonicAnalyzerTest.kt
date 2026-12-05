@@ -43,7 +43,9 @@ class HarmonicAnalyzerTest {
         assertNotNull("Third harmonic above 6 kHz should be measurable", measured[2])
         assertTrue(kotlin.math.abs(measured[2]!! - 7_200.0) < 8.0)
 
-        val limited = HarmonicAnalyzer(sampleRate, 6_000.0).estimate(samples, fundamental)
+        val limitedAnalyzer = HarmonicAnalyzer(sampleRate, 12_000.0)
+        limitedAnalyzer.setMaxAnalysisFrequencyHz(6_000.0)
+        val limited = limitedAnalyzer.estimate(samples, fundamental)
         assertTrue("Configured ceiling must exclude the 7.2 kHz partial", limited[2] == null)
     }
 
