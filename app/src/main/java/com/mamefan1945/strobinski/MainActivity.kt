@@ -60,6 +60,7 @@ import com.mamefan1945.strobinski.dsp.PitchEstimate
 import com.mamefan1945.strobinski.instrument.InstrumentCatalog
 import com.mamefan1945.strobinski.instrument.InstrumentProfile
 import com.mamefan1945.strobinski.instrument.TuningPreset
+import com.mamefan1945.strobinski.instrument.TuningTemperament
 import kotlin.math.abs
 import kotlin.math.log2
 import kotlin.math.floor
@@ -87,12 +88,13 @@ private fun StrobinskiApp() {
     var running by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var referenceHz by remember { mutableDoubleStateOf(440.0) }
+    var temperament by remember { mutableStateOf(TuningTemperament.EQUAL) }
     var selectedInstrumentId by remember { mutableStateOf(InstrumentCatalog.instruments.first().id) }
     var selectedPresetId by remember { mutableStateOf(InstrumentCatalog.instruments.first().presets.first().id) }
     var lockedStringIndex by remember { mutableStateOf<Int?>(null) }
     val selectedInstrument = InstrumentCatalog.instrument(selectedInstrumentId)
     val selectedPreset = InstrumentCatalog.preset(selectedInstrument, selectedPresetId)
-    val stringTargets = selectedPreset.strings.mapIndexed { index, label -> Triple(index, label, noteFrequency(label, referenceHz)) }
+    val stringTargets = selectedPreset.strings.mapIndexed { index, label -> Triple(index, label, noteFrequency(label, referenceHz, temperament)) }
     val automaticString = measuredStringMatch(estimate?.takeIf { it.isUsable }?.frequencyHz, stringTargets)
     val activeStringIndex = lockedStringIndex ?: automaticString
     val tuningTargetHz = activeStringIndex?.let { index -> stringTargets.firstOrNull { it.first == index }?.third }
@@ -141,7 +143,7 @@ private fun StrobinskiApp() {
                     val current = estimate
                     if (current?.isUsable == true) {
                         val midi = 69.0 + 12.0 * log2(current.frequencyHz / referenceHz)
-                        val targetFundamental = latestTuningTargetHz.value ?: referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0)
+                        val targetFundamental = latestTuningTargetHz.value ?: referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0 + temperament.offsetCents(midi.roundToInt()) / 1200.0)
                         val partials = current.harmonicFrequenciesHz
                         phases = (1..3).mapIndexed { index, harmonic ->
                             // Use independently measured partials when available. If the
@@ -407,9 +409,26 @@ private fun InstrumentSelectors(
         Text(preset.strings.joinToString("   "), modifier = Modifier.fillMaxWidth().padding(bottom = if (compact) 2.dp else 4.dp),
             color = Muted, fontSize = if (compact) 9.sp else 11.sp, fontFamily = FontFamily.Monospace,
             textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("TEMPERAMENT", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+            var temperamentMenuOpen by remember { mutableStateOf(false) }
+            Box {
+                TextButton(onClick = { temperamentMenuOpen = true }) {
+                    Text(temperament.displayName + "  ▾", color = Cyan, fontSize = if (compact) 10.sp else 12.sp)
+                }
+                DropdownMenu(expanded = temperamentMenuOpen, onDismissRequest = { temperamentMenuOpen = false }) {
+                    TuningTemperament.entries.forEach { option ->
+                        DropdownMenuItem(text = { Text(option.displayName) }, onClick = {
+                            temperamentMenuOpen = false
+                            onTemperamentSelected(option)
+                        })
+                    }
+                }
+            }
+        }
     }
 }
-private fun noteFrequency(note: String, referenceHz: Double): Double {
+private fun noteFrequency(note: String, referenceHz: Double, temperament: TuningTemperament): Double {
     val match = Regex("^([A-G])(#|b)?(-?\\d+)$").matchEntire(note) ?: return referenceHz
     val semitone = mapOf("C" to 0, "D" to 2, "E" to 4, "F" to 5, "G" to 7, "A" to 9, "B" to 11)
     val accidental = when (match.groupValues[2]) { "#" -> 1; "b" -> -1; else -> 0 }
