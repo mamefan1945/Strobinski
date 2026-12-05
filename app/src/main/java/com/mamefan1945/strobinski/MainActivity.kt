@@ -307,7 +307,7 @@ private fun StrobinskiApp() {
                             Spacer(Modifier.height(8.dp))
                             PitchAccuracyIndicator(note = note, cents = cents, active = usable, toleranceCents = inTuneTolerance)
                             PitchHistoryChart(history = pitchHistory, compact = true)
-                            TunerControls(sensitivity, { sensitivity = it; engine.setSensitivity(it) }, inTuneTolerance, { inTuneTolerance = it }, stripeDensity, { stripeDensity = it }, compact = true)
+                            TunerControls(sensitivity, { sensitivity = it; engine.setSensitivity(it) }, inTuneTolerance, { inTuneTolerance = it }, stripeDensity, { stripeDensity = it }, strobeDamping, { strobeDamping = it }, compact = true)
                             Spacer(Modifier.height(8.dp))
                             StrobeDisplay(
                                 phases = listOf(phases[2], phases[1], phases[0]),
