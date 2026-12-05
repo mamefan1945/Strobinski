@@ -231,9 +231,13 @@ private fun StrobinskiApp() {
                             ) {
                                 Text("REFERENCE PITCH  •  ${referenceHz.roundToInt()} Hz", color = Muted, fontSize = 10.sp)
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
-                                    androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz - 1).coerceAtLeast(400.0) }) { Text("−1 Hz") }
-                                    Spacer(Modifier.width(12.dp))
-                                    androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz + 1).coerceAtMost(480.0) }) { Text("+1 Hz") }
+                                    androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz - 1).coerceAtLeast(400.0) }) { Text("−1") }
+                                    Spacer(Modifier.width(4.dp))
+                                    androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz - 0.1).coerceAtLeast(400.0) }) { Text("−0.1") }
+                                    Spacer(Modifier.width(4.dp))
+                                    androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz + 0.1).coerceAtMost(480.0) }) { Text("+0.1") }
+                                    Spacer(Modifier.width(4.dp))
+                                    androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz + 1).coerceAtMost(480.0) }) { Text("+1") }
                                 }
                             }
                             Spacer(Modifier.weight(1f))
@@ -345,7 +349,11 @@ private fun StrobinskiApp() {
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz - 1).coerceAtLeast(400.0) }) { Text("−1") }
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(Modifier.width(4.dp))
+                                androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz - 0.1).coerceAtLeast(400.0) }) { Text("−0.1") }
+                                Spacer(Modifier.width(4.dp))
+                                androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz + 0.1).coerceAtMost(480.0) }) { Text("+0.1") }
+                                Spacer(Modifier.width(4.dp))
                                 androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz + 1).coerceAtMost(480.0) }) { Text("+1") }
                             }
                         }
