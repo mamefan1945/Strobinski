@@ -92,6 +92,7 @@ private fun StrobinskiApp() {
     val context = androidx.compose.ui.platform.LocalContext.current
     var estimate by remember { mutableStateOf<PitchEstimate?>(null) }
     var running by remember { mutableStateOf(false) }
+    var toneDialogOpen by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var frozen by remember { mutableStateOf(false) }
     var sensitivity by remember { mutableFloatStateOf(65f) }
@@ -230,6 +231,10 @@ private fun StrobinskiApp() {
                                 Text("STROBINSKI", color = White, fontSize = 18.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                                 Text("PRECISION STROBE TUNER", color = Muted, fontSize = 9.sp, letterSpacing = 1.7.sp)
                             }
+                            TextButton(onClick = {
+                                if (running) { engine.stop(); running = false; estimate = null }
+                                toneDialogOpen = true
+                            }, modifier = Modifier.fillMaxWidth()) { Text("OPEN TONE GENERATOR  ♪", color = Cyan, fontSize = 10.sp) }
                             InstrumentSelectors(
                                 instrument = selectedInstrument,
                                 preset = selectedPreset,
@@ -342,6 +347,10 @@ private fun StrobinskiApp() {
                                 Text("PRECISION STROBE TUNER", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
                             }
                             Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                            TextButton(onClick = {
+                                if (running) { engine.stop(); running = false; estimate = null }
+                                toneDialogOpen = true
+                            }) { Text("TONE", color = Cyan, fontSize = 10.sp) }
                         }
                         Spacer(Modifier.height(12.dp))
                         InstrumentSelectors(
@@ -456,6 +465,7 @@ private fun StrobinskiApp() {
                     }
                 }
             }
+            if (toneDialogOpen) ToneGeneratorDialog(onDismiss = { toneDialogOpen = false }, referenceHz = referenceHz)
         }
     }
 }
