@@ -171,19 +171,19 @@ object InstrumentCatalog {
 
     ).map { profile ->
         val range = when (profile.id) {
-            "armenian_duduk" -> Triple(100, 1000, 8000),
-            "bulgarian_kaval" -> Triple(73, 1500, 8000),
-            "banjo" -> Triple(73, 1400, 8000),
-            "bass_guitar" -> Triple(25, 600, 4000),
-            "cello" -> Triple(65, 1200, 8000),
-            "flute" -> Triple(250, 2500, 10000),
-            "guitar" -> Triple(40, 1500, 8000),
-            "mandolin" -> Triple(190, 1400, 8000),
-            "piano" -> Triple(27.5, 4200, 12000),
-            "turkish_ney" -> Triple(80, 1600, 10000),
-            "turkish_oud" -> Triple(65, 1200, 8000),
-            "viola" -> Triple(130, 1200, 8000),
-            "violin" -> Triple(190, 2800, 10000)
+            "armenian_duduk" -> Triple(100.0, 1000.0, 8000.0),
+            "bulgarian_kaval" -> Triple(73.0, 1500.0, 8000.0),
+            "banjo" -> Triple(73.0, 1400.0, 8000.0),
+            "bass_guitar" -> Triple(25.0, 600.0, 4000.0),
+            "cello" -> Triple(65.0, 1200.0, 8000.0),
+            "flute" -> Triple(250.0, 2500.0, 10000.0),
+            "guitar" -> Triple(40.0, 1500.0, 8000.0),
+            "mandolin" -> Triple(190.0, 1400.0, 8000.0),
+            "piano" -> Triple(27.5, 4200.0, 12000.0),
+            "turkish_ney" -> Triple(80.0, 1600.0, 10000.0),
+            "turkish_oud" -> Triple(65.0, 1200.0, 8000.0),
+            "viola" -> Triple(130.0, 1200.0, 8000.0),
+            "violin" -> Triple(190.0, 2800.0, 10000.0),
             else -> Triple(25.0, 5_000.0, 12_000.0)
         }
         profile.copy(minFundamentalHz = range.first, maxFundamentalHz = range.second, harmonicCeilingHz = range.third)
