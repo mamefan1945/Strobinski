@@ -14,7 +14,7 @@ enum class ToneWaveform(val label: String) {
 }
 
 /** Continuous 48 kHz mono tone output. All synthesis happens off the UI thread. */
-class ToneGenerator {
+class ToneGenerator(private val onError: (String) -> Unit = {}) {
     companion object {
         const val SAMPLE_RATE = 48_000
         private const val BLOCK_FRAMES = 1_024
@@ -87,6 +87,8 @@ class ToneGenerator {
                 }
             } catch (_: InterruptedException) {
                 Thread.currentThread().interrupt()
+            } catch (failure: Throwable) {
+                if (playing.get()) onError(failure.message ?: "Audio output failed.")
             } finally {
                 playing.set(false)
                 try { audio?.pause() } catch (_: Throwable) { }
