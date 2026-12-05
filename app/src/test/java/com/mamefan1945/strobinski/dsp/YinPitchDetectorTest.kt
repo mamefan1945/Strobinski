@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.PI
 import kotlin.math.sin
+import kotlin.random.Random
 
 class YinPitchDetectorTest {
     // Match the production analysis stream after 4:1 decimation.
@@ -50,6 +51,21 @@ class YinPitchDetectorTest {
                 result.isUsable)
             assertEquals(frequency, result.frequencyHz, maxOf(0.3, frequency * 0.002))
         }
+    }
+
+    @Test fun instrumentSpecificRangeRejectsNotesOutsideSelectedInstrumentRange() {
+        val pianoLikeDetector = YinPitchDetector(sampleRate = 12_000)
+        pianoLikeDetector.setFrequencyRange(80.0, 1_000.0)
+        assertNotNull(pianoLikeDetector.estimate(tone(440.0)))
+        assertEquals(null, pianoLikeDetector.estimate(tone(41.203)))
+        assertEquals(null, pianoLikeDetector.estimate(tone(1_760.0)))
+    }
+
+    @Test fun rejectsSilenceAndBroadbandNoise() {
+        assertEquals(null, detector.estimate(FloatArray(4_096)))
+        val random = Random(42)
+        val noise = FloatArray(4_096) { random.nextFloat() * 0.8f - 0.4f }
+        assertEquals(null, detector.estimate(noise))
     }
 
     @Test fun rejectsLowConfidenceOctaveSpike() {
