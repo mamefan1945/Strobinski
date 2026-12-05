@@ -7,7 +7,7 @@ import org.junit.Test
 class InstrumentCatalogTest {
     @Test fun listsInstrumentsAlphabeticallyAndProvidesGuitarTuningPresets() {
         val instruments = InstrumentCatalog.instruments
-        assertEquals(listOf("Armenian Duduk", "Bulgarian Kaval", "Guitar", "Piano", "Turkish Ney", "Turkish Oud"), instruments.map { it.name })
+        assertEquals(listOf("Armenian Duduk", "Banjo", "Bass Guitar", "Bulgarian Kaval", "Cello", "Flute", "Guitar", "Mandolin", "Piano", "Turkish Ney", "Turkish Oud", "Viola", "Violin"), instruments.map { it.name })
 
         val guitar = InstrumentCatalog.instrument("guitar")
         assertEquals("Tuning preset", guitar.subOptionLabel)
@@ -104,6 +104,26 @@ class InstrumentCatalogTest {
         assertEquals("A0", keys.first())
         assertEquals("C8", keys.last())
         assertTrue(keys.containsAll(listOf("A4", "C4", "C#4", "F#5")))
+    }
+
+
+    @Test fun newInstrumentsProvidePracticalStandardAndAlternateTunings() {
+        assertEquals(listOf("G4", "D3", "G3", "B3", "D4"),
+            InstrumentCatalog.preset(InstrumentCatalog.instrument("banjo"), "five_string_open_g").strings)
+        assertEquals(listOf("E1", "A1", "D2", "G2"),
+            InstrumentCatalog.preset(InstrumentCatalog.instrument("bass_guitar"), "four_string_standard").strings)
+        assertEquals(listOf("B0", "E1", "A1", "D2", "G2"),
+            InstrumentCatalog.preset(InstrumentCatalog.instrument("bass_guitar"), "five_string_standard").strings)
+        assertEquals(listOf("C2", "G2", "D3", "A3"),
+            InstrumentCatalog.preset(InstrumentCatalog.instrument("cello"), "standard").strings)
+        assertEquals(listOf("A4"),
+            InstrumentCatalog.preset(InstrumentCatalog.instrument("flute"), "a4").strings)
+        assertEquals(listOf("G3", "D4", "A4", "E5"),
+            InstrumentCatalog.preset(InstrumentCatalog.instrument("mandolin"), "standard").strings)
+        assertEquals(listOf("C3", "G3", "D4", "A4"),
+            InstrumentCatalog.preset(InstrumentCatalog.instrument("viola"), "standard").strings)
+        assertEquals(listOf("G3", "D4", "A4", "E5"),
+            InstrumentCatalog.preset(InstrumentCatalog.instrument("violin"), "standard").strings)
     }
 
     @Test fun unknownSelectionsFallBackToFirstAvailableOption() {
