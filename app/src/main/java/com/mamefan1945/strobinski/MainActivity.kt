@@ -307,6 +307,10 @@ private fun StrobinskiApp() {
                                 Text(cents?.let { "%+.2f cents".format(it) } ?: "Waiting for stable signal",
                                     color = when { cents == null -> Muted; abs(cents) < 0.5 -> Cyan; else -> Amber },
                                     fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
+                                KavalFingeringChart(
+                                    instrumentId = selectedInstrument.id, presetId = selectedPreset.id,
+                                    detectedNote = if (usable) note else null, compact = true
+                                )
                             }
                             Spacer(Modifier.weight(1f))
                             Spacer(Modifier.weight(1f))
@@ -352,10 +356,6 @@ private fun StrobinskiApp() {
                                     onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null }
                                 )
                             }
-                            KavalFingeringChart(
-                                instrumentId = selectedInstrument.id, presetId = selectedPreset.id,
-                                detectedNote = if (usable) note else null, compact = true
-                            )
                             Spacer(Modifier.height(8.dp))
                             Text("STROBE MOTION IS PROPORTIONAL TO PITCH ERROR", color = Muted, fontSize = 8.sp, letterSpacing = 0.7.sp)
                         }
@@ -408,7 +408,11 @@ private fun StrobinskiApp() {
                             Text(cents?.let { "%+.2f cents".format(it) } ?: "Waiting for stable signal",
                                 color = when { cents == null -> Muted; abs(cents) < 0.5 -> Cyan; else -> Amber },
                                 fontSize = 21.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
-                            Spacer(Modifier.height(18.dp))
+                            KavalFingeringChart(
+                                instrumentId = selectedInstrument.id, presetId = selectedPreset.id,
+                                detectedNote = if (usable) note else null, compact = true
+                            )
+                            Spacer(Modifier.height(8.dp))
                             PitchAccuracyIndicator(note = note, cents = cents, active = usable, toleranceCents = inTuneTolerance)
                             Spacer(Modifier.height(10.dp))
                             StrobeDisplay(phases = listOf(phases[2], phases[1], phases[0]), active = running,
@@ -431,10 +435,6 @@ private fun StrobinskiApp() {
                                 onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null }
                             )
                         }
-                        KavalFingeringChart(
-                            instrumentId = selectedInstrument.id, presetId = selectedPreset.id,
-                            detectedNote = if (usable) note else null, compact = true
-                        )
                         Spacer(Modifier.height(12.dp))
                         Spacer(Modifier.height(20.dp))
                         if (error != null) {
