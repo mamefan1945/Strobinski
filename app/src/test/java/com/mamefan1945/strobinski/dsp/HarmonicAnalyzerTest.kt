@@ -29,4 +29,22 @@ class HarmonicAnalyzerTest {
         assertTrue("Third partial must not be forced to 3x fundamental",
             kotlin.math.abs(measured[2]!! - measured[0]!! * 3.0) > 0.5)
     }
+    @Test fun fullRateAnalysisCanMeasureHarmonicsAboveSixKilohertz() {
+        val sampleRate = 48_000
+        val n = 8_192
+        val fundamental = 2_400.0
+        val samples = FloatArray(n) { i ->
+            val t = i.toDouble() / sampleRate
+            (0.8 * sin(2.0 * PI * fundamental * t) +
+                0.45 * sin(2.0 * PI * fundamental * 2.0 * t) +
+                0.3 * sin(2.0 * PI * fundamental * 3.0 * t)).toFloat()
+        }
+        val measured = HarmonicAnalyzer(sampleRate, 12_000.0).estimate(samples, fundamental)
+        assertNotNull("Third harmonic above 6 kHz should be measurable", measured[2])
+        assertTrue(kotlin.math.abs(measured[2]!! - 7_200.0) < 8.0)
+
+        val limited = HarmonicAnalyzer(sampleRate, 6_000.0).estimate(samples, fundamental)
+        assertTrue("Configured ceiling must exclude the 7.2 kHz partial", limited[2] == null)
+    }
+
 }
