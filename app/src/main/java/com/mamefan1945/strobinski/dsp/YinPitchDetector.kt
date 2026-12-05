@@ -12,7 +12,7 @@ import kotlin.math.sqrt
 class YinPitchDetector(
     private val sampleRate: Int = 48_000,
     private val minFrequencyHz: Double = 25.0,
-    private val maxFrequencyHz: Double = 1_500.0,
+    private val maxFrequencyHz: Double = 5_000.0,
     private val threshold: Double = 0.15
 ) {
     fun estimate(samples: FloatArray): PitchEstimate? {
