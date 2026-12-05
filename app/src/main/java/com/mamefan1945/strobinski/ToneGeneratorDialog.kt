@@ -5,12 +5,14 @@ import android.os.Looper
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -59,7 +61,8 @@ internal fun ToneGeneratorDialog(onDismiss: () -> Unit, referenceHz: Double) {
                     frequencyText = value
                     value.toDoubleOrNull()?.takeIf { it in 20.0..12_000.0 }?.let { frequency = it; applyTone() }
                 }, modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    suffix = { Text("Hz") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                    suffix = { Text("Hz") }, textStyle = TextStyle(color = Color(0xFFF3F7FA)),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 Text("${toneNoteName(frequency, referenceHz)}  ·  ${"%.3f".format(frequency)} Hz",
                     color = Color(0xFF5BE7D0), fontFamily = FontFamily.Monospace, fontSize = 14.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -121,7 +124,7 @@ private fun toneNoteName(frequency: Double, referenceHz: Double): String {
     if (frequency <= 0.0 || !frequency.isFinite()) return "—"
     val midi = (69.0 + 12.0 * log2(frequency / referenceHz)).let { kotlin.math.round(it).toInt() }
     val names = listOf("C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B")
-    return names[Math.floorMod(midi, 12)] + (Math.floorDiv(midi, 12) + 4)
+    return names[Math.floorMod(midi, 12)] + (Math.floorDiv(midi, 12) - 1)
 }
 
 private fun runPitchEngineSelfTest(): String {
