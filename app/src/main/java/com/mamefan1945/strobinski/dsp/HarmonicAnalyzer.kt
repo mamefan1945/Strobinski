@@ -15,8 +15,13 @@ import kotlin.math.sqrt
  */
 class HarmonicAnalyzer(
     private val sampleRate: Int,
-    private val maxAnalysisFrequencyHz: Double = 12_000.0
+    @Volatile private var maxAnalysisFrequencyHz: Double = 12_000.0
 ) {
+    fun setMaxAnalysisFrequencyHz(value: Double) {
+        require(value > 0.0 && value < sampleRate / 2.0)
+        maxAnalysisFrequencyHz = value
+    }
+
     fun estimate(samples: FloatArray, fundamentalHz: Double): List<Double?> {
         val n = samples.size
         if (n < 256 || Integer.bitCount(n) != 1 || fundamentalHz <= 0.0) {
