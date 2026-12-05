@@ -111,7 +111,7 @@ class ToneGenerator(private val onError: (String) -> Unit = {}) {
             sum += weight * sin(phase * n)
             weightSum += abs(weight)
         }
-        return if (weightSum > 0.0) (sum / weightSum) * when (kind) { 1 -> 4.0; 2 -> 8.0; else -> 2.0 } else 0.0
+        return if (weightSum > 0.0) sum / weightSum else 0.0
     }
 
     fun stop() {
