@@ -32,6 +32,20 @@ class AudioPitchEngine(
     private val mainHandler = Handler(Looper.getMainLooper())
     @Volatile private var recorder: AudioRecord? = null
     @Volatile private var activeDetector: YinPitchDetector? = null
+    @Volatile private var activeHarmonicAnalyzer: com.mamefan1945.strobinski.dsp.HarmonicAnalyzer? = null
+    @Volatile private var minimumFundamentalHz = 25.0
+    @Volatile private var maximumFundamentalHz = 5_000.0
+    @Volatile private var harmonicCeilingHz = 12_000.0
+
+    fun setInstrumentRange(minimumHz: Double, maximumHz: Double, harmonicLimitHz: Double) {
+        require(minimumHz > 0.0 && maximumHz > minimumHz && maximumHz < ANALYSIS_RATE / 2.0)
+        require(harmonicLimitHz > 0.0 && harmonicLimitHz < SAMPLE_RATE / 2.0)
+        minimumFundamentalHz = minimumHz
+        maximumFundamentalHz = maximumHz
+        harmonicCeilingHz = harmonicLimitHz
+        activeDetector?.setFrequencyRange(minimumHz, maximumHz)
+        activeHarmonicAnalyzer?.setMaxAnalysisFrequencyHz(harmonicLimitHz)
+    }
     @Volatile private var sensitivity: Float = 65f
 
     /** Higher values accept weaker periodicity; lower values are stricter. */
@@ -76,11 +90,12 @@ class AudioPitchEngine(
             var rawPendingCount = 0
             var filled = 0
             var rawFilled = 0
-            val detector = YinPitchDetector(ANALYSIS_RATE)
+            val detector = YinPitchDetector(ANALYSIS_RATE, minimumFundamentalHz, maximumFundamentalHz)
             activeDetector = detector
             detector.setThreshold(0.10 + (sensitivity / 100f) * 0.14)
             val stabilizer = PitchStabilizer()
-            val harmonicAnalyzer = com.mamefan1945.strobinski.dsp.HarmonicAnalyzer(SAMPLE_RATE, 12_000.0)
+            val harmonicAnalyzer = com.mamefan1945.strobinski.dsp.HarmonicAnalyzer(SAMPLE_RATE, harmonicCeilingHz)
+            activeHarmonicAnalyzer = harmonicAnalyzer
 
             audioRecord.startRecording()
             while (running.get()) {
@@ -138,6 +153,7 @@ class AudioPitchEngine(
             audioRecord?.release()
             recorder = null
             activeDetector = null
+            activeHarmonicAnalyzer = null
         }
     }
 
