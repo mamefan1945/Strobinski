@@ -103,8 +103,7 @@ object InstrumentCatalog {
                             listOf("C#2", "F#2", "B2", "E3", "A3", "D4")
                         )
                     )
-                )
-
+                ),
         InstrumentProfile(
             id = "banjo",
             name = "Banjo",
