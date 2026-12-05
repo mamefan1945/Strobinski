@@ -119,7 +119,11 @@ private fun StrobinskiApp() {
     var phases by remember { mutableStateOf<List<Double?>>(List(3) { 0.0 }) }
     var phaseVelocities by remember { mutableStateOf(List(3) { 0.0 }) }
     var inputDevices by remember { mutableStateOf(readAudioInputs(context)) }
-    var selectedInputDeviceId by remember { mutableStateOf<Int?>(null) }
+    var selectedInputDeviceId by remember {
+        mutableStateOf(preferences.getString("input_device_name", null)?.let { savedName ->
+            inputDevices.firstOrNull { it.productName.toString() == savedName }?.id
+        })
+    }
     var permissionGranted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
     }
@@ -148,7 +152,9 @@ private fun StrobinskiApp() {
     }
 
     androidx.compose.runtime.LaunchedEffect(selectedInputDeviceId, inputDevices) {
-        engine.setInputDevice(inputDevices.firstOrNull { it.id == selectedInputDeviceId })
+        val selectedDevice = inputDevices.firstOrNull { it.id == selectedInputDeviceId }
+        engine.setInputDevice(selectedDevice)
+        preferences.edit().putString("input_device_name", selectedDevice?.productName?.toString()).apply()
     }
 
     androidx.compose.runtime.LaunchedEffect(selectedInstrument.id) {
@@ -215,7 +221,7 @@ private fun StrobinskiApp() {
                         // Keep the strobe visibly alive while listening for a pitch.
                         val idleSpeed = 0.32
                         phases = phases.map { ((it ?: 0.0) + idleSpeed * dt).mod(2.0) }
-                        phaseVelocities = List(3) { idleSpeed }
+                        phaseVelocities = List(3) { 0.0 }
                     }
                 }
                 last = now
@@ -833,6 +839,7 @@ private fun SettingsScreen(
     onToneGenerator: () -> Unit,
     onBack: () -> Unit
 ) {
+    androidx.activity.compose.BackHandler(onBack = onBack)
     Column(
         Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp)
             .verticalScroll(rememberScrollState()),
