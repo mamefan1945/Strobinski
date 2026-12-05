@@ -221,7 +221,7 @@ private fun StrobinskiApp() {
                         // Fast, deliberately asynchronous idle motion. Alternate
                         // direction and speed so the three bands never read as one belt.
                         // Values are phase units per second; the display wraps every 2 units.
-                        val idleSpeeds = listOf(4.8, -6.2, 8.1)
+                        val idleSpeeds = listOf(48.0, -62.0, 81.0)
                         phases = phases.mapIndexed { index, phase ->
                             ((phase ?: 0.0) + idleSpeeds[index] * dt).mod(2.0)
                         }
