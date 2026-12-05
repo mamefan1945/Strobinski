@@ -1,6 +1,8 @@
 package com.mamefan1945.strobinski
 
 import android.Manifest
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.WindowManager
@@ -108,6 +110,8 @@ private fun StrobinskiApp() {
     val tuningTargetHz = activeStringIndex?.let { index -> stringTargets.firstOrNull { it.first == index }?.third }
     val latestTuningTargetHz = rememberUpdatedState(tuningTargetHz)
     var phases by remember { mutableStateOf<List<Double?>>(List(3) { 0.0 }) }
+    var inputDevices by remember { mutableStateOf(readAudioInputs(context)) }
+    var selectedInputDeviceId by remember { mutableStateOf<Int?>(null) }
     var permissionGranted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
     }
@@ -122,6 +126,10 @@ private fun StrobinskiApp() {
             onError = { error = it; running = false }
         )
     }
+    androidx.compose.runtime.LaunchedEffect(selectedInputDeviceId, inputDevices) {
+        engine.setInputDevice(inputDevices.firstOrNull { it.id == selectedInputDeviceId })
+    }
+
     androidx.compose.runtime.LaunchedEffect(selectedInstrument.id) {
         engine.setInstrumentRange(
             selectedInstrument.minFundamentalHz,
@@ -219,6 +227,11 @@ private fun StrobinskiApp() {
                                 temperament = temperament,
                                 onTemperamentSelected = { temperament = it },
                                 compact = true
+                            )
+                            AudioInputSelector(
+                                devices = inputDevices, selectedId = selectedInputDeviceId,
+                                onSelect = { selectedInputDeviceId = it },
+                                onRefresh = { inputDevices = readAudioInputs(context) }, compact = true
                             )
                             StringGuidance(strings = selectedPreset.strings, targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
                                 detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
@@ -326,6 +339,11 @@ private fun StrobinskiApp() {
                             onPresetSelected = { selectedPresetId = it.id },
                             temperament = temperament,
                             onTemperamentSelected = { temperament = it }
+                        )
+                        AudioInputSelector(
+                            devices = inputDevices, selectedId = selectedInputDeviceId,
+                            onSelect = { selectedInputDeviceId = it },
+                            onRefresh = { inputDevices = readAudioInputs(context) }
                         )
                         Spacer(Modifier.height(8.dp))
                         StringGuidance(strings = selectedPreset.strings, targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
@@ -589,6 +607,53 @@ private fun PitchAccuracyIndicator(note: String?, cents: Double?, active: Boolea
                 color = if (active && cents != null && abs(cents) <= toleranceCents) Color(0xFF55D995) else Muted,
                 fontSize = 10.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold)
             Text("SHARP", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
+        }
+    }
+}
+
+private fun readAudioInputs(context: android.content.Context): List<AudioDeviceInfo> {
+    val manager = context.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
+    return manager.getDevices(AudioManager.GET_DEVICES_INPUTS).sortedBy { it.productName.toString().lowercase() }
+}
+
+@androidx.compose.runtime.Composable
+private fun AudioInputSelector(
+    devices: List<AudioDeviceInfo>,
+    selectedId: Int?,
+    onSelect: (Int?) -> Unit,
+    onRefresh: () -> Unit,
+    compact: Boolean = false
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val selected = devices.firstOrNull { it.id == selectedId }
+    val label = selected?.productName?.toString()?.takeIf { it.isNotBlank() } ?: "System default"
+    Row(
+        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(10.dp))
+            .padding(horizontal = 10.dp, vertical = if (compact) 1.dp else 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text("MIC INPUT", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box {
+                TextButton(onClick = { expanded = true }) {
+                    Text(label + " ▾", color = Cyan, fontSize = if (compact) 10.sp else 12.sp)
+                }
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    DropdownMenuItem(text = { Text("System default") }, onClick = {
+                        expanded = false
+                        onSelect(null)
+                    })
+                    devices.forEach { device ->
+                        val name = device.productName.toString().ifBlank { "Input ${device.id}" }
+                        DropdownMenuItem(text = { Text(name) }, onClick = {
+                            expanded = false
+                            onSelect(device.id)
+                        })
+                    }
+                }
+            }
+            TextButton(onClick = onRefresh) { Text("↻", color = Muted, fontSize = 13.sp) }
         }
     }
 }
