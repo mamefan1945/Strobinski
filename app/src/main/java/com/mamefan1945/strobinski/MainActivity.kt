@@ -357,7 +357,7 @@ private fun StrobinskiApp() {
                             onRefresh = { inputDevices = readAudioInputs(context) }
                         )
                         Spacer(Modifier.height(8.dp))
-                        StringGuidance(strings = selectedPreset.strings, targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
+                        StringGuidance(instrumentId = selectedInstrument.id, strings = selectedPreset.strings, targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
                             detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
                             automatic = lockedStringIndex == null,
                             onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null })
