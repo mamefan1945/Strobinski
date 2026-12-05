@@ -93,18 +93,21 @@ private fun StrobinskiApp() {
     var estimate by remember { mutableStateOf<PitchEstimate?>(null) }
     var running by remember { mutableStateOf(false) }
     var toneDialogOpen by remember { mutableStateOf(false) }
+    var settingsOpen by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    val preferences = remember { context.getSharedPreferences("strobinski_settings", android.content.Context.MODE_PRIVATE) }
     var frozen by remember { mutableStateOf(false) }
-    var sensitivity by remember { mutableFloatStateOf(65f) }
-    var inTuneTolerance by remember { mutableFloatStateOf(5f) }
-    var stripeDensity by remember { mutableFloatStateOf(4f) }
-    var strobeDamping by remember { mutableFloatStateOf(0.25f) }
+    var sensitivity by remember { mutableFloatStateOf(preferences.getFloat("sensitivity", 65f)) }
+    var inTuneTolerance by remember { mutableFloatStateOf(preferences.getFloat("in_tune_tolerance", 5f)) }
+    var stripeDensity by remember { mutableFloatStateOf(preferences.getFloat("stripe_density", 4f)) }
+    var strobeDamping by remember { mutableFloatStateOf(preferences.getFloat("strobe_damping", 0.25f)) }
     val pitchHistory = remember { androidx.compose.runtime.mutableStateListOf<Double>() }
     val latestFrozen = rememberUpdatedState(frozen)
-    var referenceHz by remember { mutableDoubleStateOf(440.0) }
-    var temperament by remember { mutableStateOf(TuningTemperament.EQUAL) }
-    var selectedInstrumentId by remember { mutableStateOf(InstrumentCatalog.instruments.first().id) }
-    var selectedPresetId by remember { mutableStateOf(InstrumentCatalog.instruments.first().presets.first().id) }
+    var referenceHz by remember { mutableDoubleStateOf(preferences.getFloat("reference_hz", 440f).toDouble().coerceIn(400.0, 480.0)) }
+    var temperament by remember { mutableStateOf(TuningTemperament.entries.firstOrNull { it.name == preferences.getString("temperament", "EQUAL") } ?: TuningTemperament.EQUAL) }
+    var selectedInstrumentId by remember { mutableStateOf(InstrumentCatalog.instruments.firstOrNull { it.id == preferences.getString("instrument_id", null) }?.id ?: InstrumentCatalog.instruments.first().id) }
+    var selectedPresetId by remember { mutableStateOf((InstrumentCatalog.instrument(selectedInstrumentId).presets.firstOrNull { it.id == preferences.getString("preset_id", null) }
+        ?: InstrumentCatalog.instrument(selectedInstrumentId).presets.first()).id) }
     var lockedStringIndex by remember { mutableStateOf<Int?>(null) }
     val selectedInstrument = InstrumentCatalog.instrument(selectedInstrumentId)
     val selectedPreset = InstrumentCatalog.preset(selectedInstrument, selectedPresetId)
@@ -131,6 +134,19 @@ private fun StrobinskiApp() {
             onError = { error = it; running = false }
         )
     }
+    androidx.compose.runtime.LaunchedEffect(selectedInstrumentId, selectedPresetId, referenceHz, temperament, sensitivity, inTuneTolerance, stripeDensity, strobeDamping) {
+        preferences.edit()
+            .putString("instrument_id", selectedInstrumentId)
+            .putString("preset_id", selectedPresetId)
+            .putFloat("reference_hz", referenceHz.toFloat())
+            .putString("temperament", temperament.name)
+            .putFloat("sensitivity", sensitivity)
+            .putFloat("in_tune_tolerance", inTuneTolerance)
+            .putFloat("stripe_density", stripeDensity)
+            .putFloat("strobe_damping", strobeDamping)
+            .apply()
+    }
+
     androidx.compose.runtime.LaunchedEffect(selectedInputDeviceId, inputDevices) {
         engine.setInputDevice(inputDevices.firstOrNull { it.id == selectedInputDeviceId })
     }
@@ -195,6 +211,11 @@ private fun StrobinskiApp() {
                         }
                         phaseVelocities = nextVelocities
                         phases = nextPhases
+                    } else {
+                        // Keep the strobe visibly alive while listening for a pitch.
+                        val idleSpeed = 0.32
+                        phases = phases.map { ((it ?: 0.0) + idleSpeed * dt).mod(2.0) }
+                        phaseVelocities = List(3) { idleSpeed }
                     }
                 }
                 last = now
@@ -217,7 +238,24 @@ private fun StrobinskiApp() {
                 modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
             ) {
                 val landscape = maxWidth > maxHeight
-                if (landscape) {
+                if (settingsOpen) {
+                    SettingsScreen(
+                        instrument = selectedInstrument, preset = selectedPreset,
+                        onInstrumentSelected = { selectedInstrumentId = it.id; selectedPresetId = it.presets.first().id; lockedStringIndex = null },
+                        onPresetSelected = { selectedPresetId = it.id; lockedStringIndex = null },
+                        temperament = temperament, onTemperamentSelected = { temperament = it },
+                        devices = inputDevices, selectedDeviceId = selectedInputDeviceId,
+                        onDeviceSelected = { selectedInputDeviceId = it },
+                        onRefreshDevices = { inputDevices = readAudioInputs(context) },
+                        referenceHz = referenceHz, onReferenceHzChange = { referenceHz = it.coerceIn(400.0, 480.0) },
+                        sensitivity = sensitivity, onSensitivity = { sensitivity = it; engine.setSensitivity(it) },
+                        tolerance = inTuneTolerance, onTolerance = { inTuneTolerance = it },
+                        stripeDensity = stripeDensity, onStripeDensity = { stripeDensity = it },
+                        damping = strobeDamping, onDamping = { strobeDamping = it },
+                        onToneGenerator = { toneDialogOpen = true },
+                        onBack = { settingsOpen = false }
+                    )
+                } else if (landscape) {
                     Row(
                         modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(18.dp),
@@ -231,29 +269,10 @@ private fun StrobinskiApp() {
                                 Text("STROBINSKI", color = White, fontSize = 18.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                                 Text("PRECISION STROBE TUNER", color = Muted, fontSize = 9.sp, letterSpacing = 1.7.sp)
                             }
-                            TextButton(onClick = {
-                                if (running) { engine.stop(); running = false; estimate = null }
-                                toneDialogOpen = true
-                            }, modifier = Modifier.fillMaxWidth()) { Text("OPEN TONE GENERATOR  ♪", color = Cyan, fontSize = 10.sp) }
-                            InstrumentSelectors(
-                                instrument = selectedInstrument,
-                                preset = selectedPreset,
-                                onInstrumentSelected = { selectedInstrumentId = it.id; selectedPresetId = it.presets.first().id; lockedStringIndex = null },
-                                onPresetSelected = { selectedPresetId = it.id; lockedStringIndex = null },
-                                temperament = temperament,
-                                onTemperamentSelected = { temperament = it },
-                                compact = true
-                            )
-                            AudioInputSelector(
-                                devices = inputDevices, selectedId = selectedInputDeviceId,
-                                onSelect = { selectedInputDeviceId = it },
-                                onRefresh = { inputDevices = readAudioInputs(context) }, compact = true
-                            )
-                            StringGuidance(instrumentId = selectedInstrument.id, strings = selectedPreset.strings, targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
-                                detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
-                                automatic = lockedStringIndex == null, compact = true,
-                                onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null })
-                            KavalFingeringChart(instrumentId = selectedInstrument.id, presetId = selectedPreset.id, detectedNote = note, compact = true)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                TextButton(onClick = { settingsOpen = true }) { Text("SETTINGS  ⚙", color = Cyan, fontSize = 10.sp) }
+                                TextButton(onClick = { if (running) { engine.stop(); running = false; estimate = null }; toneDialogOpen = true }) { Text("TONE  ♪", color = Cyan, fontSize = 10.sp) }
+                            }
                             Spacer(Modifier.weight(1f))
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
@@ -280,20 +299,6 @@ private fun StrobinskiApp() {
                                     fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
                             }
                             Spacer(Modifier.weight(1f))
-                            Column(
-                                Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                Text("REFERENCE PITCH  •  ${referenceHz.roundToInt()} Hz", color = Muted, fontSize = 10.sp)
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
-                                    androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz - 1).coerceAtLeast(400.0) }) { Text("−1") }
-                                    Spacer(Modifier.width(4.dp))
-                                    androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz - 0.1).coerceAtLeast(400.0) }) { Text("−0.1") }
-                                    Spacer(Modifier.width(4.dp))
-                                    androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz + 0.1).coerceAtMost(480.0) }) { Text("+0.1") }
-                                    Spacer(Modifier.width(4.dp))
-                                    androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz + 1).coerceAtMost(480.0) }) { Text("+1") }
-                                }
-                            }
                             Spacer(Modifier.weight(1f))
                             androidx.compose.material3.Button(
                                 onClick = {
@@ -315,11 +320,10 @@ private fun StrobinskiApp() {
                             Spacer(Modifier.height(8.dp))
                             PitchAccuracyIndicator(note = note, cents = cents, active = usable, toleranceCents = inTuneTolerance)
                             PitchHistoryChart(history = pitchHistory, compact = true)
-                            TunerControls(sensitivity, { sensitivity = it; engine.setSensitivity(it) }, inTuneTolerance, { inTuneTolerance = it }, stripeDensity, { stripeDensity = it }, strobeDamping, { strobeDamping = it }, compact = true)
                             Spacer(Modifier.height(8.dp))
                             StrobeDisplay(
                                 phases = listOf(phases[2], phases[1], phases[0]),
-                                active = usable,
+                                active = running,
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 stripeDensity = stripeDensity.roundToInt()
                             )
@@ -347,38 +351,10 @@ private fun StrobinskiApp() {
                                 Text("PRECISION STROBE TUNER", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
                             }
                             Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-                            TextButton(onClick = {
-                                if (running) { engine.stop(); running = false; estimate = null }
-                                toneDialogOpen = true
-                            }) { Text("TONE", color = Cyan, fontSize = 10.sp) }
+                            TextButton(onClick = { settingsOpen = true }) { Text("SETTINGS", color = Cyan, fontSize = 10.sp) }
+                            TextButton(onClick = { if (running) { engine.stop(); running = false; estimate = null }; toneDialogOpen = true }) { Text("TONE", color = Cyan, fontSize = 10.sp) }
                         }
                         Spacer(Modifier.height(12.dp))
-                        InstrumentSelectors(
-                            instrument = selectedInstrument,
-                            preset = selectedPreset,
-                            onInstrumentSelected = { selectedInstrumentId = it.id; selectedPresetId = it.presets.first().id },
-                            onPresetSelected = { selectedPresetId = it.id },
-                            temperament = temperament,
-                            onTemperamentSelected = { temperament = it }
-                        )
-                        AudioInputSelector(
-                            devices = inputDevices, selectedId = selectedInputDeviceId,
-                            onSelect = { selectedInputDeviceId = it },
-                            onRefresh = { inputDevices = readAudioInputs(context) }
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        StringGuidance(instrumentId = selectedInstrument.id, strings = selectedPreset.strings, targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
-                            detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
-                            automatic = lockedStringIndex == null,
-                            onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null })
-                        KavalFingeringChart(instrumentId = selectedInstrument.id, presetId = selectedPreset.id, detectedNote = note)
-                        Spacer(Modifier.height(8.dp))
-                        TunerControls(
-                            sensitivity = sensitivity, onSensitivity = { sensitivity = it; engine.setSensitivity(it) },
-                            tolerance = inTuneTolerance, onTolerance = { inTuneTolerance = it },
-                            stripeDensity = stripeDensity, onStripeDensity = { stripeDensity = it },
-                            damping = strobeDamping, onDamping = { strobeDamping = it }
-                        )
                         Spacer(Modifier.height(10.dp))
                         Column(
                             Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(22.dp)).padding(20.dp),
@@ -411,7 +387,7 @@ private fun StrobinskiApp() {
                             Spacer(Modifier.height(18.dp))
                             PitchAccuracyIndicator(note = note, cents = cents, active = usable, toleranceCents = inTuneTolerance)
                             Spacer(Modifier.height(10.dp))
-                            StrobeDisplay(phases = listOf(phases[2], phases[1], phases[0]), active = usable,
+                            StrobeDisplay(phases = listOf(phases[2], phases[1], phases[0]), active = running,
                                 modifier = Modifier.fillMaxWidth().height(250.dp), stripeDensity = stripeDensity.roundToInt())
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
@@ -420,32 +396,8 @@ private fun StrobinskiApp() {
                             }
                         }
                         Spacer(Modifier.height(8.dp))
-                        TunerControls(
-                            sensitivity = sensitivity, onSensitivity = { sensitivity = it; engine.setSensitivity(it) },
-                            tolerance = inTuneTolerance, onTolerance = { inTuneTolerance = it },
-                            stripeDensity = stripeDensity, onStripeDensity = { stripeDensity = it },
-                            damping = strobeDamping, onDamping = { strobeDamping = it }, compact = true
-                        )
                         PitchHistoryChart(history = pitchHistory, compact = true)
                         Spacer(Modifier.height(12.dp))
-                        Row(
-                            Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column {
-                                Text("REFERENCE PITCH", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                                Text("${referenceHz.roundToInt()} Hz", color = White, fontSize = 24.sp, fontFamily = FontFamily.Monospace)
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz - 1).coerceAtLeast(400.0) }) { Text("−1") }
-                                Spacer(Modifier.width(4.dp))
-                                androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz - 0.1).coerceAtLeast(400.0) }) { Text("−0.1") }
-                                Spacer(Modifier.width(4.dp))
-                                androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz + 0.1).coerceAtMost(480.0) }) { Text("+0.1") }
-                                Spacer(Modifier.width(4.dp))
-                                androidx.compose.material3.FilledTonalButton(onClick = { referenceHz = (referenceHz + 1).coerceAtMost(480.0) }) { Text("+1") }
-                            }
-                        }
                         Spacer(Modifier.height(20.dp))
                         if (error != null) {
                             Spacer(Modifier.height(8.dp))
@@ -853,4 +805,83 @@ private fun noteName(frequency: Double, referenceHz: Double): String {
     val rounded = midi.roundToInt()
     val octave = Math.floorDiv(rounded, 12) - 1
     return names[Math.floorMod(rounded, 12)] + octave
+}
+
+
+@androidx.compose.runtime.Composable
+private fun SettingsScreen(
+    instrument: InstrumentProfile,
+    preset: TuningPreset,
+    onInstrumentSelected: (InstrumentProfile) -> Unit,
+    onPresetSelected: (TuningPreset) -> Unit,
+    temperament: TuningTemperament,
+    onTemperamentSelected: (TuningTemperament) -> Unit,
+    devices: List<AudioDeviceInfo>,
+    selectedDeviceId: Int?,
+    onDeviceSelected: (Int?) -> Unit,
+    onRefreshDevices: () -> Unit,
+    referenceHz: Double,
+    onReferenceHzChange: (Double) -> Unit,
+    sensitivity: Float,
+    onSensitivity: (Float) -> Unit,
+    tolerance: Float,
+    onTolerance: (Float) -> Unit,
+    stripeDensity: Float,
+    onStripeDensity: (Float) -> Unit,
+    damping: Float,
+    onDamping: (Float) -> Unit,
+    onToneGenerator: () -> Unit,
+    onBack: () -> Unit
+) {
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp)
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("← BACK TO TUNER", color = Cyan) }
+            Spacer(Modifier.weight(1f))
+            Text("SETTINGS", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        }
+        Spacer(Modifier.height(12.dp))
+        InstrumentSelectors(
+            instrument = instrument, preset = preset,
+            onInstrumentSelected = onInstrumentSelected, onPresetSelected = onPresetSelected,
+            temperament = temperament, onTemperamentSelected = onTemperamentSelected
+        )
+        AudioInputSelector(
+            devices = devices, selectedId = selectedDeviceId,
+            onSelect = onDeviceSelected, onRefresh = onRefreshDevices
+        )
+        Spacer(Modifier.height(8.dp))
+        StringGuidance(
+            instrumentId = instrument.id, strings = preset.strings, targetIndex = null,
+            guidanceLabel = instrument.guidanceLabel, detectedHz = null, targetHz = null,
+            cents = null, automatic = true, onSelect = {}, onAuto = {}
+        )
+        KavalFingeringChart(instrumentId = instrument.id, presetId = preset.id, detectedNote = null)
+        Spacer(Modifier.height(12.dp))
+        Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(14.dp)) {
+            Text("REFERENCE PITCH", color = Muted, fontSize = 10.sp, letterSpacing = 1.3.sp)
+            Text("${referenceHz.roundToInt()} Hz", color = White, fontSize = 24.sp, fontFamily = FontFamily.Monospace)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                androidx.compose.material3.FilledTonalButton(onClick = { onReferenceHzChange(referenceHz - 1.0) }) { Text("−1") }
+                androidx.compose.material3.FilledTonalButton(onClick = { onReferenceHzChange(referenceHz - 0.1) }) { Text("−0.1") }
+                androidx.compose.material3.FilledTonalButton(onClick = { onReferenceHzChange(referenceHz + 0.1) }) { Text("+0.1") }
+                androidx.compose.material3.FilledTonalButton(onClick = { onReferenceHzChange(referenceHz + 1.0) }) { Text("+1") }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        TunerControls(
+            sensitivity = sensitivity, onSensitivity = onSensitivity,
+            tolerance = tolerance, onTolerance = onTolerance,
+            stripeDensity = stripeDensity, onStripeDensity = onStripeDensity,
+            damping = damping, onDamping = onDamping
+        )
+        Spacer(Modifier.height(10.dp))
+        androidx.compose.material3.OutlinedButton(onClick = onToneGenerator, modifier = Modifier.fillMaxWidth()) {
+            Text("OPEN TONE GENERATOR  ♪", color = Cyan)
+        }
+        Spacer(Modifier.height(24.dp))
+    }
 }
