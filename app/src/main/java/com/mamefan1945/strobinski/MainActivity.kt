@@ -1,6 +1,8 @@
 package com.mamefan1945.strobinski
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.content.pm.PackageManager
@@ -242,7 +244,7 @@ private fun StrobinskiApp() {
                                 onSelect = { selectedInputDeviceId = it },
                                 onRefresh = { inputDevices = readAudioInputs(context) }, compact = true
                             )
-                            StringGuidance(strings = selectedPreset.strings, targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
+                            StringGuidance(instrumentId = selectedInstrument.id, strings = selectedPreset.strings, targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
                                 detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
                                 automatic = lockedStringIndex == null, compact = true,
                                 onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null })
@@ -543,10 +545,12 @@ private fun measuredStringMatch(frequencyHz: Double?, targets: List<Triple<Int, 
 
 @androidx.compose.runtime.Composable
 private fun StringGuidance(
+    instrumentId: String,
     strings: List<String>, targetIndex: Int?, guidanceLabel: String, detectedHz: Double?, targetHz: Double?,
     cents: Double?, automatic: Boolean, compact: Boolean = false,
     onSelect: (Int) -> Unit, onAuto: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp))
         .padding(horizontal = if (compact) 8.dp else 12.dp, vertical = if (compact) 5.dp else 8.dp),
         verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 5.dp)) {
@@ -576,6 +580,18 @@ private fun StringGuidance(
         Text(status, Modifier.fillMaxWidth(), color = if (targetIndex == null) Muted else if (cents != null && abs(cents) < 0.5) Cyan else White,
             fontSize = if (compact) 9.sp else 11.sp, fontFamily = FontFamily.Monospace,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (instrumentId == "bulgarian_kaval") {
+            TextButton(onClick = {
+                context.startActivity(Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://cdn.shopify.com/s/files/1/0991/3476/7439/files/Fingering-Chart-Zhivko-Vasilev.pdf?v=1769376340")
+                ))
+            }) {
+                Text("OPEN D-KAVAL FINGERING CHART ↗", color = Cyan, fontSize = if (compact) 8.sp else 10.sp)
+            }
+            Text("External reference chart • D kaval", color = Muted, fontSize = 8.sp,
+                modifier = Modifier.align(Alignment.CenterHorizontally))
+        }
         if (!automatic && targetIndex != null) Text(if (strings.size == 1) "Manual note lock" else "Manual string lock", color = Muted, fontSize = 8.sp,
             modifier = Modifier.align(Alignment.CenterHorizontally))
     }
