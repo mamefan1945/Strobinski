@@ -502,6 +502,55 @@ private fun StringGuidance(
 }
 
 @androidx.compose.runtime.Composable
+private fun PitchAccuracyIndicator(note: String?, cents: Double?, active: Boolean) {
+    Column(
+        modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp))
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(note ?: "—", color = if (active) White else Muted, fontSize = 22.sp,
+            fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp)
+        Spacer(Modifier.height(5.dp))
+        Canvas(Modifier.fillMaxWidth().height(22.dp)) {
+            val center = size.width / 2f
+            val railHeight = 7.dp.toPx()
+            val top = (size.height - railHeight) / 2f
+            val halfRange = size.width / 2f
+            val greenHalfWidth = halfRange * (5f / 50f)
+            drawRoundRect(
+                color = Color(0xFF3A4652),
+                topLeft = Offset(0f, top),
+                size = Size(size.width, railHeight),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(railHeight / 2f)
+            )
+            drawRoundRect(
+                color = Color(0xFF1F9D63),
+                topLeft = Offset(center - greenHalfWidth, top),
+                size = Size(greenHalfWidth * 2f, railHeight),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(railHeight / 2f)
+            )
+            if (active && cents != null && cents.isFinite()) {
+                val normalized = (cents / 50.0).coerceIn(-1.0, 1.0).toFloat()
+                val x = center + normalized * halfRange
+                drawLine(Color.White, Offset(x, 1.dp.toPx()), Offset(x, size.height - 1.dp.toPx()),
+                    strokeWidth = 3.dp.toPx())
+                drawCircle(Color.White, radius = 3.dp.toPx(), center = Offset(x, size.height / 2f))
+            } else {
+                drawLine(Muted, Offset(center, 1.dp.toPx()), Offset(center, size.height - 1.dp.toPx()),
+                    strokeWidth = 1.dp.toPx())
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("FLAT", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
+            Text(if (active && cents != null) "%+.1f¢".format(cents) else "±5¢ IN TUNE",
+                color = if (active && cents != null && abs(cents) <= 5.0) Color(0xFF55D995) else Muted,
+                fontSize = 10.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold)
+            Text("SHARP", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
 private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier.background(Color(0xFF05080C), RoundedCornerShape(14.dp))) {
         val bandCount = 3
