@@ -57,7 +57,8 @@ private val kavalPositions = buildList {
 }
 
 private fun kavalNoteMidi(note: String): Int {
-    val m = Regex("^([A-G])([#b]?)(-?\\d+)$").matchEntire(note) ?: return Int.MIN_VALUE
+    val normalized = note.replace("♯", "#").replace("♭", "b")
+    val m = Regex("^([A-G])([#b]?)(-?\\d+)$").matchEntire(normalized) ?: return Int.MIN_VALUE
     val semitone = mapOf("C" to 0, "D" to 2, "E" to 4, "F" to 5, "G" to 7, "A" to 9, "B" to 11)[m.groupValues[1]] ?: 0
     val accidental = when (m.groupValues[2]) { "#" -> 1; "b" -> -1; else -> 0 }
     return (m.groupValues[3].toInt() + 1) * 12 + semitone + accidental
@@ -107,7 +108,7 @@ internal fun KavalFingeringChart(instrumentId: String, presetId: String, detecte
                         modifier = Modifier.height(30.dp),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                     ) {
-                        Text(p.note, color = if (selected == p) Color(0xFF5BE7D0) else Color(0xFF8493A5),
+                        Text(p.note + when (p.register) { "Low middle" -> "·LM"; "High middle" -> "·HM"; "High" -> "·H"; else -> "·L" }, color = if (selected == p) Color(0xFF5BE7D0) else Color(0xFF8493A5),
                             fontSize = 10.sp, fontWeight = if (selected == p) FontWeight.Bold else FontWeight.Normal)
                     }
                 }
