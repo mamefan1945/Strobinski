@@ -31,6 +31,13 @@ class AudioPitchEngine(
     private val running = AtomicBoolean(false)
     private val mainHandler = Handler(Looper.getMainLooper())
     @Volatile private var recorder: AudioRecord? = null
+    @Volatile private var activeDetector: YinPitchDetector? = null
+
+    /** Higher values accept weaker periodicity; lower values are stricter. */
+    fun setSensitivity(value: Float) {
+        val normalized = (value / 100f).coerceIn(0f, 1f)
+        activeDetector?.setThreshold(0.10 + normalized * 0.14)
+    }
     private var worker: Thread? = null
 
     fun start() {
@@ -68,6 +75,7 @@ class AudioPitchEngine(
             var filled = 0
             var rawFilled = 0
             val detector = YinPitchDetector(ANALYSIS_RATE)
+            activeDetector = detector
             val stabilizer = PitchStabilizer()
             val harmonicAnalyzer = com.mamefan1945.strobinski.dsp.HarmonicAnalyzer(SAMPLE_RATE, 12_000.0)
 
@@ -126,6 +134,7 @@ class AudioPitchEngine(
             try { audioRecord?.stop() } catch (_: Throwable) { }
             audioRecord?.release()
             recorder = null
+            activeDetector = null
         }
     }
 
