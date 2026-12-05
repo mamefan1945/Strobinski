@@ -85,7 +85,10 @@ class YinPitchDetector(
 
         return PitchEstimate(
             frequencyHz = frequency,
-            confidence = (1.0 - center).coerceIn(0.0, 1.0),
+            // Confidence must come from the normalized CMND trough. The raw
+            // difference value is amplitude-dependent and can be far greater than 1,
+            // which incorrectly drove confidence to zero for ordinary input levels.
+            confidence = (1.0 - cmnd[candidate]).coerceIn(0.0, 1.0),
             rms = rms
         )
     }
