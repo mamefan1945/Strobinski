@@ -116,7 +116,7 @@ private fun StrobinskiApp() {
     val activeStringIndex = lockedStringIndex ?: automaticString
     val tuningTargetHz = activeStringIndex?.let { index -> stringTargets.firstOrNull { it.first == index }?.third }
     val latestTuningTargetHz = rememberUpdatedState(tuningTargetHz)
-    var phases by remember { mutableStateOf<List<Double?>>(List(3) { 0.0 }) }
+    var phases by remember { mutableStateOf<List<Double?>>(listOf(0.13, 0.79, 1.43)) }
     var phaseVelocities by remember { mutableStateOf(List(3) { 0.0 }) }
     var inputDevices by remember { mutableStateOf(readAudioInputs(context)) }
     var selectedInputDeviceId by remember {
@@ -218,9 +218,13 @@ private fun StrobinskiApp() {
                         phaseVelocities = nextVelocities
                         phases = nextPhases
                     } else {
-                        // Keep the strobe visibly alive while listening for a pitch.
-                        val idleSpeed = 0.32
-                        phases = phases.map { ((it ?: 0.0) + idleSpeed * dt).mod(2.0) }
+                        // Fast, deliberately asynchronous idle motion. Alternate
+                        // direction and speed so the three bands never read as one belt.
+                        // Values are phase units per second; the display wraps every 2 units.
+                        val idleSpeeds = listOf(4.8, -6.2, 8.1)
+                        phases = phases.mapIndexed { index, phase ->
+                            ((phase ?: 0.0) + idleSpeeds[index] * dt).mod(2.0)
+                        }
                         phaseVelocities = List(3) { 0.0 }
                     }
                 }
