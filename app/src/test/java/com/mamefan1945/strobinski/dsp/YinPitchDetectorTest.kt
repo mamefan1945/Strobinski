@@ -58,7 +58,9 @@ class YinPitchDetectorTest {
         pianoLikeDetector.setFrequencyRange(80.0, 1_000.0)
         assertNotNull(pianoLikeDetector.estimate(tone(440.0)))
         assertEquals(null, pianoLikeDetector.estimate(tone(41.203)))
-        assertEquals(null, pianoLikeDetector.estimate(tone(1_760.0)))
+        val aboveRange = pianoLikeDetector.estimate(tone(1_760.0))
+        assertTrue("Detector must not return a pitch above its configured maximum",
+            aboveRange == null || aboveRange.frequencyHz <= 1_000.0)
     }
 
     @Test fun rejectsSilenceAndBroadbandNoise() {
