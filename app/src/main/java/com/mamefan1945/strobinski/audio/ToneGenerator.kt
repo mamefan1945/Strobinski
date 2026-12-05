@@ -22,6 +22,7 @@ class ToneGenerator(private val onError: (String) -> Unit = {}) {
 
     private val playing = AtomicBoolean(false)
     @Volatile private var track: AudioTrack? = null
+    @Volatile private var worker: Thread? = null
     @Volatile private var frequencyHz = 440.0
     @Volatile private var amplitude = 0.18
     @Volatile private var waveform = ToneWaveform.SINE
@@ -36,7 +37,7 @@ class ToneGenerator(private val onError: (String) -> Unit = {}) {
 
     fun start() {
         if (!playing.compareAndSet(false, true)) return
-        thread(name = "Strobinski-Tone") {
+        worker = thread(name = "Strobinski-Tone") {
             var audio: AudioTrack? = null
             try {
                 val minBytes = AudioTrack.getMinBufferSize(
@@ -65,7 +66,7 @@ class ToneGenerator(private val onError: (String) -> Unit = {}) {
                     val f = frequencyHz
                     val gain = amplitude
                     val shape = waveform
-                    val count = harmonicCount
+                    val count = minOf(harmonicCount, maxOf(1, ((SAMPLE_RATE * 0.48) / f).toInt()))
                     val step = 2.0 * PI * f / SAMPLE_RATE
                     for (i in samples.indices) {
                         val value = when (shape) {
@@ -95,6 +96,7 @@ class ToneGenerator(private val onError: (String) -> Unit = {}) {
                 try { audio?.flush() } catch (_: Throwable) { }
                 try { audio?.release() } catch (_: Throwable) { }
                 track = null
+                if (worker === Thread.currentThread()) worker = null
             }
         }
     }
@@ -117,6 +119,10 @@ class ToneGenerator(private val onError: (String) -> Unit = {}) {
     fun stop() {
         playing.set(false)
         try { track?.pause() } catch (_: Throwable) { }
+        val activeWorker = worker
+        if (activeWorker != null && activeWorker !== Thread.currentThread()) {
+            try { activeWorker.join(750) } catch (_: InterruptedException) { Thread.currentThread().interrupt() }
+        }
     }
 
     fun isPlaying(): Boolean = playing.get()
