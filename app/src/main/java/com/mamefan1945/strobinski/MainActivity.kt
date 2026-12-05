@@ -248,6 +248,7 @@ private fun StrobinskiApp() {
                                 detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
                                 automatic = lockedStringIndex == null, compact = true,
                                 onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null })
+                            KavalFingeringChart(instrumentId = selectedInstrument.id, presetId = selectedPreset.id, detectedNote = note, compact = true)
                             Spacer(Modifier.weight(1f))
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
@@ -361,6 +362,7 @@ private fun StrobinskiApp() {
                             detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
                             automatic = lockedStringIndex == null,
                             onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null })
+                        KavalFingeringChart(instrumentId = selectedInstrument.id, presetId = selectedPreset.id, detectedNote = note)
                         Spacer(Modifier.height(8.dp))
                         TunerControls(
                             sensitivity = sensitivity, onSensitivity = { sensitivity = it; engine.setSensitivity(it) },
