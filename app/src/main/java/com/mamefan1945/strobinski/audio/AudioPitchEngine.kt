@@ -60,19 +60,33 @@ class AudioPitchEngine(
 
             val chunk = ShortArray(HOP_SIZE)
             val window = FloatArray(WINDOW_SIZE)
+            // Keep a time-aligned full-rate window for upper-harmonic analysis.
+            val rawWindow = FloatArray(WINDOW_SIZE * DECIMATION)
             val decimated = FloatArray(HOP_SIZE / DECIMATION)
             val rawPending = ShortArray(DECIMATION)
             var rawPendingCount = 0
             var filled = 0
+            var rawFilled = 0
             val detector = YinPitchDetector(ANALYSIS_RATE)
             val stabilizer = PitchStabilizer()
-            val harmonicAnalyzer = com.mamefan1945.strobinski.dsp.HarmonicAnalyzer(ANALYSIS_RATE)
+            val harmonicAnalyzer = com.mamefan1945.strobinski.dsp.HarmonicAnalyzer(SAMPLE_RATE, 12_000.0)
 
             audioRecord.startRecording()
             while (running.get()) {
                 val count = audioRecord.read(chunk, 0, chunk.size, AudioRecord.READ_BLOCKING)
                 if (count < 0) throw IllegalStateException("Microphone read failed ($count).")
                 if (count == 0) continue
+
+                // Preserve the original 48 kHz samples before decimation. This window
+                // spans the same duration as the 12 kHz YIN window.
+                val rawChunk = FloatArray(count) { i -> chunk[i] / 32768f }
+                if (rawFilled + count > rawWindow.size) {
+                    val overflow = rawFilled + count - rawWindow.size
+                    System.arraycopy(rawWindow, overflow, rawWindow, 0, rawFilled - overflow)
+                    rawFilled -= overflow
+                }
+                System.arraycopy(rawChunk, 0, rawWindow, rawFilled, count)
+                rawFilled += count
 
                 var groups = 0
                 for (i in 0 until count) {
@@ -95,9 +109,9 @@ class AudioPitchEngine(
                 System.arraycopy(decimated, 0, window, filled, groups)
                 filled += groups
 
-                if (filled == WINDOW_SIZE) {
+                if (filled == WINDOW_SIZE && rawFilled == rawWindow.size) {
                     val estimate = detector.estimate(window)
-                    val enriched = estimate?.copy(harmonicFrequenciesHz = harmonicAnalyzer.estimate(window, estimate.frequencyHz))
+                    val enriched = estimate?.copy(harmonicFrequenciesHz = harmonicAnalyzer.estimate(rawWindow, estimate.frequencyHz))
                     val stable = stabilizer.update(enriched)
                     mainHandler.post { if (running.get()) onPitch(stable) }
                 }
