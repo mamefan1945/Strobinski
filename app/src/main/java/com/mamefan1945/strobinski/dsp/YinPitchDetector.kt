@@ -11,10 +11,16 @@ import kotlin.math.sqrt
  */
 class YinPitchDetector(
     private val sampleRate: Int = 48_000,
-    private val minFrequencyHz: Double = 25.0,
-    private val maxFrequencyHz: Double = 5_000.0,
+    @Volatile private var minFrequencyHz: Double = 25.0,
+    @Volatile private var maxFrequencyHz: Double = 5_000.0,
     @Volatile private var threshold: Double = 0.15
 ) {
+    fun setFrequencyRange(minimumHz: Double, maximumHz: Double) {
+        require(minimumHz > 0.0 && maximumHz > minimumHz && maximumHz < sampleRate / 2.0)
+        minFrequencyHz = minimumHz
+        maxFrequencyHz = maximumHz
+    }
+
     fun setThreshold(value: Double) {
         require(value in 0.05..0.35)
         threshold = value
