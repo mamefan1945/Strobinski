@@ -126,6 +126,22 @@ class InstrumentCatalogTest {
             InstrumentCatalog.preset(InstrumentCatalog.instrument("violin"), "standard").strings)
     }
 
+    @Test fun instrumentProfilesExposeInstrumentSpecificPitchAndHarmonicRanges() {
+        val bass = InstrumentCatalog.instrument("bass_guitar")
+        assertEquals(25.0, bass.minFundamentalHz, 0.0)
+        assertEquals(600.0, bass.maxFundamentalHz, 0.0)
+        assertEquals(4_000.0, bass.harmonicCeilingHz, 0.0)
+
+        val piano = InstrumentCatalog.instrument("piano")
+        assertEquals(27.5, piano.minFundamentalHz, 0.0)
+        assertEquals(4_200.0, piano.maxFundamentalHz, 0.0)
+        assertEquals(12_000.0, piano.harmonicCeilingHz, 0.0)
+
+        val violin = InstrumentCatalog.instrument("violin")
+        assertEquals(2_800.0, violin.maxFundamentalHz, 0.0)
+        assertEquals(10_000.0, violin.harmonicCeilingHz, 0.0)
+    }
+
     @Test fun unknownSelectionsFallBackToFirstAvailableOption() {
         val guitar = InstrumentCatalog.instrument("not-yet-supported")
         assertEquals("armenian_duduk", guitar.id)
