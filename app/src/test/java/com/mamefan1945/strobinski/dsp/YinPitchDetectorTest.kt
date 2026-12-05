@@ -38,6 +38,20 @@ class YinPitchDetectorTest {
         assertNotNull(result)
         assertTrue("Expected fundamental, got ${result!!.frequencyHz}", kotlin.math.abs(result.frequencyHz - 110.0) < 0.5)
     }
+
+    @Test fun confidenceUsesNormalizedDifferenceAndRemainsUsableAcrossInstrumentRange() {
+        val frequencies = listOf(27.5, 30.868, 41.203, 82.407, 110.0, 440.0, 1760.0)
+        frequencies.forEach { frequency ->
+            val result = detector.estimate(tone(frequency))
+            assertNotNull("No estimate for $frequency Hz", result)
+            assertTrue("Confidence not normalized for $frequency Hz: ${result!!.confidence}",
+                result.confidence in 0.0..1.0)
+            assertTrue("Clean tone should be usable at $frequency Hz: ${result.confidence}",
+                result.isUsable)
+            assertEquals(frequency, result.frequencyHz, maxOf(0.3, frequency * 0.002))
+        }
+    }
+
     @Test fun rejectsLowConfidenceOctaveSpike() {
         val stabilizer = PitchStabilizer()
         val first = PitchEstimate(440.0, 0.99, 0.1)
