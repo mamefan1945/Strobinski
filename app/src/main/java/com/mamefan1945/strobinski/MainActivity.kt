@@ -342,6 +342,20 @@ private fun StrobinskiApp() {
                                 Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK", color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
                                 Text("SHARP", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
                             }
+                            if (selectedPreset.strings.size <= 6) {
+                                Spacer(Modifier.height(6.dp))
+                                StringGuidance(
+                                    instrumentId = selectedInstrument.id, strings = selectedPreset.strings,
+                                    targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
+                                    detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
+                                    automatic = lockedStringIndex == null, compact = true,
+                                    onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null }
+                                )
+                            }
+                            KavalFingeringChart(
+                                instrumentId = selectedInstrument.id, presetId = selectedPreset.id,
+                                detectedNote = if (usable) note else null, compact = true
+                            )
                             Spacer(Modifier.height(8.dp))
                             Text("STROBE MOTION IS PROPORTIONAL TO PITCH ERROR", color = Muted, fontSize = 8.sp, letterSpacing = 0.7.sp)
                         }
@@ -407,6 +421,20 @@ private fun StrobinskiApp() {
                         }
                         Spacer(Modifier.height(8.dp))
                         PitchHistoryChart(history = pitchHistory, compact = true)
+                        if (selectedPreset.strings.size <= 6) {
+                            Spacer(Modifier.height(10.dp))
+                            StringGuidance(
+                                instrumentId = selectedInstrument.id, strings = selectedPreset.strings,
+                                targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
+                                detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
+                                automatic = lockedStringIndex == null, compact = true,
+                                onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null }
+                            )
+                        }
+                        KavalFingeringChart(
+                            instrumentId = selectedInstrument.id, presetId = selectedPreset.id,
+                            detectedNote = if (usable) note else null, compact = true
+                        )
                         Spacer(Modifier.height(12.dp))
                         Spacer(Modifier.height(20.dp))
                         if (error != null) {
@@ -865,12 +893,6 @@ private fun SettingsScreen(
             onSelect = onDeviceSelected, onRefresh = onRefreshDevices
         )
         Spacer(Modifier.height(8.dp))
-        StringGuidance(
-            instrumentId = instrument.id, strings = preset.strings, targetIndex = null,
-            guidanceLabel = instrument.guidanceLabel, detectedHz = null, targetHz = null,
-            cents = null, automatic = true, onSelect = {}, onAuto = {}
-        )
-        KavalFingeringChart(instrumentId = instrument.id, presetId = preset.id, detectedNote = null)
         Spacer(Modifier.height(12.dp))
         Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(14.dp)) {
             Text("REFERENCE PITCH", color = Muted, fontSize = 10.sp, letterSpacing = 1.3.sp)
