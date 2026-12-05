@@ -104,7 +104,70 @@ object InstrumentCatalog {
                         )
                     )
                 )
-    )
+
+        InstrumentProfile(
+            id = "banjo",
+            name = "Banjo",
+            subOptionLabel = "Tuning preset",
+            presets = listOf(
+                TuningPreset("five_string_open_g", "5-string Open G", listOf("G4", "D3", "G3", "B3", "D4")),
+                TuningPreset("five_string_double_c", "5-string Double C", listOf("G4", "C3", "G3", "C4", "D4")),
+                TuningPreset("five_string_sawmill", "5-string Sawmill (G modal)", listOf("G4", "D3", "G3", "C4", "D4")),
+                TuningPreset("tenor_cgda", "Tenor CGDA", listOf("C3", "G3", "D4", "A4")),
+                TuningPreset("irish_gdae", "Irish GDAE", listOf("G2", "D3", "A3", "E4"))
+            )
+        ),
+        InstrumentProfile(
+            id = "bass_guitar",
+            name = "Bass Guitar",
+            subOptionLabel = "Tuning preset",
+            presets = listOf(
+                TuningPreset("four_string_standard", "4-string Standard", listOf("E1", "A1", "D2", "G2")),
+                TuningPreset("four_string_drop_d", "4-string Drop D", listOf("D1", "A1", "D2", "G2")),
+                TuningPreset("five_string_standard", "5-string Standard (Low B)", listOf("B0", "E1", "A1", "D2", "G2")),
+                TuningPreset("six_string_standard", "6-string Standard", listOf("B0", "E1", "A1", "D2", "G2", "C3"))
+            )
+        ),
+        InstrumentProfile(
+            id = "cello",
+            name = "Cello",
+            subOptionLabel = "Tuning preset",
+            presets = listOf(TuningPreset("standard", "Standard (C–G–D–A)", listOf("C2", "G2", "D3", "A3")))
+        ),
+        InstrumentProfile(
+            id = "flute",
+            name = "Flute",
+            subOptionLabel = "Reference note",
+            guidanceLabel = "CONCERT PITCH REFERENCE",
+            presets = listOf(
+                TuningPreset("a4", "Concert A4 (440 Hz)", listOf("A4")),
+                TuningPreset("a3", "Lower A3 reference", listOf("A3")),
+                TuningPreset("c4", "Low C4 reference", listOf("C4"))
+            )
+        ),
+        InstrumentProfile(
+            id = "mandolin",
+            name = "Mandolin",
+            subOptionLabel = "Tuning preset",
+            presets = listOf(
+                TuningPreset("standard", "Standard G–D–A–E", listOf("G3", "D4", "A4", "E5")),
+                TuningPreset("cross_g", "Cross G", listOf("G3", "D4", "G4", "D5"))
+            )
+        ),
+        InstrumentProfile(
+            id = "viola",
+            name = "Viola",
+            subOptionLabel = "Tuning preset",
+            presets = listOf(TuningPreset("standard", "Standard C–G–D–A", listOf("C3", "G3", "D4", "A4")))
+        ),
+        InstrumentProfile(
+            id = "violin",
+            name = "Violin",
+            subOptionLabel = "Tuning preset",
+            presets = listOf(TuningPreset("standard", "Standard G–D–A–E", listOf("G3", "D4", "A4", "E5")))
+        )
+
+    ).sortedBy { it.name }
 
     fun instrument(id: String): InstrumentProfile =
         instruments.firstOrNull { it.id == id } ?: instruments.first()
