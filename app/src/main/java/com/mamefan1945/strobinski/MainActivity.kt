@@ -259,6 +259,8 @@ private fun StrobinskiApp() {
                         ) {
                             Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                             Spacer(Modifier.height(8.dp))
+                            PitchAccuracyIndicator(note = note, cents = cents, active = usable)
+                            Spacer(Modifier.height(8.dp))
                             StrobeDisplay(
                                 phases = listOf(phases[2], phases[1], phases[0]),
                                 active = usable,
@@ -330,6 +332,8 @@ private fun StrobinskiApp() {
                                 color = when { cents == null -> Muted; abs(cents) < 0.5 -> Cyan; else -> Amber },
                                 fontSize = 21.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
                             Spacer(Modifier.height(18.dp))
+                            PitchAccuracyIndicator(note = note, cents = cents, active = usable)
+                            Spacer(Modifier.height(10.dp))
                             StrobeDisplay(phases = listOf(phases[2], phases[1], phases[0]), active = usable,
                                 modifier = Modifier.fillMaxWidth().height(250.dp))
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
