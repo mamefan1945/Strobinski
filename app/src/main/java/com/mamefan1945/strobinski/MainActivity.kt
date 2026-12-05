@@ -195,6 +195,8 @@ private fun StrobinskiApp() {
                                 preset = selectedPreset,
                                 onInstrumentSelected = { selectedInstrumentId = it.id; selectedPresetId = it.presets.first().id; lockedStringIndex = null },
                                 onPresetSelected = { selectedPresetId = it.id; lockedStringIndex = null },
+                                temperament = temperament,
+                                onTemperamentSelected = { temperament = it },
                                 compact = true
                             )
                             StringGuidance(strings = selectedPreset.strings, targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
@@ -288,7 +290,9 @@ private fun StrobinskiApp() {
                             instrument = selectedInstrument,
                             preset = selectedPreset,
                             onInstrumentSelected = { selectedInstrumentId = it.id; selectedPresetId = it.presets.first().id },
-                            onPresetSelected = { selectedPresetId = it.id }
+                            onPresetSelected = { selectedPresetId = it.id },
+                            temperament = temperament,
+                            onTemperamentSelected = { temperament = it }
                         )
                         Spacer(Modifier.height(8.dp))
                         StringGuidance(strings = selectedPreset.strings, targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
@@ -375,6 +379,8 @@ private fun InstrumentSelectors(
     preset: TuningPreset,
     onInstrumentSelected: (InstrumentProfile) -> Unit,
     onPresetSelected: (TuningPreset) -> Unit,
+    temperament: TuningTemperament,
+    onTemperamentSelected: (TuningTemperament) -> Unit,
     compact: Boolean = false
 ) {
     var instrumentMenuOpen by remember { mutableStateOf(false) }
@@ -433,7 +439,7 @@ private fun noteFrequency(note: String, referenceHz: Double, temperament: Tuning
     val semitone = mapOf("C" to 0, "D" to 2, "E" to 4, "F" to 5, "G" to 7, "A" to 9, "B" to 11)
     val accidental = when (match.groupValues[2]) { "#" -> 1; "b" -> -1; else -> 0 }
     val midi = (match.groupValues[3].toInt() + 1) * 12 + semitone.getValue(match.groupValues[1]) + accidental
-    return referenceHz * 2.0.pow((midi - 69) / 12.0)
+    return referenceHz * 2.0.pow((midi - 69) / 12.0 + temperament.offsetCents(midi) / 1200.0)
 }
 
 private fun measuredStringMatch(frequencyHz: Double?, targets: List<Triple<Int, String, Double>>): Int? {
