@@ -13,8 +13,13 @@ class YinPitchDetector(
     private val sampleRate: Int = 48_000,
     private val minFrequencyHz: Double = 25.0,
     private val maxFrequencyHz: Double = 5_000.0,
-    private val threshold: Double = 0.15
+    @Volatile private var threshold: Double = 0.15
 ) {
+    fun setThreshold(value: Double) {
+        require(value in 0.05..0.35)
+        threshold = value
+    }
+
     fun estimate(samples: FloatArray): PitchEstimate? {
         if (samples.size < 2_048) return null
         val mean = samples.average().toFloat()
