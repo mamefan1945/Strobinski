@@ -171,19 +171,19 @@ object InstrumentCatalog {
 
     ).map { profile ->
         val range = when (profile.id) {
-            "armenian_duduk" -> Triple(100.0, 1000.0, 8000.0),
-            "bulgarian_kaval" -> Triple(73.0, 1500.0, 8000.0),
-            "banjo" -> Triple(73.0, 1400.0, 8000.0),
-            "bass_guitar" -> Triple(25.0, 600.0, 4000.0),
-            "cello" -> Triple(65.0, 1200.0, 8000.0),
-            "flute" -> Triple(250.0, 2500.0, 10000.0),
-            "guitar" -> Triple(40.0, 1500.0, 8000.0),
-            "mandolin" -> Triple(190.0, 1400.0, 8000.0),
-            "piano" -> Triple(27.5, 4200.0, 12000.0),
-            "turkish_ney" -> Triple(80.0, 1600.0, 10000.0),
-            "turkish_oud" -> Triple(65.0, 1200.0, 8000.0),
-            "viola" -> Triple(130.0, 1200.0, 8000.0),
-            "violin" -> Triple(190.0, 2800.0, 10000.0),
+            "armenian_duduk" -> Triple(100.0, 1000.0, 8000.0)
+            "bulgarian_kaval" -> Triple(73.0, 1500.0, 8000.0)
+            "banjo" -> Triple(73.0, 1400.0, 8000.0)
+            "bass_guitar" -> Triple(25.0, 600.0, 4000.0)
+            "cello" -> Triple(65.0, 1200.0, 8000.0)
+            "flute" -> Triple(250.0, 2500.0, 10000.0)
+            "guitar" -> Triple(40.0, 1500.0, 8000.0)
+            "mandolin" -> Triple(190.0, 1400.0, 8000.0)
+            "piano" -> Triple(27.5, 4200.0, 12000.0)
+            "turkish_ney" -> Triple(80.0, 1600.0, 10000.0)
+            "turkish_oud" -> Triple(65.0, 1200.0, 8000.0)
+            "viola" -> Triple(130.0, 1200.0, 8000.0)
+            "violin" -> Triple(190.0, 2800.0, 10000.0)
             else -> Triple(25.0, 5_000.0, 12_000.0)
         }
         profile.copy(minFundamentalHz = range.first, maxFundamentalHz = range.second, harmonicCeilingHz = range.third)
