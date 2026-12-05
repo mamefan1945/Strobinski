@@ -12,7 +12,10 @@ data class InstrumentProfile(
     val name: String,
     val subOptionLabel: String,
     val presets: List<TuningPreset>,
-    val guidanceLabel: String = "STRING GUIDANCE"
+    val guidanceLabel: String = "STRING GUIDANCE",
+    val minFundamentalHz: Double = 25.0,
+    val maxFundamentalHz: Double = 5_000.0,
+    val harmonicCeilingHz: Double = 12_000.0
 )
 
 /**
@@ -166,7 +169,25 @@ object InstrumentCatalog {
             presets = listOf(TuningPreset("standard", "Standard G–D–A–E", listOf("G3", "D4", "A4", "E5")))
         )
 
-    ).sortedBy { it.name }
+    ).map { profile ->
+        val range = when (profile.id) {
+            "armenian_duduk" -> Triple(100, 1000, 8000),
+            "bulgarian_kaval" -> Triple(73, 1500, 8000),
+            "banjo" -> Triple(73, 1400, 8000),
+            "bass_guitar" -> Triple(25, 600, 4000),
+            "cello" -> Triple(65, 1200, 8000),
+            "flute" -> Triple(250, 2500, 10000),
+            "guitar" -> Triple(40, 1500, 8000),
+            "mandolin" -> Triple(190, 1400, 8000),
+            "piano" -> Triple(27.5, 4200, 12000),
+            "turkish_ney" -> Triple(80, 1600, 10000),
+            "turkish_oud" -> Triple(65, 1200, 8000),
+            "viola" -> Triple(130, 1200, 8000),
+            "violin" -> Triple(190, 2800, 10000)
+            else -> Triple(25.0, 5_000.0, 12_000.0)
+        }
+        profile.copy(minFundamentalHz = range.first, maxFundamentalHz = range.second, harmonicCeilingHz = range.third)
+    }.sortedBy { it.name }
 
     fun instrument(id: String): InstrumentProfile =
         instruments.firstOrNull { it.id == id } ?: instruments.first()
