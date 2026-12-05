@@ -13,7 +13,10 @@ import kotlin.math.sqrt
  * Frequencies are measured from the spectrum; they are not inferred by
  * multiplying the fundamental, so inharmonic partials remain independent.
  */
-class HarmonicAnalyzer(private val sampleRate: Int) {
+class HarmonicAnalyzer(
+    private val sampleRate: Int,
+    private val maxAnalysisFrequencyHz: Double = 12_000.0
+) {
     fun estimate(samples: FloatArray, fundamentalHz: Double): List<Double?> {
         val n = samples.size
         if (n < 256 || Integer.bitCount(n) != 1 || fundamentalHz <= 0.0) {
@@ -32,7 +35,8 @@ class HarmonicAnalyzer(private val sampleRate: Int) {
         val bins = DoubleArray(3)
         for (harmonic in 1..3) {
             val expected = fundamentalHz * harmonic
-            if (expected >= sampleRate * 0.49) continue
+            // Keep a small margin below Nyquist and honor the configured harmonic ceiling.
+            if (expected >= minOf(maxAnalysisFrequencyHz, sampleRate * 0.49)) continue
             val expectedBin = expected * n / sampleRate
             val radius = max(2, ceil(expectedBin * 0.07).toInt())
             val first = max(1, expectedBin.toInt() - radius)
