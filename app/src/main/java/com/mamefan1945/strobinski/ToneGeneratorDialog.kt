@@ -63,6 +63,17 @@ internal fun ToneGeneratorDialog(onDismiss: () -> Unit, referenceHz: Double) {
                 }, modifier = Modifier.fillMaxWidth(), singleLine = true,
                     suffix = { Text("Hz") }, textStyle = TextStyle(color = Color(0xFFF3F7FA)),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                Text("FREQUENCY ADJUST", color = Color(0xFF8493A5), fontSize = 10.sp)
+                val frequencySlider = (log2(frequency / 20.0) / log2(12_000.0 / 20.0)).toFloat().coerceIn(0f, 1f)
+                Slider(value = frequencySlider, onValueChange = { position ->
+                    frequency = 20.0 * (12_000.0 / 20.0).pow(position.toDouble())
+                    frequencyText = "%.3f".format(frequency)
+                    applyTone()
+                })
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("20 Hz", color = Color(0xFF8493A5), fontSize = 9.sp)
+                    Text("12 kHz", color = Color(0xFF8493A5), fontSize = 9.sp)
+                }
                 Text("${toneNoteName(frequency, referenceHz)}  ·  ${"%.3f".format(frequency)} Hz",
                     color = Color(0xFF5BE7D0), fontFamily = FontFamily.Monospace, fontSize = 14.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
