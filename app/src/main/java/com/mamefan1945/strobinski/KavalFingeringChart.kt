@@ -165,5 +165,28 @@ private fun cropKavalPosition(bitmap: Bitmap, p: KavalChartPosition): Bitmap {
     // neighboring registers cannot leak into the displayed fingering.
     val top = ((p.top + 7) * sy).roundToInt().coerceIn(0, bitmap.height - 2)
     val bottom = ((p.bottom - 7) * sy).roundToInt().coerceIn(top + 1, bitmap.height)
-    return Bitmap.createBitmap(bitmap, left, top, right - left, bottom - top)
+    val cropped = Bitmap.createBitmap(bitmap, left, top, right - left, bottom - top)
+    return removeKavalPaperBackground(cropped)
+}
+
+/* Convert neutral near-white PDF paper to transparency so every fingering
+   blends into the same dark Compose card. Preserve antialiased dark strokes. */
+private fun removeKavalPaperBackground(source: Bitmap): Bitmap {
+    val result = source.copy(Bitmap.Config.ARGB_8888, true)
+    val pixels = IntArray(result.width * result.height)
+    result.getPixels(pixels, 0, result.width, 0, 0, result.width, result.height)
+    for (i in pixels.indices) {
+        val color = pixels[i]
+        val r = android.graphics.Color.red(color)
+        val g = android.graphics.Color.green(color)
+        val b = android.graphics.Color.blue(color)
+        val average = (r + g + b) / 3
+        val chroma = maxOf(r, g, b) - minOf(r, g, b)
+        if (chroma <= 24 && average >= 210) {
+            val alpha = ((255 - average) * (255f / 45f)).roundToInt().coerceIn(0, 255)
+            pixels[i] = android.graphics.Color.argb(alpha, 0, 0, 0)
+        }
+    }
+    result.setPixels(pixels, 0, result.width, 0, 0, result.width, result.height)
+    return result
 }
