@@ -307,9 +307,12 @@ private fun StrobinskiApp() {
                                 Text(cents?.let { "%+.2f cents".format(it) } ?: "Waiting for stable signal",
                                     color = when { cents == null -> Muted; abs(cents) < 0.5 -> Cyan; else -> Amber },
                                     fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
-                                KavalFingeringChart(
-                                    instrumentId = selectedInstrument.id, presetId = selectedPreset.id,
-                                    detectedNote = if (usable) note else null, compact = true
+                                InstrumentNoteVisual(
+                                    instrumentId = selectedInstrument.id,
+                                    presetId = selectedPreset.id,
+                                    strings = selectedPreset.strings,
+                                    detectedNote = if (usable) note else null,
+                                    activeStringIndex = activeStringIndex
                                 )
                             }
                             Spacer(Modifier.weight(1f))
@@ -408,24 +411,13 @@ private fun StrobinskiApp() {
                             PitchAccuracyIndicator(note = null, cents = cents, active = usable, toleranceCents = inTuneTolerance, showNote = false)
                         }
 
-                        if (selectedInstrument.id == "bulgarian_kaval") {
-                            Spacer(Modifier.height(4.dp))
-                            KavalFingeringChart(
-                                instrumentId = selectedInstrument.id, presetId = selectedPreset.id,
-                                detectedNote = if (usable) note else null, compact = true
-                            )
-                        }
-
-                        if (selectedPreset.strings.size <= 6 && selectedInstrument.id != "bulgarian_kaval") {
-                            Spacer(Modifier.height(3.dp))
-                            StringGuidance(
-                                instrumentId = selectedInstrument.id, strings = selectedPreset.strings,
-                                targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
-                                detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
-                                automatic = lockedStringIndex == null, compact = true,
-                                onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null }
-                            )
-                        }
+                        InstrumentNoteVisual(
+                            instrumentId = selectedInstrument.id,
+                            presetId = selectedPreset.id,
+                            strings = selectedPreset.strings,
+                            detectedNote = if (usable) note else null,
+                            activeStringIndex = activeStringIndex
+                        )
 
                         Spacer(Modifier.height(4.dp))
                         StrobeDisplay(
