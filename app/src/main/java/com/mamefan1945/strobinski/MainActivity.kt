@@ -454,7 +454,6 @@ private fun StrobinskiApp() {
                         ) { Text(if (running) "PAUSE LISTENING" else "START TUNING", letterSpacing = 1.3.sp, fontWeight = FontWeight.Bold) }
                     }
                 }
-                }
             }
             if (toneDialogOpen) ToneGeneratorDialog(onDismiss = { toneDialogOpen = false }, referenceHz = referenceHz)
         }
@@ -759,12 +758,14 @@ private fun PitchHistoryChart(history: List<Double>, compact: Boolean) {
 private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modifier = Modifier, stripeDensity: Int = 4) {
     Canvas(modifier.background(Color(0xFF05080C), RoundedCornerShape(14.dp))) {
         val bandCount = 3
+        // Top to bottom: third harmonic, second harmonic, fundamental.
+        // Give the fundamental the most visual weight while retaining one shared bezel.
+        val bandWeights = listOf(0.20f, 0.30f, 0.50f)
         val frame = 9.dp.toPx()
         val innerLeft = frame
         val innerTop = frame
         val innerWidth = (size.width - 2f * frame).coerceAtLeast(1f)
         val innerHeight = (size.height - 2f * frame).coerceAtLeast(1f)
-        val bandHeight = innerHeight / bandCount
         val edgeMaskWidth = 3.dp.toPx()
         val darkMetal = Color(0xFF303943)
         val midMetal = Color(0xFF9AA5AF)
@@ -782,8 +783,11 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
             right = innerLeft + innerWidth,
             bottom = innerTop + innerHeight
         ) {
+            var bandTop = innerTop
             for (band in 0 until bandCount) {
-                val top = innerTop + band * bandHeight
+                val bandHeight = innerHeight * bandWeights[band]
+                val top = bandTop
+                bandTop += bandHeight
                 // Top to bottom: second overtone (3rd harmonic), first overtone (2nd), fundamental.
                 val harmonic = bandCount - band
                 val barsAcross = stripeDensity.coerceIn(2, 8) * harmonic
