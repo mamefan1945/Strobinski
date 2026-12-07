@@ -86,6 +86,31 @@ internal fun KavalFingeringChart(instrumentId: String, presetId: String, detecte
         if (bitmap == null || selected == null) null else cropKavalPosition(bitmap!!, selected)
     }
 
+    if (compact) {
+        androidx.compose.foundation.layout.Box(
+            Modifier.fillMaxWidth().height(112.dp)
+                .background(Color(0xFF111821), RoundedCornerShape(14.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            when {
+                crop != null && selected != null -> Image(
+                    crop.asImageBitmap(),
+                    "Original ${selected.note} fingering from Zhivko Vasilev's D-kaval chart",
+                    Modifier.fillMaxWidth().height(112.dp),
+                    contentScale = ContentScale.Fit
+                )
+                loadError -> Text("Kaval source chart unavailable · retry in instrument settings",
+                    color = Color(0xFFFFC46B), fontSize = 9.sp)
+                else -> Text("D-kaval · play D4–C♯7 to show its source fingering",
+                    color = Color(0xFF8493A5), fontSize = 9.sp)
+            }
+            Text(selected?.let { it.note + " · " + it.register } ?: "LISTENING",
+                Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp),
+                color = Color(0xFF111821), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+        }
+        return
+    }
+
     Column(
         Modifier.fillMaxWidth().background(Color(0xFF111821), RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 7.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)
