@@ -362,71 +362,62 @@ private fun StrobinskiApp() {
                     }
                 } else {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 12.dp),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Column(
-                            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                        Row(
+                            Modifier.fillMaxWidth().height(42.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("STROBINSKI", color = White, fontSize = 19.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                                Text("PRECISION STROBE TUNER", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+                                Text("STROBINSKI", color = White, fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 2.5.sp)
+                                Text("PRECISION STROBE TUNER", color = Muted, fontSize = 8.sp, letterSpacing = 1.5.sp)
                             }
-                            Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-                            TextButton(onClick = { settingsOpen = true }) { Text("SETTINGS", color = Cyan, fontSize = 10.sp) }
-                            TextButton(onClick = { if (running) { engine.stop(); running = false; estimate = null }; toneDialogOpen = true }) { Text("TONE", color = Cyan, fontSize = 10.sp) }
+                            Text("A4 ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                            TextButton(onClick = { settingsOpen = true }) { Text("SETTINGS", color = Cyan, fontSize = 9.sp) }
+                            TextButton(onClick = { if (running) { engine.stop(); running = false; estimate = null }; toneDialogOpen = true }) { Text("TONE", color = Cyan, fontSize = 9.sp) }
                         }
-                        Spacer(Modifier.height(12.dp))
-                        Spacer(Modifier.height(10.dp))
+
                         Column(
-                            Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(22.dp)).padding(20.dp),
+                            Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 5.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 11.sp, letterSpacing = 2.sp)
-                                TextButton(onClick = { frozen = !frozen }) { Text(if (frozen) "UNFREEZE" else "FREEZE", color = if (frozen) Amber else Cyan, fontSize = 10.sp) }
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp,
+                                    modifier = Modifier.weight(1f))
+                                TextButton(onClick = { frozen = !frozen }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+                                    Text(if (frozen) "UNFREEZE" else "FREEZE", color = if (frozen) Amber else Cyan, fontSize = 9.sp)
+                                }
                             }
-                            Spacer(Modifier.height(5.dp))
-                            Box(
-                                modifier = Modifier.fillMaxWidth().height(88.dp),
-                                contentAlignment = Alignment.Center
+                            Row(
+                                Modifier.fillMaxWidth().height(62.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
                             ) {
-                                Text(
-                                    note ?: "—",
-                                    color = White,
-                                    fontSize = 68.sp,
-                                    lineHeight = 74.sp,
-                                    fontWeight = FontWeight.Light,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
+                                Text(note ?: "—", color = White, fontSize = 54.sp, lineHeight = 58.sp,
+                                    fontWeight = FontWeight.Light, maxLines = 1, softWrap = false)
+                                Spacer(Modifier.width(18.dp))
+                                Column(horizontalAlignment = Alignment.Start) {
+                                    Text(measured?.let { "%.2f Hz".format(it) } ?: "— Hz", color = Cyan,
+                                        fontSize = 14.sp, fontFamily = FontFamily.Monospace)
+                                    Text(cents?.let { "%+.1f¢".format(it) } ?: "Waiting",
+                                        color = when { cents == null -> Muted; abs(cents) <= inTuneTolerance -> Cyan; else -> Amber },
+                                        fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
+                                }
                             }
-                            Text(measured?.let { "%.3f Hz".format(it) } ?: "Play a single note", color = Cyan, fontSize = 17.sp, fontFamily = FontFamily.Monospace)
-                            Spacer(Modifier.height(12.dp))
-                            Text(cents?.let { "%+.2f cents".format(it) } ?: "Waiting for stable signal",
-                                color = when { cents == null -> Muted; abs(cents) < 0.5 -> Cyan; else -> Amber },
-                                fontSize = 21.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
+                            PitchAccuracyIndicator(note = null, cents = cents, active = usable, toleranceCents = inTuneTolerance, showNote = false)
+                        }
+
+                        if (selectedInstrument.id == "bulgarian_kaval") {
+                            Spacer(Modifier.height(4.dp))
                             KavalFingeringChart(
                                 instrumentId = selectedInstrument.id, presetId = selectedPreset.id,
                                 detectedNote = if (usable) note else null, compact = true
                             )
-                            Spacer(Modifier.height(8.dp))
-                            PitchAccuracyIndicator(note = note, cents = cents, active = usable, toleranceCents = inTuneTolerance)
-                            Spacer(Modifier.height(10.dp))
-                            StrobeDisplay(phases = listOf(phases[2], phases[1], phases[0]), active = running,
-                                modifier = Modifier.fillMaxWidth().height(250.dp), stripeDensity = stripeDensity.roundToInt())
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                                Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK", color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
-                                Text("SHARP", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                            }
                         }
-                        Spacer(Modifier.height(8.dp))
-                        PitchHistoryChart(history = pitchHistory, compact = true)
-                        if (selectedPreset.strings.size <= 6) {
-                            Spacer(Modifier.height(10.dp))
+
+                        if (selectedPreset.strings.size <= 6 && selectedInstrument.id != "bulgarian_kaval") {
+                            Spacer(Modifier.height(3.dp))
                             StringGuidance(
                                 instrumentId = selectedInstrument.id, strings = selectedPreset.strings,
                                 targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
@@ -435,14 +426,23 @@ private fun StrobinskiApp() {
                                 onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null }
                             )
                         }
-                        Spacer(Modifier.height(12.dp))
-                        Spacer(Modifier.height(20.dp))
-                        if (error != null) {
-                            Spacer(Modifier.height(8.dp))
-                            Text(error!!, color = Amber, fontSize = 12.sp)
+
+                        Spacer(Modifier.height(4.dp))
+                        StrobeDisplay(
+                            phases = listOf(phases[2], phases[1], phases[0]),
+                            active = running,
+                            modifier = Modifier.weight(1f).fillMaxWidth().heightIn(min = 96.dp),
+                            stripeDensity = stripeDensity.roundToInt()
+                        )
+                        Row(Modifier.fillMaxWidth().height(18.dp), horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text("FLAT", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
+                            Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK",
+                                color = Muted, fontSize = 8.sp, fontFamily = FontFamily.Monospace)
+                            Text("SHARP", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
                         }
-                        Spacer(Modifier.height(8.dp))
-                        Text("STROBE MOTION IS PROPORTIONAL TO PITCH ERROR", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+                        if (error != null) {
+                            Text(error!!, color = Amber, fontSize = 10.sp, maxLines = 1)
                         }
                         androidx.compose.material3.Button(
                             onClick = {
@@ -450,9 +450,10 @@ private fun StrobinskiApp() {
                                 else if (permissionGranted) { error = null; running = true; engine.start() }
                                 else permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                             },
-                            modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)
-                        ) { Text(if (running) "PAUSE LISTENING" else "START TUNING", letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold) }
+                            modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)
+                        ) { Text(if (running) "PAUSE LISTENING" else "START TUNING", letterSpacing = 1.3.sp, fontWeight = FontWeight.Bold) }
                     }
+                }
                 }
             }
             if (toneDialogOpen) ToneGeneratorDialog(onDismiss = { toneDialogOpen = false }, referenceHz = referenceHz)
@@ -600,7 +601,7 @@ private fun StringGuidance(
 }
 
 @androidx.compose.runtime.Composable
-private fun PitchAccuracyIndicator(note: String?, cents: Double?, active: Boolean, toleranceCents: Float) {
+private fun PitchAccuracyIndicator(note: String?, cents: Double?, active: Boolean, toleranceCents: Float, showNote: Boolean = true) {
     Column(
         modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp))
             .padding(horizontal = 14.dp, vertical = 9.dp),
