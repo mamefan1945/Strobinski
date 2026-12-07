@@ -113,18 +113,40 @@ internal fun KavalFingeringChart(instrumentId: String, presetId: String, detecte
                     }
                 }
             }
-            if (crop != null && selected != null) {
-                Image(crop.asImageBitmap(), "Original " + selected.note + " fingering from Zhivko Vasilev's D-kaval chart",
-                    Modifier.height(if (compact) 112.dp else 170.dp).align(Alignment.CenterHorizontally), contentScale = ContentScale.Fit)
-                Text(selected.note + " · " + selected.register + " register", Modifier.fillMaxWidth(),
-                    color = Color(0xFFF3F7FA), fontSize = 9.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            } else if (loadError) {
-                Text("The source PDF could not be loaded. Check your internet connection.",
-                    color = Color(0xFFFFC46B), fontSize = 9.sp)
-                TextButton(onClick = { reload++ }) { Text("RETRY", color = Color(0xFF5BE7D0), fontSize = 9.sp) }
-            } else if (selected == null) {
-                Text("Play a note from D4 to C♯7, or select one above.", color = Color(0xFF8493A5), fontSize = 9.sp)
+            val fingeringHeight = if (compact) 112.dp else 170.dp
+            // Keep this slot the same size whether a note is detected or not.
+            // Otherwise the fingering image appears only on a detected note,
+            // stealing height from the weighted strobe display and shrinking it.
+            androidx.compose.foundation.layout.Box(
+                Modifier.fillMaxWidth().height(fingeringHeight),
+                contentAlignment = Alignment.Center
+            ) {
+                when {
+                    crop != null && selected != null -> Image(
+                        crop.asImageBitmap(),
+                        "Original " + selected.note + " fingering from Zhivko Vasilev's D-kaval chart",
+                        Modifier.height(fingeringHeight).align(Alignment.Center),
+                        contentScale = ContentScale.Fit
+                    )
+                    loadError -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Source chart unavailable.", color = Color(0xFFFFC46B), fontSize = 9.sp)
+                        TextButton(onClick = { reload++ }) {
+                            Text("RETRY", color = Color(0xFF5BE7D0), fontSize = 9.sp)
+                        }
+                    }
+                    else -> Text(
+                        "Play a note from D4 to C♯7, or select one above.",
+                        color = Color(0xFF8493A5), fontSize = 9.sp
+                    )
+                }
             }
+            Text(
+                selected?.let { it.note + " · " + it.register + " register" } ?: "Waiting for a detected note",
+                Modifier.fillMaxWidth(),
+                color = Color(0xFFF3F7FA), fontSize = 9.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 1
+            )
         }
         Text("Source: Zhivko Vasilev · Bulgarian Kaval in D", color = Color(0xFF8493A5), fontSize = 7.sp)
     }
