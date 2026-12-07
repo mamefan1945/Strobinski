@@ -607,9 +607,11 @@ private fun PitchAccuracyIndicator(note: String?, cents: Double?, active: Boolea
             .padding(horizontal = 14.dp, vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(note ?: "—", color = if (active) White else Muted, fontSize = 22.sp,
-            fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp)
-        Spacer(Modifier.height(5.dp))
+        if (showNote) {
+            Text(note ?: "—", color = if (active) White else Muted, fontSize = 22.sp,
+                fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp)
+            Spacer(Modifier.height(5.dp))
+        }
         Canvas(Modifier.fillMaxWidth().height(22.dp)) {
             val center = size.width / 2f
             val railHeight = 7.dp.toPx()
