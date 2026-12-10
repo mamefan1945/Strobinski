@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,7 +46,11 @@ internal fun InstrumentNoteVisual(
         "cello" -> "CELLO · STRINGS"
         "mandolin" -> "MANDOLIN · STRINGS"
         "banjo" -> "BANJO · STRINGS"
-        "turkish_oud" -> "OUD · COURSES"
+        "turkish_oud" -> {
+            val pegPair = activeStringIndex?.let(::oudPegNumbers)
+            if (pegPair == null) "OUD · 11-PEG LAYOUT"
+            else "OUD · COURSE ${activeStringIndex + 1} · PEG${if (pegPair.size == 1) "" else "S"} ${pegPair.joinToString(" & ")}"
+        }
         "flute" -> "FLUTE · NOTE REFERENCE"
         "armenian_duduk" -> "DUDUK · NOTE REFERENCE"
         "turkish_ney" -> "NEY · NOTE REFERENCE"
@@ -63,7 +68,39 @@ internal fun InstrumentNoteVisual(
             val w = size.width
             val h = size.height
             val noteMidi = detectedNote?.let(::visualMidi)
-            if (instrumentId == "piano") {
+            if (instrumentId == "turkish_oud") {
+                // Conventional 11-peg Turkish oud layout, viewed from the back.
+                // Course indices are bass to treble: 11; 9/10; 7/8; 5/6; 3/4; 1/2.
+                val center = w / 2f
+                val pegRadius = 5.dp.toPx()
+                val activePegs = activeStringIndex?.let(::oudPegNumbers)?.toSet() ?: emptySet()
+                val rows = listOf(
+                    Triple(10, -1f, 0), Triple(11, 1f, 0),
+                    Triple(9, -1f, 1), Triple(8, 1f, 1),
+                    Triple(6, -1f, 2), Triple(7, 1f, 2),
+                    Triple(5, -1f, 3), Triple(2, 1f, 3),
+                    Triple(4, -1f, 4), Triple(1, 1f, 4),
+                    Triple(3, -1f, 5)
+                )
+                drawRoundRect(Color(0xFF5B4636), Offset(center - 9.dp.toPx(), 2f),
+                    Size(18.dp.toPx(), h - 4f), cornerRadius = CornerRadius(7.dp.toPx()))
+                val labelPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    textSize = 8.dp.toPx()
+                    textAlign = android.graphics.Paint.Align.CENTER
+                    typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                }
+                rows.forEach { (number, side, row) ->
+                    val y = h * (row + 0.5f) / 6f
+                    val x = center + side * 25.dp.toPx()
+                    val active = number in activePegs
+                    drawLine(VisualMetal, Offset(center + side * 8.dp.toPx(), y), Offset(x, y), 2.dp.toPx())
+                    drawCircle(if (active) VisualAccent else Color(0xFFB5A18A), pegRadius, Offset(x, y))
+                    drawCircle(Color(0xFF202A35), pegRadius * 0.35f, Offset(x, y))
+                    drawContext.canvas.nativeCanvas.drawText(number.toString(),
+                        x + side * 11.dp.toPx(), y + 3.dp.toPx(), labelPaint)
+                }
+            } else if (instrumentId == "piano") {
                 val whiteCount = 14
                 val keyW = w / whiteCount
                 val whiteNotes = listOf(0, 2, 4, 5, 7, 9, 11)
@@ -125,6 +162,17 @@ internal fun InstrumentNoteVisual(
             }
         }
     }
+}
+
+/** Conventional 11-peg oud mapping; course indices are ordered bass to treble. */
+private fun oudPegNumbers(courseIndex: Int): List<Int> = when (courseIndex) {
+    0 -> listOf(11)
+    1 -> listOf(9, 10)
+    2 -> listOf(7, 8)
+    3 -> listOf(5, 6)
+    4 -> listOf(3, 4)
+    5 -> listOf(1, 2)
+    else -> emptyList()
 }
 
 private fun visualMidi(note: String): Int {
