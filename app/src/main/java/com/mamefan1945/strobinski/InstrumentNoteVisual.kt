@@ -49,7 +49,7 @@ internal fun InstrumentNoteVisual(
         "turkish_oud" -> {
             val pegPair = activeStringIndex?.let(::oudPegNumbers)
             if (pegPair == null) "OUD · 11-PEG LAYOUT"
-            else "OUD · COURSE ${activeStringIndex + 1} · PEG${if (pegPair.size == 1) "" else "S"} ${pegPair.joinToString(" & ")}"
+            else "OUD · COURSE ${6 - activeStringIndex} · PEG${if (pegPair.size == 1) "" else "S"} ${pegPair.joinToString(" & ")}"
         }
         "flute" -> "FLUTE · NOTE REFERENCE"
         "armenian_duduk" -> "DUDUK · NOTE REFERENCE"
