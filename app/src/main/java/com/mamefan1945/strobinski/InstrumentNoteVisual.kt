@@ -115,7 +115,46 @@ internal fun InstrumentNoteVisual(
                     val x = (octave * 7 + position + 1) * keyW - keyW * 0.28f
                     drawRoundRect(Color(0xFF202A35), Offset(x, 3f), Size(keyW * 0.56f, h * 0.57f))
                 }
-            } else if (instrumentId in listOf("flute", "armenian_duduk", "turkish_ney")) {
+            } else if (instrumentId == "armenian_duduk") {
+                // Armenian duduk: seven front finger holes and one rear thumb hole.
+                // Keep the complete instrument inside the compact 112dp visual slot.
+                val bodyTop = 13.dp.toPx()
+                val bodyBottom = h - 5.dp.toPx()
+                val bodyHeight = (bodyBottom - bodyTop).coerceAtLeast(1f)
+                val bodyWidth = (w * 0.14f).coerceIn(18.dp.toPx(), 30.dp.toPx())
+                val centerX = w / 2f
+                val bodyLeft = centerX - bodyWidth / 2f
+                val wood = Color(0xFF9A7954)
+                drawRoundRect(Color(0xFF6D5540),
+                    Offset(centerX - bodyWidth * 0.20f, 1.dp.toPx()),
+                    Size(bodyWidth * 0.40f, 13.dp.toPx()),
+                    cornerRadius = CornerRadius(2.dp.toPx()))
+                drawRoundRect(wood, Offset(bodyLeft, bodyTop),
+                    Size(bodyWidth, bodyHeight - 4.dp.toPx()),
+                    cornerRadius = CornerRadius(bodyWidth * 0.35f))
+                val bellY = bodyBottom - 7.dp.toPx()
+                val bellPath = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(bodyLeft, bellY)
+                    lineTo(bodyLeft - 2.dp.toPx(), bodyBottom)
+                    lineTo(bodyLeft + bodyWidth + 2.dp.toPx(), bodyBottom)
+                    lineTo(bodyLeft + bodyWidth, bellY)
+                    close()
+                }
+                drawPath(bellPath, wood)
+                // Seven front holes, evenly spaced down the playable body.
+                val frontHoleRadius = 3.1.dp.toPx()
+                for (i in 0 until 7) {
+                    val y = bodyTop + bodyHeight * (0.17f + i * 0.105f)
+                    drawCircle(Color(0xFF30251D), frontHoleRadius, Offset(centerX, y))
+                    drawCircle(Color(0xFFB99A73), frontHoleRadius, Offset(centerX, y), style = Stroke(0.7.dp.toPx()))
+                }
+                // Eighth hole is on the back; offset it to distinguish it from the front holes.
+                val thumbY = bodyTop + bodyHeight * 0.31f
+                drawCircle(Color(0xFF30251D), 2.8.dp.toPx(),
+                    Offset(centerX + bodyWidth * 0.31f, thumbY))
+                drawCircle(Color(0xFFB99A73), 2.8.dp.toPx(),
+                    Offset(centerX + bodyWidth * 0.31f, thumbY), style = Stroke(0.7.dp.toPx()))
+            } else if (instrumentId in listOf("flute", "turkish_ney")) {
                 val tubeW = w * 0.12f
                 val left = (w - tubeW) / 2f
                 drawRoundRect(Color(0xFF9A7954), Offset(left, 5f), Size(tubeW, h - 10f), cornerRadius = CornerRadius(tubeW / 2))
