@@ -56,7 +56,8 @@ internal fun InstrumentNoteVisual(
         "turkish_ney" -> "NEY · NOTE REFERENCE"
         else -> "DETECTED NOTE"
     }
-    Column(Modifier.fillMaxWidth().height(112.dp).background(Color(0xFF111821), RoundedCornerShape(14.dp))
+    val visualHeight = if (instrumentId == "armenian_duduk") 164.dp else 112.dp
+    Column(Modifier.fillMaxWidth().height(visualHeight).background(Color(0xFF111821), RoundedCornerShape(14.dp))
         .padding(horizontal = 10.dp, vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(title, color = VisualAccent, fontSize = 8.sp, letterSpacing = 0.8.sp, fontWeight = FontWeight.Bold)
@@ -118,24 +119,26 @@ internal fun InstrumentNoteVisual(
             } else if (instrumentId == "armenian_duduk") {
                 // Armenian duduk: reed and flared reed socket at the TOP;
                 // straight, unflared lower end. Eight front holes plus rear thumb hole.
-                val bodyTop = 19.dp.toPx()
+                val bodyTop = 25.dp.toPx()
                 val bodyBottom = h - 5.dp.toPx()
                 val bodyHeight = (bodyBottom - bodyTop).coerceAtLeast(1f)
-                val bodyWidth = (w * 0.14f).coerceIn(18.dp.toPx(), 30.dp.toPx())
+                // A duduk is a slim, nearly cylindrical body, not a broad tapered tube.
+                val bodyWidth = 12.dp.toPx()
                 val centerX = w / 2f
                 val bodyLeft = centerX - bodyWidth / 2f
                 val wood = Color(0xFF9A7954)
-                // Reed projects upward from the flared socket.
+                // Narrow reed projects from the visibly flared reed socket at the top.
+                val reedWidth = 4.dp.toPx()
                 drawRoundRect(Color(0xFF6D5540),
-                    Offset(centerX - bodyWidth * 0.19f, 1.dp.toPx()),
-                    Size(bodyWidth * 0.38f, 11.dp.toPx()),
-                    cornerRadius = CornerRadius(2.dp.toPx()))
-                // Socket flares outward at the reed end, not at the lower end.
+                    Offset(centerX - reedWidth / 2f, 1.dp.toPx()),
+                    Size(reedWidth, 13.dp.toPx()),
+                    cornerRadius = CornerRadius(1.dp.toPx()))
+                val socketHalfWidth = 10.dp.toPx()
                 val socketPath = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(centerX - bodyWidth * 0.19f, 10.dp.toPx())
-                    lineTo(bodyLeft - 2.dp.toPx(), bodyTop)
-                    lineTo(bodyLeft + bodyWidth + 2.dp.toPx(), bodyTop)
-                    lineTo(centerX + bodyWidth * 0.19f, 10.dp.toPx())
+                    moveTo(centerX - reedWidth / 2f, 12.dp.toPx())
+                    lineTo(centerX - socketHalfWidth, bodyTop)
+                    lineTo(centerX + socketHalfWidth, bodyTop)
+                    lineTo(centerX + reedWidth / 2f, 12.dp.toPx())
                     close()
                 }
                 drawPath(socketPath, wood)
