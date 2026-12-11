@@ -117,7 +117,7 @@ internal fun InstrumentNoteVisual(
                 }
             } else if (instrumentId == "armenian_duduk") {
                 // Armenian duduk: reed and flared reed socket at the TOP;
-                // straight, unflared lower end. Seven front holes plus rear thumb hole.
+                // straight, unflared lower end. Eight front holes plus rear thumb hole.
                 val bodyTop = 19.dp.toPx()
                 val bodyBottom = h - 5.dp.toPx()
                 val bodyHeight = (bodyBottom - bodyTop).coerceAtLeast(1f)
@@ -143,10 +143,10 @@ internal fun InstrumentNoteVisual(
                 // Flat, straight lower end: deliberately no flared bell.
                 drawLine(Color(0xFF6D5540), Offset(bodyLeft, bodyBottom),
                     Offset(bodyLeft + bodyWidth, bodyBottom), 1.dp.toPx())
-                // Seven front holes, evenly spaced down the playable body.
+                // Eight front holes, evenly spaced down the playable body.
                 val frontHoleRadius = 3.1.dp.toPx()
-                for (i in 0 until 7) {
-                    val y = bodyTop + bodyHeight * (0.10f + i * 0.125f)
+                for (i in 0 until 8) {
+                    val y = bodyTop + bodyHeight * (0.08f + i * 0.12f)
                     drawCircle(Color(0xFF30251D), frontHoleRadius, Offset(centerX, y))
                     drawCircle(Color(0xFFB99A73), frontHoleRadius, Offset(centerX, y), style = Stroke(0.7.dp.toPx()))
                 }
