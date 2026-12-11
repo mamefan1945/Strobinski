@@ -751,8 +751,7 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
     Canvas(modifier.background(Color(0xFF05080C), RoundedCornerShape(14.dp))) {
         val bandCount = 3
         // Top to bottom: third harmonic, second harmonic, fundamental.
-        // Give the fundamental the most visual weight while retaining one shared bezel.
-        val bandWeights = listOf(0.20f, 0.30f, 0.50f)
+        // Each complete white+dark stripe pair is square: pair width == ring height.
         val frame = 9.dp.toPx()
         val innerLeft = frame
         val innerTop = frame
@@ -775,15 +774,28 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
             right = innerLeft + innerWidth,
             bottom = innerTop + innerHeight
         ) {
-            var bandTop = innerTop
+            // Increase stripe count only when needed to fit all three square-pair
+            // rings in the available height. This preserves the requested density
+            // whenever possible without distorting the white+dark pair proportions.
+            val harmonicSum = (1f / 3f) + (1f / 2f) + 1f
+            val minimumBaseBars = kotlin.math.ceil(
+                (2f * innerWidth * harmonicSum) / innerHeight
+            ).toInt()
+            val baseBarsAcross = maxOf(stripeDensity.coerceIn(2, 8), minimumBaseBars)
+            val totalRingHeight = (0 until bandCount).sumOf { band ->
+                val harmonic = (bandCount - band).toFloat()
+                (2f * innerWidth / (baseBarsAcross * harmonic)).toDouble()
+            }.toFloat()
+            var bandTop = innerTop + (innerHeight - totalRingHeight).coerceAtLeast(0f) / 2f
             for (band in 0 until bandCount) {
-                val bandHeight = innerHeight * bandWeights[band]
-                val top = bandTop
-                bandTop += bandHeight
                 // Top to bottom: second overtone (3rd harmonic), first overtone (2nd), fundamental.
                 val harmonic = bandCount - band
-                val barsAcross = stripeDensity.coerceIn(2, 8) * harmonic
+                val barsAcross = baseBarsAcross * harmonic
                 val period = innerWidth / barsAcross.toFloat()
+                // One white stripe plus one dark stripe is exactly as wide as this ring is tall.
+                val bandHeight = 2f * period
+                val top = bandTop
+                bandTop += bandHeight
                 val rowPhase = phases.getOrNull(band)
                 val offset = if (active && rowPhase != null) (rowPhase * period).toFloat() else 0f
                 val alpha = if (rowPhase == null) 0.30f else 1.0f
