@@ -157,7 +157,7 @@ internal fun InstrumentNoteVisual(
                     val y = bodyTop + bodyHeight * (0.08f + i * 0.12f)
                     val covered = closedFrontCount >= 0 && i < closedFrontCount
                     drawCircle(Color(0xFF30251D), frontHoleRadius, Offset(centerX, y))
-                    drawCircle(if (covered) Color(0xFF30251D) else wood,
+                    drawCircle(if (covered) Color(0xFF080808) else Color.White,
                         frontHoleRadius * 0.72f, Offset(centerX, y))
                     drawCircle(Color(0xFFB99A73), frontHoleRadius, Offset(centerX, y),
                         style = Stroke(0.7.dp.toPx()))
@@ -168,7 +168,7 @@ internal fun InstrumentNoteVisual(
                 drawLine(Color(0xFFB99A73), Offset(centerX + bodyWidth / 2f, thumbY),
                     Offset(thumbX - 3.dp.toPx(), thumbY), 0.8.dp.toPx())
                 drawCircle(Color(0xFF30251D), 2.8.dp.toPx(), Offset(thumbX, thumbY))
-                drawCircle(if (thumbClosed) Color(0xFF30251D) else wood, 2.dp.toPx(), Offset(thumbX, thumbY))
+                drawCircle(if (thumbClosed) Color(0xFF080808) else Color.White, 2.dp.toPx(), Offset(thumbX, thumbY))
                 drawCircle(Color(0xFFB99A73), 2.8.dp.toPx(), Offset(thumbX, thumbY),
                     style = Stroke(0.7.dp.toPx()))
                 val labelPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
