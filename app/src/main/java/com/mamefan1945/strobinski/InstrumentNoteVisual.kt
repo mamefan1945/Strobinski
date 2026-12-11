@@ -117,31 +117,25 @@ internal fun InstrumentNoteVisual(
                     drawRoundRect(Color(0xFF202A35), Offset(x, 3f), Size(keyW * 0.56f, h * 0.57f))
                 }
             } else if (instrumentId == "armenian_duduk") {
-                // Armenian duduk: reed and flared reed socket at the TOP;
-                // straight, unflared lower end. Eight front holes plus rear thumb hole.
+                // Armenian duduk: straight cylindrical body, with the reed at the TOP.
+                // The reed is about as wide as the body and tapers into its opening.
+                // Eight front holes plus a separate rear thumb hole.
                 val bodyTop = 25.dp.toPx()
                 val bodyBottom = h - 5.dp.toPx()
                 val bodyHeight = (bodyBottom - bodyTop).coerceAtLeast(1f)
-                // A duduk is a slim, nearly cylindrical body, not a broad tapered tube.
                 val bodyWidth = 12.dp.toPx()
                 val centerX = w / 2f
                 val bodyLeft = centerX - bodyWidth / 2f
                 val wood = Color(0xFF9A7954)
-                // Narrow reed projects from the visibly flared reed socket at the top.
-                val reedWidth = 4.dp.toPx()
-                drawRoundRect(Color(0xFF6D5540),
-                    Offset(centerX - reedWidth / 2f, 1.dp.toPx()),
-                    Size(reedWidth, 13.dp.toPx()),
-                    cornerRadius = CornerRadius(1.dp.toPx()))
-                val socketHalfWidth = 10.dp.toPx()
-                val socketPath = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(centerX - reedWidth / 2f, 12.dp.toPx())
-                    lineTo(centerX - socketHalfWidth, bodyTop)
-                    lineTo(centerX + socketHalfWidth, bodyTop)
-                    lineTo(centerX + reedWidth / 2f, 12.dp.toPx())
+                val reedTipWidth = 4.dp.toPx()
+                val reedPath = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(centerX - bodyWidth / 2f, 1.dp.toPx())
+                    lineTo(centerX + bodyWidth / 2f, 1.dp.toPx())
+                    lineTo(centerX + reedTipWidth / 2f, bodyTop)
+                    lineTo(centerX - reedTipWidth / 2f, bodyTop)
                     close()
                 }
-                drawPath(socketPath, wood)
+                drawPath(reedPath, Color(0xFF6D5540))
                 drawRect(wood, Offset(bodyLeft, bodyTop), Size(bodyWidth, bodyBottom - bodyTop))
                 // Flat, straight lower end: deliberately no flared bell.
                 drawLine(Color(0xFF6D5540), Offset(bodyLeft, bodyBottom),
