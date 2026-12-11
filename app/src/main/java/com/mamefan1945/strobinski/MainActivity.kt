@@ -786,14 +786,18 @@ private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modi
                 val harmonic = (bandCount - band).toFloat()
                 (2f * innerWidth / (baseBarsAcross * harmonic)).toDouble()
             }.toFloat()
-            var bandTop = innerTop + (innerHeight - totalRingHeight).coerceAtLeast(0f) / 2f
+            // Fill the complete inner opening vertically. Preserve the harmonic
+            // proportions and horizontal stripe spacing, but distribute any spare
+            // height across the three bands instead of leaving empty strips above/below.
+            val verticalFill = if (totalRingHeight > 0f) innerHeight / totalRingHeight else 1f
+            var bandTop = innerTop
             for (band in 0 until bandCount) {
                 // Top to bottom: second overtone (3rd harmonic), first overtone (2nd), fundamental.
                 val harmonic = bandCount - band
                 val barsAcross = baseBarsAcross * harmonic
                 val period = innerWidth / barsAcross.toFloat()
-                // One white stripe plus one dark stripe is exactly as wide as this ring is tall.
-                val bandHeight = 2f * period
+                // Scale band height to fill the bezel without changing horizontal stripe width.
+                val bandHeight = 2f * period * verticalFill
                 val top = bandTop
                 bandTop += bandHeight
                 val rowPhase = phases.getOrNull(band)
