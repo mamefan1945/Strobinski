@@ -140,19 +140,53 @@ internal fun InstrumentNoteVisual(
                 // Flat, straight lower end: deliberately no flared bell.
                 drawLine(Color(0xFF6D5540), Offset(bodyLeft, bodyBottom),
                     Offset(bodyLeft + bodyWidth, bodyBottom), 1.dp.toPx())
-                // Eight front holes, evenly spaced down the playable body.
+                // Duduk in A reference fingering, transposed to the selected instrument key.
+                // Standard scale positions use the thumb and eight front holes.
+                val rootMidi = strings.firstOrNull()?.let(::visualMidi) ?: visualMidi("A3")
+                val intervals = listOf(-4, -2, 0, 2, 4, 5, 7, 9, 11, 12)
+                val fingeringIndex = noteMidi?.let { intervals.indexOf(it - rootMidi) } ?: -1
+                // Hole 1 is nearest the reed; hole 8 is nearest the foot.
+                val closedFrontCount = when (fingeringIndex) {
+                    0 -> 8; 1 -> 7; 2 -> 6; 3 -> 5; 4 -> 4
+                    5 -> 3; 6 -> 2; 7 -> 1; 8, 9 -> 0
+                    else -> -1
+                }
+                val thumbClosed = fingeringIndex in 0..7
                 val frontHoleRadius = 3.1.dp.toPx()
                 for (i in 0 until 8) {
                     val y = bodyTop + bodyHeight * (0.08f + i * 0.12f)
+                    val covered = closedFrontCount >= 0 && i < closedFrontCount
                     drawCircle(Color(0xFF30251D), frontHoleRadius, Offset(centerX, y))
-                    drawCircle(Color(0xFFB99A73), frontHoleRadius, Offset(centerX, y), style = Stroke(0.7.dp.toPx()))
+                    drawCircle(if (covered) Color(0xFF30251D) else wood,
+                        frontHoleRadius * 0.72f, Offset(centerX, y))
+                    drawCircle(Color(0xFFB99A73), frontHoleRadius, Offset(centerX, y),
+                        style = Stroke(0.7.dp.toPx()))
                 }
-                // Eighth hole is on the back; offset it to distinguish it from the front holes.
-                val thumbY = bodyTop + bodyHeight * 0.28f
-                drawCircle(Color(0xFF30251D), 2.8.dp.toPx(),
-                    Offset(centerX + bodyWidth * 0.31f, thumbY))
-                drawCircle(Color(0xFFB99A73), 2.8.dp.toPx(),
-                    Offset(centerX + bodyWidth * 0.31f, thumbY), style = Stroke(0.7.dp.toPx()))
+                // Rear thumb hole is shown separately at the side, not over a front hole.
+                val thumbY = bodyTop + bodyHeight * 0.08f
+                val thumbX = centerX + 11.dp.toPx()
+                drawLine(Color(0xFFB99A73), Offset(centerX + bodyWidth / 2f, thumbY),
+                    Offset(thumbX - 3.dp.toPx(), thumbY), 0.8.dp.toPx())
+                drawCircle(Color(0xFF30251D), 2.8.dp.toPx(), Offset(thumbX, thumbY))
+                drawCircle(if (thumbClosed) Color(0xFF30251D) else wood, 2.dp.toPx(), Offset(thumbX, thumbY))
+                drawCircle(Color(0xFFB99A73), 2.8.dp.toPx(), Offset(thumbX, thumbY),
+                    style = Stroke(0.7.dp.toPx()))
+                val labelPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.rgb(91, 231, 208)
+                    textSize = 15.dp.toPx()
+                    textAlign = android.graphics.Paint.Align.LEFT
+                    typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                }
+                val fingeringLabel = if (noteMidi == null) "—" else detectedNote ?: "—"
+                drawContext.canvas.nativeCanvas.drawText(fingeringLabel,
+                    centerX + 30.dp.toPx(), bodyTop + bodyHeight * 0.52f, labelPaint)
+                val thumbLabelPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.rgb(185, 154, 115)
+                    textSize = 8.dp.toPx()
+                    textAlign = android.graphics.Paint.Align.LEFT
+                }
+                drawContext.canvas.nativeCanvas.drawText("THUMB",
+                    thumbX + 5.dp.toPx(), thumbY + 3.dp.toPx(), thumbLabelPaint)
             } else if (instrumentId in listOf("flute", "turkish_ney")) {
                 val tubeW = w * 0.12f
                 val left = (w - tubeW) / 2f
