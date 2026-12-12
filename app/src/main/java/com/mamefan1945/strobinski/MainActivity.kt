@@ -176,6 +176,15 @@ private fun StrobinskiApp() {
         )
     }
 
+    val openToneGenerator: () -> Unit = {
+        if (running) {
+            engine.stop()
+            running = false
+            estimate = null
+        }
+        toneDialogOpen = true
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         permissionGranted = granted
         if (granted) {
@@ -216,7 +225,7 @@ private fun StrobinskiApp() {
         var last = 0L
         while (running) {
             withFrameNanos { now ->
-                if (last != 0L) {
+                if (last != 0L && !latestFrozen.value) {
                     val dt = ((now - last) / 1_000_000_000.0).coerceIn(0.0, 0.05)
                     val current = estimate
                     if (current?.isUsable == true) {
@@ -277,8 +286,8 @@ private fun StrobinskiApp() {
     val note = measured?.let { noteName(it, referenceHz) }
     val cents = measured?.let {
         val midi = 69.0 + 12.0 * log2(it / referenceHz)
-        val target = referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0)
-        1200.0 * log2(it / (tuningTargetHz ?: target))
+        val target = tuningTargetHz ?: temperament.targetFrequency(referenceHz, midi.roundToInt())
+        1200.0 * log2(it / target)
     }
     val usable = estimate?.isUsable == true
 
@@ -302,7 +311,7 @@ private fun StrobinskiApp() {
                         tolerance = inTuneTolerance, onTolerance = { inTuneTolerance = it },
                         stripeDensity = stripeDensity, onStripeDensity = { stripeDensity = it },
                         damping = strobeDamping, onDamping = { strobeDamping = it },
-                        onToneGenerator = { toneDialogOpen = true },
+                        onToneGenerator = { openToneGenerator() },
                         onBack = { settingsOpen = false }
                     )
                 } else if (landscape) {
@@ -321,7 +330,7 @@ private fun StrobinskiApp() {
                             }
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                                 TextButton(onClick = { settingsOpen = true }) { Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = Cyan) }
-                                TextButton(onClick = { if (running) { engine.stop(); running = false; estimate = null }; toneDialogOpen = true }) { Text("TONE  ♪", color = Cyan, fontSize = 10.sp) }
+                                TextButton(onClick = { openToneGenerator() }) { Text("TONE  ♪", color = Cyan, fontSize = 10.sp) }
                             }
                             Spacer(Modifier.weight(1f))
                             InstrumentNoteVisual(
@@ -391,7 +400,7 @@ private fun StrobinskiApp() {
                             }
                             Text("A4 ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                             TextButton(onClick = { settingsOpen = true }) { Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = Cyan) }
-                            TextButton(onClick = { if (running) { engine.stop(); running = false; estimate = null }; toneDialogOpen = true }) { Text("TONE", color = Cyan, fontSize = 9.sp) }
+                            TextButton(onClick = { openToneGenerator() }) { Text("TONE", color = Cyan, fontSize = 9.sp) }
                         }
 
                         InstrumentNoteVisual(
@@ -432,7 +441,14 @@ private fun StrobinskiApp() {
                     }
                 }
             }
-            if (toneDialogOpen) ToneGeneratorDialog(onDismiss = { toneDialogOpen = false }, referenceHz = referenceHz)
+            if (toneDialogOpen) ToneGeneratorDialog(onDismiss = {
+                toneDialogOpen = false
+                if (permissionGranted && !running) {
+                    error = null
+                    running = true
+                    engine.start()
+                }
+            }, referenceHz = referenceHz)
         }
     }
 }
@@ -794,7 +810,10 @@ private fun StrobeDisplay(
             faceRadius * (0.86f - index * 0.11f)
         }
         val ringWidth = faceRadius * 0.095f
-        val markerCounts = (0 until 7).map { index -> 256 shr index }
+        val densityScale = stripeDensity.coerceIn(2, 8) / 4f
+        val markerCounts = (0 until 7).map { index ->
+            ((256 shr index) * densityScale).roundToInt().coerceAtLeast(2)
+        }
         // Clip the moving strobe artwork to the upper semicircle only.
         val ringClip = androidx.compose.ui.graphics.Path().apply {
             moveTo(cx - faceRadius, cy)
