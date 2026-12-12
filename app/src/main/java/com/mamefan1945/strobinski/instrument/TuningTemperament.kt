@@ -10,4 +10,11 @@ enum class TuningTemperament(val displayName: String, private val cMajorOffsets:
         val pitchClass = Math.floorMod(midiNote, 12)
         return cMajorOffsets[pitchClass] - cMajorOffsets[9]
     }
+
+    /** Frequency of a MIDI note with A4 anchored to the configured reference. */
+    fun targetFrequency(referenceHz: Double, midiNote: Int): Double {
+        return referenceHz * 2.0.pow(
+            (midiNote - 69) / 12.0 + offsetCents(midiNote) / 1200.0
+        )
+    }
 }
