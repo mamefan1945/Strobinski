@@ -528,7 +528,7 @@ private fun noteFrequency(note: String, referenceHz: Double, temperament: Tuning
     val semitone = mapOf("C" to 0, "D" to 2, "E" to 4, "F" to 5, "G" to 7, "A" to 9, "B" to 11)
     val accidental = when (match.groupValues[2]) { "#" -> 1; "b" -> -1; else -> 0 }
     val midi = (match.groupValues[3].toInt() + 1) * 12 + semitone.getValue(match.groupValues[1]) + accidental
-    return referenceHz * 2.0.pow((midi - 69) / 12.0 + temperament.offsetCents(midi) / 1200.0)
+    return temperament.targetFrequency(referenceHz, midi)
 }
 
 private fun measuredStringMatch(frequencyHz: Double?, targets: List<Triple<Int, String, Double>>): Int? {
