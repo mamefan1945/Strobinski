@@ -775,27 +775,42 @@ private fun StrobeDisplay(
         }
         val ringWidth = faceRadius * 0.065f
         val markerCounts = (0 until 7).map { index -> 4 shl index }
-        ringRadii.forEachIndexed { ring, radius ->
-            // The analyzer currently supplies three independently tracked partial
-            // phases. Cycle those phase tracks across the seven visual subdivisions.
-            val phaseIndex = ring % phases.size.coerceAtLeast(1)
-            val phase = phases.getOrNull(phaseIndex) ?: 0.0
-            val phaseDegrees = (phase * 360.0).toFloat()
-            val markerCount = markerCounts[ring]
-            val segmentSweep = 360f / markerCount
-            for (i in 0 until markerCount) {
-                val startAngle = -90f + i * segmentSweep + phaseDegrees
-                val color = if (i % 2 == 0) Color.White else Color.Black
-                drawArc(
-                    color = color.copy(alpha = if (active && phases.getOrNull(phaseIndex) != null) 1f else 0.72f),
-                    startAngle = startAngle,
-                    sweepAngle = segmentSweep * 0.92f,
-                    useCenter = false,
-                    topLeft = Offset(cx - radius, cy - radius),
-                    size = Size(radius * 2f, radius * 2f),
-                    style = Stroke(width = ringWidth, cap = androidx.compose.ui.graphics.StrokeCap.Butt)
-                )
+        // Clip the moving strobe artwork to the upper semicircle only.
+        val ringClip = androidx.compose.ui.graphics.Path().apply {
+            moveTo(cx - faceRadius, cy)
+            lineTo(cx - faceRadius, cy - faceRadius)
+            lineTo(cx + faceRadius, cy - faceRadius)
+            lineTo(cx + faceRadius, cy)
+            close()
+        }
+        clipPath(ringClip) {
+            ringRadii.forEachIndexed { ring, radius ->
+                // Three independent measured phase streams are reused across the
+                // seven visual tracks to preserve distinct motion.
+                val phaseIndex = ring % phases.size.coerceAtLeast(1)
+                val phase = phases.getOrNull(phaseIndex) ?: 0.0
+                val phaseDegrees = (phase * 360.0).toFloat()
+                val markerCount = markerCounts[ring]
+                val segmentSweep = 360f / markerCount
+                for (i in 0 until markerCount) {
+                    val startAngle = -90f + i * segmentSweep + phaseDegrees
+                    val color = if (i % 2 == 0) Color.White else Color.Black
+                    drawArc(
+                        color = color.copy(alpha = if (active && phases.getOrNull(phaseIndex) != null) 1f else 0.72f),
+                        startAngle = startAngle,
+                        sweepAngle = segmentSweep,
+                        useCenter = false,
+                        topLeft = Offset(cx - radius, cy - radius),
+                        size = Size(radius * 2f, radius * 2f),
+                        style = Stroke(width = ringWidth, cap = androidx.compose.ui.graphics.StrokeCap.Butt)
+                    )
+                }
             }
+        }
+        // Hairline separators: a 1 px dark border between every ring.
+        ringRadii.forEach { radius ->
+            drawCircle(Color(0xFF101820), radius, Offset(cx, cy),
+                style = Stroke(width = 1f))
         }
 
         // Fine radial calibration marks around the upper half of the dial.
