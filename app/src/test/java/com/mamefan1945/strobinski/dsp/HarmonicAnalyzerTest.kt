@@ -7,6 +7,28 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 class HarmonicAnalyzerTest {
+    @Test fun measuresSevenPartialsIndependently() {
+        val sampleRate = 48_000
+        val n = 16_384
+        val fundamental = 180.0
+        val offsets = doubleArrayOf(0.0, 0.0, 1.8, -1.2, 2.5, -2.0, 3.2)
+        val amplitudes = doubleArrayOf(0.9, 0.6, 0.45, 0.34, 0.27, 0.21, 0.16)
+        val samples = FloatArray(n) { i ->
+            val time = i.toDouble() / sampleRate
+            amplitudes.indices.sumOf { index ->
+                amplitudes[index] * sin(2.0 * PI * (fundamental * (index + 1) + offsets[index]) * time)
+            }.toFloat()
+        }
+        val measured = HarmonicAnalyzer(sampleRate, 8_000.0).estimate(samples, fundamental)
+        assertTrue("Seven harmonic slots should be returned", measured.size == 7)
+        for (index in measured.indices) {
+            assertNotNull("Missing partial ${index + 1}", measured[index])
+            val expected = fundamental * (index + 1) + offsets[index]
+            assertTrue("Partial ${index + 1}: expected $expected, got ${measured[index]}",
+                kotlin.math.abs(measured[index]!! - expected) < 2.5)
+        }
+    }
+
     @Test fun measuresPartialsIndependentlyIncludingInharmonicity() {
         val sampleRate = 12_000
         val n = 4_096
