@@ -802,7 +802,7 @@ private fun StrobeDisplay(
     cents: Double? = null,
     toleranceCents: Float = 5f
 ) {
-    Canvas(modifier.aspectRatio(1f).background(Color.Transparent)) {
+    Canvas(modifier.aspectRatio(1f, matchHeightConstraintsFirst = true).background(Color.Transparent)) {
         val side = minOf(size.width, size.height)
         val cx = size.width / 2f
         val cy = size.height * 0.51f
