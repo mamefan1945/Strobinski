@@ -16,6 +16,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -747,108 +748,102 @@ private fun PitchHistoryChart(history: List<Double>, compact: Boolean) {
 }
 
 @androidx.compose.runtime.Composable
-private fun StrobeDisplay(phases: List<Double?>, active: Boolean, modifier: Modifier = Modifier, stripeDensity: Int = 4) {
-    Canvas(modifier.background(Color(0xFF05080C), RoundedCornerShape(14.dp))) {
-        val bandCount = 3
-        // Top to bottom: third harmonic, second harmonic, fundamental.
-        // Each complete white+dark stripe pair is square: pair width == ring height.
-        val frame = 9.dp.toPx()
-        val innerLeft = frame
-        val innerTop = frame
-        val innerWidth = (size.width - 2f * frame).coerceAtLeast(1f)
-        val innerHeight = (size.height - 2f * frame).coerceAtLeast(1f)
-        val edgeMaskWidth = 3.dp.toPx()
-        val darkMetal = Color(0xFF303943)
-        val midMetal = Color(0xFF9AA5AF)
-        val brightMetal = Color(0xFFE3E9EE)
-        val innerMetal = Color(0xFF68737E)
+private fun StrobeDisplay(
+    phases: List<Double?>,
+    active: Boolean,
+    modifier: Modifier = Modifier,
+    stripeDensity: Int = 4
+) {
+    Canvas(modifier.aspectRatio(1f).background(Color.Transparent)) {
+        val side = minOf(size.width, size.height)
+        val cx = size.width / 2f
+        val cy = size.height * 0.51f
+        val rim = side * 0.035f
+        val faceRadius = side * 0.465f
+        val darkFace = Color(0xFF071321)
+        val metalOuter = Color(0xFFD5C9A8)
+        val metalMid = Color(0xFF827B6D)
+        val metalInner = Color(0xFFE9E0C9)
 
-        // Establish the bezel substrate first. Drawing this after the stripes
-        // would cover the entire display opening and leave only a gray field.
-        drawRect(darkMetal, Offset.Zero, Size(size.width, size.height))
+        // Circular instrument housing and recessed dial face.
+        drawCircle(Color(0xFF302D29), faceRadius + rim * 1.9f, Offset(cx, cy))
+        drawCircle(metalOuter, faceRadius + rim * 1.45f, Offset(cx, cy), style = Stroke(rim * 1.7f))
+        drawCircle(metalMid, faceRadius + rim * 0.55f, Offset(cx, cy), style = Stroke(rim * 0.8f))
+        drawCircle(metalInner, faceRadius, Offset(cx, cy), style = Stroke(rim * 0.32f))
+        drawCircle(darkFace, faceRadius - rim * 0.15f, Offset(cx, cy))
 
-        // Draw the animated stripe field strictly inside the bezel's inner opening.
-        clipRect(
-            left = innerLeft,
-            top = innerTop,
-            right = innerLeft + innerWidth,
-            bottom = innerTop + innerHeight
-        ) {
-            // Increase stripe count only when needed to fit all three square-pair
-            // rings in the available height. This preserves the requested density
-            // whenever possible without distorting the white+dark pair proportions.
-            val harmonicSum = (1f / 3f) + (1f / 2f) + 1f
-            val minimumBaseBars = kotlin.math.ceil(
-                (2f * innerWidth * harmonicSum) / innerHeight
-            ).toInt()
-            val baseBarsAcross = maxOf(stripeDensity.coerceIn(2, 8), minimumBaseBars)
-            val totalRingHeight = (0 until bandCount).sumOf { band ->
-                val harmonic = (bandCount - band).toFloat()
-                (2f * innerWidth / (baseBarsAcross * harmonic)).toDouble()
-            }.toFloat()
-            // Fill the complete inner opening vertically. Preserve the harmonic
-            // proportions and horizontal stripe spacing, but distribute any spare
-            // height across the three bands instead of leaving empty strips above/below.
-            val verticalFill = if (totalRingHeight > 0f) innerHeight / totalRingHeight else 1f
-            var bandTop = innerTop
-            for (band in 0 until bandCount) {
-                // Top to bottom: second overtone (3rd harmonic), first overtone (2nd), fundamental.
-                val harmonic = bandCount - band
-                val barsAcross = baseBarsAcross * harmonic
-                val period = innerWidth / barsAcross.toFloat()
-                // Scale band height to fill the bezel without changing horizontal stripe width.
-                val bandHeight = 2f * period * verticalFill
-                val top = bandTop
-                bandTop += bandHeight
-                val rowPhase = phases.getOrNull(band)
-                val offset = if (active && rowPhase != null) (rowPhase * period).toFloat() else 0f
-                val alpha = if (rowPhase == null) 0.30f else 1.0f
-
-                val firstStripeIndex = floor(-offset / period).toInt()
-                val firstStripeColor = if (Math.floorMod(firstStripeIndex, 2) == 0) Color.White else Color(0xFF42464C)
-                drawRect(firstStripeColor.copy(alpha = alpha), Offset(innerLeft, top), Size(innerWidth, bandHeight))
-
-                var stripeIndex = firstStripeIndex - 1
-                var x = innerLeft + stripeIndex * period + offset
-                while (x < innerLeft + innerWidth) {
-                    val stripe = if (Math.floorMod(stripeIndex, 2) == 0) Color.White else Color(0xFF42464C)
-                    drawRect(
-                        color = stripe.copy(alpha = alpha),
-                        topLeft = Offset(x, top),
-                        size = Size(period + 1.5f, bandHeight + 0.5f)
-                    )
-                    stripeIndex++
-                    x = innerLeft + stripeIndex * period + offset
-                }
-
-                // Repaint both edges inside the clip with their mathematically correct colors.
-                val leftIndex = floor(-offset / period).toInt()
-                val rightIndex = floor((innerWidth - 0.5f - offset) / period).toInt()
-                val leftColor = if (Math.floorMod(leftIndex, 2) == 0) Color.White else Color(0xFF42464C)
-                val rightColor = if (Math.floorMod(rightIndex, 2) == 0) Color.White else Color(0xFF42464C)
-                drawRect(leftColor.copy(alpha = alpha), Offset(innerLeft, top), Size(edgeMaskWidth, bandHeight))
-                drawRect(rightColor.copy(alpha = alpha), Offset(innerLeft + innerWidth - edgeMaskWidth, top), Size(edgeMaskWidth, bandHeight))
+        // Conn-inspired three concentric strobe tracks. Each track is made of
+        // alternating radial dashes; its rotation is driven by the live pitch error.
+        val ringRadii = listOf(faceRadius * 0.84f, faceRadius * 0.70f, faceRadius * 0.56f)
+        val ringWidth = side * 0.055f
+        val segments = (stripeDensity.coerceIn(2, 8) * 10).coerceAtLeast(24)
+        ringRadii.forEachIndexed { ring, radius ->
+            val phase = phases.getOrNull(ring) ?: 0.0
+            val phaseDegrees = (phase * 180.0).toFloat()
+            val segmentSweep = 180f / segments
+            for (i in 0 until segments) {
+                val startAngle = 180f + i * segmentSweep + phaseDegrees
+                val normalized = Math.floorMod(i, 2)
+                val color = if (normalized == 0) Color(0xFFE6E2D6) else Color(0xFF303B49)
+                drawArc(
+                    color = color.copy(alpha = if (active && phases.getOrNull(ring) != null) 1f else 0.72f),
+                    startAngle = startAngle,
+                    sweepAngle = segmentSweep * 0.78f,
+                    useCenter = false,
+                    topLeft = Offset(cx - radius, cy - radius),
+                    size = Size(radius * 2f, radius * 2f),
+                    style = Stroke(width = ringWidth, cap = androidx.compose.ui.graphics.StrokeCap.Butt)
+                )
             }
         }
 
-        // Finish the continuous metal bezel edges after the stripes; do not
-        // repaint its full rectangle here, or the animated field would be hidden.
-        drawRect(brightMetal.copy(alpha = 0.95f), Offset.Zero, Size(size.width, 1.0.dp.toPx()))
-        drawRect(innerMetal, Offset(0f, size.height - 1.5.dp.toPx()), Size(size.width, 1.5.dp.toPx()))
-        drawRect(brightMetal.copy(alpha = 0.9f), Offset.Zero, Size(1.0.dp.toPx(), size.height))
-        drawRect(innerMetal, Offset(size.width - 1.5.dp.toPx(), 0f), Size(1.5.dp.toPx(), size.height))
-        // Fine inner lip adds depth around the complete assembly, not between rows.
-        drawRect(midMetal.copy(alpha = 0.85f), Offset(frame - 1.dp.toPx(), frame - 1.dp.toPx()),
-            Size(innerWidth + 2.dp.toPx(), 0.7.dp.toPx()))
-        drawRect(darkMetal, Offset(frame - 1.dp.toPx(), size.height - frame),
-            Size(innerWidth + 2.dp.toPx(), 0.7.dp.toPx()))
-        drawRect(darkMetal.copy(alpha = 0.8f), Offset(innerLeft, innerTop), Size(innerWidth, 0.6.dp.toPx()))
-        drawRect(darkMetal.copy(alpha = 0.8f), Offset(innerLeft, innerTop), Size(0.6.dp.toPx(), innerHeight))
-
-        if (!active) {
-            drawCircle(color = Muted.copy(alpha = 0.25f), radius = 4.dp.toPx(),
-                center = Offset(size.width / 2, size.height / 2), style = Stroke(width = 1.dp.toPx()))
+        // Fine radial calibration marks around the upper half of the dial.
+        val tickOuter = faceRadius * 0.97f
+        for (i in 0..40) {
+            val angle = Math.PI + Math.PI * i / 40.0
+            val major = i % 4 == 0
+            val inner = tickOuter - if (major) side * 0.045f else side * 0.022f
+            val x1 = cx + kotlin.math.cos(angle).toFloat() * inner
+            val y1 = cy + kotlin.math.sin(angle).toFloat() * inner
+            val x2 = cx + kotlin.math.cos(angle).toFloat() * tickOuter
+            val y2 = cy + kotlin.math.sin(angle).toFloat() * tickOuter
+            drawLine(Color(0xFF9AA6B2), Offset(x1, y1), Offset(x2, y2),
+                if (major) side * 0.0045f else side * 0.0022f)
         }
+
+        // Fixed vertical reference and horizontal flat/normal/sharp divider.
+        drawLine(Color(0xFFE9E5D9), Offset(cx, cy - faceRadius * 0.99f),
+            Offset(cx, cy + faceRadius * 0.12f), side * 0.006f)
+        drawLine(Color(0xFFB9C2CA), Offset(cx - faceRadius * 0.91f, cy + side * 0.025f),
+            Offset(cx + faceRadius * 0.91f, cy + side * 0.025f), side * 0.004f)
+
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.rgb(226, 231, 235)
+            textAlign = android.graphics.Paint.Align.CENTER
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        }
+        val canvas = drawContext.canvas.nativeCanvas
+        paint.textSize = side * 0.042f
+        listOf("−50", "−25", "0", "+25", "+50").forEachIndexed { index, label ->
+            val x = cx - faceRadius * 0.78f + faceRadius * 1.56f * index / 4f
+            canvas.drawText(label, x, cy - side * 0.005f, paint)
+        }
+        paint.textSize = side * 0.055f
+        paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        canvas.drawText("NORMAL", cx, cy + side * 0.105f, paint)
+        paint.textSize = side * 0.052f
+        paint.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        canvas.drawText("FLAT", cx - faceRadius * 0.70f, cy + side * 0.17f, paint)
+        canvas.drawText("SHARP", cx + faceRadius * 0.70f, cy + side * 0.17f, paint)
+
+        // Readout and instrument identity occupy the lower face, like the original dial.
+        paint.textSize = side * 0.105f
+        paint.typeface = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL)
+        canvas.drawText("STROBINSKI", cx, cy + side * 0.31f, paint)
+        paint.textSize = side * 0.038f
+        paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
+        canvas.drawText(if (active) "LIVE STROBE TUNER" else "WAITING FOR SIGNAL",
+            cx, cy + side * 0.365f, paint)
     }
 }
 
