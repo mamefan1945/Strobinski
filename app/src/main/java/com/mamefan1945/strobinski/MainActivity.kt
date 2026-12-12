@@ -771,7 +771,7 @@ private fun StrobeDisplay(
         // to the densest track at the outside: 4 through 256 markers.
         // Wider bands and tighter radial spacing make the tracks more prominent.
         val ringRadii = (0 until 7).map { index ->
-            faceRadius * (0.91f - index * 0.11f)
+            faceRadius * (0.86f - index * 0.11f)
         }
         val ringWidth = faceRadius * 0.095f
         val markerCounts = (0 until 7).map { index -> 256 shr index }
