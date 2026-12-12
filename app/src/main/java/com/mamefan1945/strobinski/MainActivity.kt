@@ -807,9 +807,9 @@ private fun StrobeDisplay(
         // to the densest track at the outside: 4 through 256 markers.
         // Wider bands and tighter radial spacing make the tracks more prominent.
         val ringRadii = (0 until 7).map { index ->
-            faceRadius * (0.86f - index * 0.11f)
+            faceRadius * (0.90f - index * 0.11f)
         }
-        val ringWidth = faceRadius * 0.095f
+        val ringWidth = faceRadius * 0.108f
         val markerCounts = strobeMarkerCounts(stripeDensity)
         // Clip the moving strobe artwork to the upper semicircle only.
         val ringClip = androidx.compose.ui.graphics.Path().apply {
@@ -842,11 +842,7 @@ private fun StrobeDisplay(
                 }
             }
         }
-        // Hairline separators: a 1 px dark border between every ring.
-        ringRadii.forEach { radius ->
-            drawCircle(Color(0xFF101820), radius, Offset(cx, cy),
-                style = Stroke(width = 1f))
-        }
+        // No separator strokes: adjacent ring bands meet cleanly.
 
         // Fine radial calibration marks around the upper half of the dial.
         val tickOuter = faceRadius * 0.97f
