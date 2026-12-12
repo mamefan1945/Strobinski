@@ -111,10 +111,19 @@ internal fun InstrumentNoteVisual(
                     drawRect(if (active) VisualAccent else Color(0xFFE5E9ED), Offset(i * keyW, 3f), Size(keyW - 1f, h - 6f))
                     drawRect(Color(0xFF202A35), Offset(i * keyW, 3f), Size(keyW - 1f, h - 6f), style = Stroke(1f))
                 }
+                // Black keys sit over the white keys, but must still show the
+                // detected pitch when the active note is a sharp/flat.
                 val blackAfter = listOf(0, 1, 3, 4, 5)
-                for (octave in 0..1) for (position in blackAfter) {
+                val blackSemitoneOffsets = listOf(1, 3, 6, 8, 10)
+                for (octave in 0..1) for (index in blackAfter.indices) {
+                    val position = blackAfter[index]
+                    val midi = 48 + octave * 12 + blackSemitoneOffsets[index]
+                    val active = noteMidi != null && midi == noteMidi
                     val x = (octave * 7 + position + 1) * keyW - keyW * 0.28f
-                    drawRoundRect(Color(0xFF202A35), Offset(x, 3f), Size(keyW * 0.56f, h * 0.57f))
+                    drawRoundRect(if (active) VisualAccent else Color(0xFF202A35),
+                        Offset(x, 3f), Size(keyW * 0.56f, h * 0.57f))
+                    drawRoundRect(if (active) VisualAccent.copy(alpha = 0.9f) else Color(0xFF080B10),
+                        Offset(x, 3f), Size(keyW * 0.56f, h * 0.57f), style = Stroke(1f))
                 }
             } else if (instrumentId == "armenian_duduk") {
                 // Armenian duduk: straight cylindrical body, with the reed at the TOP.
