@@ -376,6 +376,7 @@ private fun StrobinskiApp() {
                                 harmonicMode = harmonicMode,
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 stripeDensity = stripeDensity.roundToInt(),
+                                fitHeightFirst = true,
                                 cents = cents, toleranceCents = inTuneTolerance
                             )
                             Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK", color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
@@ -800,9 +801,10 @@ private fun StrobeDisplay(
     modifier: Modifier = Modifier,
     stripeDensity: Int = 4,
     cents: Double? = null,
-    toleranceCents: Float = 5f
+    toleranceCents: Float = 5f,
+    fitHeightFirst: Boolean = false
 ) {
-    Canvas(modifier.aspectRatio(1f, matchHeightConstraintsFirst = true).background(Color.Transparent)) {
+    Canvas(modifier.aspectRatio(1f, matchHeightConstraintsFirst = fitHeightFirst).background(Color.Transparent)) {
         val side = minOf(size.width, size.height)
         val cx = size.width / 2f
         val cy = size.height * 0.51f
