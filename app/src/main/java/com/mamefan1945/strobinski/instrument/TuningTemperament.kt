@@ -1,5 +1,7 @@
 package com.mamefan1945.strobinski.instrument
 
+import kotlin.math.pow
+
 /** Reference pitch offsets are anchored so A4 always remains the configured reference frequency. */
 enum class TuningTemperament(val displayName: String, private val cMajorOffsets: DoubleArray) {
     EQUAL("Equal temperament", doubleArrayOf(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)),
