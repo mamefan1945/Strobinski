@@ -336,7 +336,6 @@ private fun StrobinskiApp() {
                         ) {
                             Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                             Spacer(Modifier.height(8.dp))
-                            PitchAccuracyIndicator(note = note, cents = cents, active = usable, toleranceCents = inTuneTolerance)
                             PitchHistoryChart(history = pitchHistory, compact = true)
                             Spacer(Modifier.height(8.dp))
                             StrobeDisplay(
@@ -409,7 +408,6 @@ private fun StrobinskiApp() {
                                         fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
                                 }
                             }
-                            PitchAccuracyIndicator(note = null, cents = cents, active = usable, toleranceCents = inTuneTolerance, showNote = false)
                         }
 
                         InstrumentNoteVisual(
@@ -427,13 +425,8 @@ private fun StrobinskiApp() {
                             modifier = Modifier.weight(1f).fillMaxWidth().heightIn(min = 96.dp),
                             stripeDensity = stripeDensity.roundToInt()
                         )
-                        Row(Modifier.fillMaxWidth().height(18.dp), horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Text("FLAT", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
-                            Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK",
-                                color = Muted, fontSize = 8.sp, fontFamily = FontFamily.Monospace)
-                            Text("SHARP", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
-                        }
+                        Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK",
+                            color = Muted, fontSize = 8.sp, fontFamily = FontFamily.Monospace)
                         if (error != null) {
                             Text(error!!, color = Amber, fontSize = 10.sp, maxLines = 1)
                         }
