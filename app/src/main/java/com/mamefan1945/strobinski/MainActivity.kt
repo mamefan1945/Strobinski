@@ -803,14 +803,13 @@ private fun StrobeDisplay(
         drawCircle(metalInner, faceRadius, Offset(cx, cy), style = Stroke(rim * 0.32f))
         drawCircle(darkFace, faceRadius - rim * 0.15f, Offset(cx, cy))
 
-        // Seven concentric strobe rings, ordered from sparse at the center
-        // to the densest track at the outside: 4 through 256 markers.
-        // Wider bands and tighter radial spacing make the tracks more prominent.
-        val ringRadii = (0 until 7).map { index ->
-            faceRadius * (0.865f - index * 0.11f)
-        }
-        val ringWidth = faceRadius * 0.11f
+        // Seven equal-width radial zones, matching the reference strobe:
+        // a four-sector center, then six annuli with 8, 16, 32, 64, 128,
+        // and 256 alternating sectors. The outer edge stays inside the
+        // calibration ticks. Phase order remains outer-to-inner (256 to 4).
         val markerCounts = strobeMarkerCounts(stripeDensity)
+        val ringExtent = faceRadius * 0.92f
+        val bandWidth = ringExtent / 7f
         // Clip the moving strobe artwork to the upper semicircle only.
         val ringClip = androidx.compose.ui.graphics.Path().apply {
             moveTo(cx - faceRadius, cy)
@@ -820,9 +819,9 @@ private fun StrobeDisplay(
             close()
         }
         clipPath(ringClip) {
-            ringRadii.forEachIndexed { ring, radius ->
-                // Normal mode shares the fundamental phase; harmonic mode assigns
-                // one independently measured partial to each ring.
+            // Six annular rings: outermost 256 sectors down to 8 sectors.
+            for (ring in 0 until 6) {
+                val radius = ringExtent - (ring + 0.5f) * bandWidth
                 val phase = phases.getOrNull(ring) ?: 0.0
                 val phaseDegrees = (phase * 360.0).toFloat()
                 val markerCount = markerCounts[ring]
@@ -837,12 +836,31 @@ private fun StrobeDisplay(
                         useCenter = false,
                         topLeft = Offset(cx - radius, cy - radius),
                         size = Size(radius * 2f, radius * 2f),
-                        style = Stroke(width = ringWidth, cap = androidx.compose.ui.graphics.StrokeCap.Butt)
+                        style = Stroke(width = bandWidth, cap = androidx.compose.ui.graphics.StrokeCap.Butt)
                     )
                 }
             }
+
+            // The innermost zone is a true four-sector disk, not a blank
+            // dark circle. It shares the seventh (innermost) phase channel.
+            val centerPhase = phases.getOrNull(6) ?: 0.0
+            val centerPhaseDegrees = (centerPhase * 360.0).toFloat()
+            val centerMarkerCount = markerCounts[6]
+            val centerSweep = 360f / centerMarkerCount
+            for (i in 0 until centerMarkerCount) {
+                val startAngle = -90f + i * centerSweep + centerPhaseDegrees
+                drawArc(
+                    color = (if (i % 2 == 0) Color.White else Color.Black)
+                        .copy(alpha = if (active && phases.getOrNull(6) != null) 1f else 0.72f),
+                    startAngle = startAngle,
+                    sweepAngle = centerSweep,
+                    useCenter = true,
+                    topLeft = Offset(cx - bandWidth, cy - bandWidth),
+                    size = Size(bandWidth * 2f, bandWidth * 2f),
+                    style = androidx.compose.ui.graphics.drawscope.Fill
+                )
+            }
         }
-        // No separator strokes: adjacent ring bands meet cleanly.
 
         // Fine radial calibration marks around the upper half of the dial.
         val tickOuter = faceRadius * 0.97f
