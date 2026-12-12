@@ -342,13 +342,10 @@ private fun StrobinskiApp() {
                                 phases = listOf(phases[2], phases[1], phases[0]),
                                 active = running,
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                                stripeDensity = stripeDensity.roundToInt()
+                                stripeDensity = stripeDensity.roundToInt(),
+                                cents = cents, toleranceCents = inTuneTolerance
                             )
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("FLAT", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                                Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK", color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
-                                Text("SHARP", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                            }
+                            Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK", color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
                             if (selectedPreset.strings.size <= 6) {
                                 Spacer(Modifier.height(6.dp))
                                 StringGuidance(
@@ -423,7 +420,8 @@ private fun StrobinskiApp() {
                             phases = listOf(phases[2], phases[1], phases[0]),
                             active = running,
                             modifier = Modifier.weight(1f).fillMaxWidth().heightIn(min = 96.dp),
-                            stripeDensity = stripeDensity.roundToInt()
+                            stripeDensity = stripeDensity.roundToInt(),
+                            cents = cents, toleranceCents = inTuneTolerance
                         )
                         Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK",
                             color = Muted, fontSize = 8.sp, fontFamily = FontFamily.Monospace)
@@ -745,7 +743,9 @@ private fun StrobeDisplay(
     phases: List<Double?>,
     active: Boolean,
     modifier: Modifier = Modifier,
-    stripeDensity: Int = 4
+    stripeDensity: Int = 4,
+    cents: Double? = null,
+    toleranceCents: Float = 5f
 ) {
     Canvas(modifier.aspectRatio(1f).background(Color.Transparent)) {
         val side = minOf(size.width, size.height)
@@ -807,8 +807,31 @@ private fun StrobeDisplay(
         // Fixed vertical reference and horizontal flat/normal/sharp divider.
         drawLine(Color(0xFFE9E5D9), Offset(cx, cy - faceRadius * 0.99f),
             Offset(cx, cy + faceRadius * 0.12f), side * 0.006f)
-        drawLine(Color(0xFFB9C2CA), Offset(cx - faceRadius * 0.91f, cy + side * 0.025f),
-            Offset(cx + faceRadius * 0.91f, cy + side * 0.025f), side * 0.004f)
+        // Linear cents meter is anchored directly to the dial's flat/normal/sharp
+        // divider. Its center is the zero point; the marker tracks measured cents.
+        val meterY = cy + side * 0.025f
+        val meterLeft = cx - faceRadius * 0.91f
+        val meterRight = cx + faceRadius * 0.91f
+        val meterWidth = meterRight - meterLeft
+        val meterHeight = side * 0.018f
+        drawRoundRect(Color(0xFF35414D),
+            Offset(meterLeft, meterY - meterHeight / 2f),
+            Size(meterWidth, meterHeight),
+            androidx.compose.ui.geometry.CornerRadius(meterHeight / 2f))
+        val inTuneWidth = meterWidth * (toleranceCents.coerceIn(1f, 20f) / 50f)
+        drawRoundRect(Color(0xFF1F9D63),
+            Offset(cx - inTuneWidth, meterY - meterHeight / 2f),
+            Size(inTuneWidth * 2f, meterHeight),
+            androidx.compose.ui.geometry.CornerRadius(meterHeight / 2f))
+        if (active && cents != null && cents.isFinite()) {
+            val markerX = cx + (cents / 50.0).coerceIn(-1.0, 1.0).toFloat() * meterWidth / 2f
+            drawLine(Color.White, Offset(markerX, meterY - side * 0.035f),
+                Offset(markerX, meterY + side * 0.035f), side * 0.008f)
+            drawCircle(Color.White, side * 0.009f, Offset(markerX, meterY))
+        } else {
+            drawLine(Color(0xFFCBD2D8), Offset(cx, meterY - side * 0.025f),
+                Offset(cx, meterY + side * 0.025f), side * 0.004f)
+        }
 
         val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = android.graphics.Color.rgb(226, 231, 235)
