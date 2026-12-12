@@ -214,11 +214,16 @@ internal fun InstrumentNoteVisual(
                 val count = strings.size.coerceIn(1, 6)
                 val spacing = (bottom - top) / (count - 1).coerceAtLeast(1)
                 for (i in 0 until count) {
+                    // Guitar and bass strings are stored low-to-high in the tuning
+                    // catalog, but the fretboard is drawn high-to-low from top to bottom.
+                    // This puts the low E (or low B) at the bottom, as on a real neck.
+                    val stringIndex = if (guitar) count - 1 - i else i
                     val y = if (count == 1) h / 2f else top + i * spacing
-                    drawLine(if (activeStringIndex == i) VisualAccent else VisualString, Offset(left, y), Offset(right, y),
-                        if (activeStringIndex == i) 2.dp.toPx() else 1.dp.toPx())
-                    if (guitar && noteMidi != null && i < strings.size) {
-                        val fret = noteMidi - visualMidi(strings[i])
+                    drawLine(if (activeStringIndex == stringIndex) VisualAccent else VisualString,
+                        Offset(left, y), Offset(right, y),
+                        if (activeStringIndex == stringIndex) 2.dp.toPx() else 1.dp.toPx())
+                    if (guitar && noteMidi != null && stringIndex < strings.size) {
+                        val fret = noteMidi - visualMidi(strings[stringIndex])
                         if (fret in 0..5) {
                             val x = if (fret == 0) left else left + (right - left) * ((fret - 0.5f) / 6f)
                             drawCircle(VisualAccent, 4.dp.toPx(), Offset(x, y))
