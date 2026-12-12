@@ -182,6 +182,17 @@ private fun StrobinskiApp() {
         } else error = "Microphone permission is required to tune."
     }
 
+    // Automatically begin tuning when this screen opens.
+    LaunchedEffect(Unit) {
+        if (permissionGranted) {
+            error = null
+            running = true
+            engine.start()
+        } else {
+            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
     androidx.compose.runtime.DisposableEffect(running) {
         val window = (context as? ComponentActivity)?.window
         if (running) {
@@ -306,7 +317,7 @@ private fun StrobinskiApp() {
                                 Text("PRECISION STROBE TUNER", color = Muted, fontSize = 9.sp, letterSpacing = 1.7.sp)
                             }
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                                TextButton(onClick = { settingsOpen = true }) { Text("SETTINGS  ⚙", color = Cyan, fontSize = 10.sp) }
+                                TextButton(onClick = { settingsOpen = true }) { Text("⚙", color = Cyan, fontSize = 21.sp) }
                                 TextButton(onClick = { if (running) { engine.stop(); running = false; estimate = null }; toneDialogOpen = true }) { Text("TONE  ♪", color = Cyan, fontSize = 10.sp) }
                             }
                             Spacer(Modifier.weight(1f))
@@ -342,16 +353,6 @@ private fun StrobinskiApp() {
                                 )
                             }
                             Spacer(Modifier.weight(1f))
-                            Spacer(Modifier.weight(1f))
-                            androidx.compose.material3.Button(
-                                onClick = {
-                                    if (running) { engine.stop(); running = false; estimate = null }
-                                    else if (permissionGranted) { error = null; running = true; engine.start() }
-                                    else permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                                },
-                                modifier = Modifier.fillMaxWidth().height(48.dp),
-                                shape = RoundedCornerShape(14.dp)
-                            ) { Text(if (running) "PAUSE LISTENING" else "START TUNING", letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold) }
                             if (error != null) Text(error!!, color = Amber, fontSize = 11.sp)
                         }
                         Column(
@@ -403,7 +404,7 @@ private fun StrobinskiApp() {
                                 Text("PRECISION STROBE TUNER", color = Muted, fontSize = 8.sp, letterSpacing = 1.5.sp)
                             }
                             Text("A4 ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
-                            TextButton(onClick = { settingsOpen = true }) { Text("SETTINGS", color = Cyan, fontSize = 9.sp) }
+                            TextButton(onClick = { settingsOpen = true }) { Text("⚙", color = Cyan, fontSize = 20.sp) }
                             TextButton(onClick = { if (running) { engine.stop(); running = false; estimate = null }; toneDialogOpen = true }) { Text("TONE", color = Cyan, fontSize = 9.sp) }
                         }
 
@@ -461,14 +462,7 @@ private fun StrobinskiApp() {
                         if (error != null) {
                             Text(error!!, color = Amber, fontSize = 10.sp, maxLines = 1)
                         }
-                        androidx.compose.material3.Button(
-                            onClick = {
-                                if (running) { engine.stop(); running = false; estimate = null }
-                                else if (permissionGranted) { error = null; running = true; engine.start() }
-                                else permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                            },
-                            modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)
-                        ) { Text(if (running) "PAUSE LISTENING" else "START TUNING", letterSpacing = 1.3.sp, fontWeight = FontWeight.Bold) }
+                        // Listening starts automatically when the tuner opens.
                     }
                 }
             }
