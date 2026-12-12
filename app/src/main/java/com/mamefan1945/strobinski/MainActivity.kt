@@ -421,7 +421,7 @@ private fun StrobinskiApp() {
                             modifier = Modifier.weight(1f).fillMaxWidth(),
                             stripeDensity = stripeDensity.roundToInt(),
                             cents = cents, toleranceCents = inTuneTolerance,
-                            fitHeightFirst = true
+                            fitHeightFirst = false
                         )
                         Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK",
                             color = Muted, fontSize = 8.sp, fontFamily = FontFamily.Monospace)
