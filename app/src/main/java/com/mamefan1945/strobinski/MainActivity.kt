@@ -324,37 +324,13 @@ private fun StrobinskiApp() {
                                 TextButton(onClick = { if (running) { engine.stop(); running = false; estimate = null }; toneDialogOpen = true }) { Text("TONE  ♪", color = Cyan, fontSize = 10.sp) }
                             }
                             Spacer(Modifier.weight(1f))
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                    Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 10.sp, letterSpacing = 1.8.sp)
-                                    TextButton(onClick = { frozen = !frozen }) { Text(if (frozen) "UNFREEZE" else "FREEZE", color = if (frozen) Amber else Cyan, fontSize = 10.sp) }
-                                }
-                                Box(
-                                    modifier = Modifier.fillMaxWidth().height(64.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        note ?: "—",
-                                        color = White,
-                                        fontSize = 52.sp,
-                                        lineHeight = 56.sp,
-                                        fontWeight = FontWeight.Light,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
-                                Text(measured?.let { "%.3f Hz".format(it) } ?: "Play a single note", color = Cyan, fontSize = 15.sp, fontFamily = FontFamily.Monospace)
-                                Text(cents?.let { "%+.2f cents".format(it) } ?: "Waiting for stable signal",
-                                    color = when { cents == null -> Muted; abs(cents) < 0.5 -> Cyan; else -> Amber },
-                                    fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
-                                InstrumentNoteVisual(
-                                    instrumentId = selectedInstrument.id,
-                                    presetId = selectedPreset.id,
-                                    strings = selectedPreset.strings,
-                                    detectedNote = if (usable) note else null,
-                                    activeStringIndex = activeStringIndex
-                                )
-                            }
+                            InstrumentNoteVisual(
+                                instrumentId = selectedInstrument.id,
+                                presetId = selectedPreset.id,
+                                strings = selectedPreset.strings,
+                                detectedNote = if (usable) note else null,
+                                activeStringIndex = activeStringIndex
+                            )
                             Spacer(Modifier.weight(1f))
                             if (error != null) Text(error!!, color = Amber, fontSize = 11.sp)
                         }
@@ -363,7 +339,10 @@ private fun StrobinskiApp() {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(onClick = { frozen = !frozen }) {
+                                    Text(if (frozen) "UNFREEZE" else "FREEZE", color = if (frozen) Amber else Cyan, fontSize = 9.sp)
+                                }
                                 StrobeModeButton(harmonicMode = harmonicMode, onToggle = { harmonicMode = !harmonicMode })
                             }
                             Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
@@ -413,35 +392,6 @@ private fun StrobinskiApp() {
                             TextButton(onClick = { if (running) { engine.stop(); running = false; estimate = null }; toneDialogOpen = true }) { Text("TONE", color = Cyan, fontSize = 9.sp) }
                         }
 
-                        Column(
-                            Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 5.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(if (usable) "DETECTED NOTE" else "LISTENING FOR A NOTE", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp,
-                                    modifier = Modifier.weight(1f))
-                                TextButton(onClick = { frozen = !frozen }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                                    Text(if (frozen) "UNFREEZE" else "FREEZE", color = if (frozen) Amber else Cyan, fontSize = 9.sp)
-                                }
-                            }
-                            Row(
-                                Modifier.fillMaxWidth().height(62.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                Text(note ?: "—", color = White, fontSize = 54.sp, lineHeight = 58.sp,
-                                    fontWeight = FontWeight.Light, maxLines = 1, softWrap = false)
-                                Spacer(Modifier.width(18.dp))
-                                Column(horizontalAlignment = Alignment.Start) {
-                                    Text(measured?.let { "%.2f Hz".format(it) } ?: "— Hz", color = Cyan,
-                                        fontSize = 14.sp, fontFamily = FontFamily.Monospace)
-                                    Text(cents?.let { "%+.1f¢".format(it) } ?: "Waiting",
-                                        color = when { cents == null -> Muted; abs(cents) <= inTuneTolerance -> Cyan; else -> Amber },
-                                        fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
-                                }
-                            }
-                        }
-
                         InstrumentNoteVisual(
                             instrumentId = selectedInstrument.id,
                             presetId = selectedPreset.id,
@@ -451,7 +401,10 @@ private fun StrobinskiApp() {
                         )
 
                         Spacer(Modifier.height(4.dp))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = { frozen = !frozen }) {
+                                Text(if (frozen) "UNFREEZE" else "FREEZE", color = if (frozen) Amber else Cyan, fontSize = 9.sp)
+                            }
                             StrobeModeButton(harmonicMode = harmonicMode, onToggle = { harmonicMode = !harmonicMode })
                         }
                         StrobeDisplay(
@@ -459,6 +412,8 @@ private fun StrobinskiApp() {
                             active = running,
                             harmonicMode = harmonicMode,
                             detectedNote = if (usable) note else null,
+                            detectedFrequency = measured,
+                            detectedCents = cents,
                             modifier = Modifier.weight(1f).fillMaxWidth().heightIn(min = 96.dp),
                             stripeDensity = stripeDensity.roundToInt(),
                             cents = cents, toleranceCents = inTuneTolerance
@@ -801,6 +756,8 @@ private fun StrobeDisplay(
     active: Boolean,
     harmonicMode: Boolean,
     detectedNote: String? = null,
+    detectedFrequency: Double? = null,
+    detectedCents: Double? = null,
     modifier: Modifier = Modifier,
     stripeDensity: Int = 4,
     cents: Double? = null,
@@ -922,21 +879,33 @@ private fun StrobeDisplay(
         paint.textSize = side * 0.042f
         listOf("−50", "−25", "0", "+25", "+50").forEachIndexed { index, label ->
             val x = cx - faceRadius * 0.78f + faceRadius * 1.56f * index / 4f
-            canvas.drawText(label, x, cy + side * 0.135f, paint)
+            canvas.drawText(label, x, cy + side * 0.12f, paint)
         }
         paint.textSize = side * 0.052f
         paint.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         canvas.drawText("FLAT", cx - faceRadius * 0.70f, cy + side * 0.17f, paint)
         canvas.drawText("SHARP", cx + faceRadius * 0.70f, cy + side * 0.17f, paint)
 
-        // The detected note takes the prominent lower-face readout position.
-        paint.textSize = side * 0.15f
+        // Detected pitch details are consolidated in the lower half of the dial.
+        paint.textSize = side * 0.14f
         paint.typeface = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL)
-        canvas.drawText(detectedNote ?: "—", cx, cy + side * 0.31f, paint)
-        paint.textSize = side * 0.038f
+        canvas.drawText(detectedNote ?: "—", cx, cy + side * 0.285f, paint)
+        paint.textSize = side * 0.040f
+        paint.typeface = android.graphics.Typeface.create("monospace", android.graphics.Typeface.NORMAL)
+        canvas.drawText(detectedFrequency?.let { "%.2f Hz".format(it) } ?: "— Hz", cx, cy + side * 0.335f, paint)
+        paint.textSize = side * 0.043f
+        paint.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        paint.color = when {
+            detectedCents == null -> android.graphics.Color.rgb(154, 166, 178)
+            kotlin.math.abs(detectedCents) <= toleranceCents -> android.graphics.Color.rgb(69, 220, 158)
+            else -> android.graphics.Color.rgb(255, 190, 90)
+        }
+        canvas.drawText(detectedCents?.let { "%+.1f¢".format(it) } ?: "—¢", cx, cy + side * 0.385f, paint)
+        paint.color = android.graphics.Color.rgb(226, 231, 235)
+        paint.textSize = side * 0.032f
         paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
         canvas.drawText(if (!active) "WAITING FOR SIGNAL" else if (harmonicMode) "HARMONIC ANALYSIS" else "LIVE STROBE TUNER",
-            cx, cy + side * 0.365f, paint)
+            cx, cy + side * 0.43f, paint)
     }
 }
 
