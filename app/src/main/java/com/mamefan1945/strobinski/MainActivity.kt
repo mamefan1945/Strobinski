@@ -919,9 +919,6 @@ private fun StrobeDisplay(
             val x = cx - faceRadius * 0.78f + faceRadius * 1.56f * index / 4f
             canvas.drawText(label, x, cy + side * 0.135f, paint)
         }
-        paint.textSize = side * 0.055f
-        paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-        canvas.drawText("NORMAL", cx, cy + side * 0.105f, paint)
         paint.textSize = side * 0.052f
         paint.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         canvas.drawText("FLAT", cx - faceRadius * 0.70f, cy + side * 0.17f, paint)
