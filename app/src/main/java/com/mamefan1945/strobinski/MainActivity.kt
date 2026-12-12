@@ -766,23 +766,24 @@ private fun StrobeDisplay(
         drawCircle(metalInner, faceRadius, Offset(cx, cy), style = Stroke(rim * 0.32f))
         drawCircle(darkFace, faceRadius - rim * 0.15f, Offset(cx, cy))
 
-        // Conn-inspired three concentric strobe tracks. Each track is made of
-        // alternating radial dashes; its rotation is driven by the live pitch error.
+        // Three complete concentric strobe rings with identical radial thickness.
+        // Marker arcs grow progressively larger toward the center: 64 outer,
+        // 16 middle, and exactly four inner markers (two black, two white).
         val ringRadii = listOf(faceRadius * 0.84f, faceRadius * 0.70f, faceRadius * 0.56f)
         val ringWidth = side * 0.055f
-        val segments = (stripeDensity.coerceIn(2, 8) * 10).coerceAtLeast(24)
+        val markerCounts = listOf(64, 16, 4)
         ringRadii.forEachIndexed { ring, radius ->
             val phase = phases.getOrNull(ring) ?: 0.0
-            val phaseDegrees = (phase * 180.0).toFloat()
-            val segmentSweep = 180f / segments
-            for (i in 0 until segments) {
-                val startAngle = 180f + i * segmentSweep + phaseDegrees
-                val normalized = Math.floorMod(i, 2)
-                val color = if (normalized == 0) Color(0xFFE6E2D6) else Color(0xFF303B49)
+            val phaseDegrees = (phase * 360.0).toFloat()
+            val markerCount = markerCounts[ring]
+            val segmentSweep = 360f / markerCount
+            for (i in 0 until markerCount) {
+                val startAngle = -90f + i * segmentSweep + phaseDegrees
+                val color = if (i % 2 == 0) Color.White else Color.Black
                 drawArc(
                     color = color.copy(alpha = if (active && phases.getOrNull(ring) != null) 1f else 0.72f),
                     startAngle = startAngle,
-                    sweepAngle = segmentSweep * 0.78f,
+                    sweepAngle = segmentSweep,
                     useCenter = false,
                     topLeft = Offset(cx - radius, cy - radius),
                     size = Size(radius * 2f, radius * 2f),
