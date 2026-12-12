@@ -917,7 +917,7 @@ private fun StrobeDisplay(
         paint.textSize = side * 0.042f
         listOf("−50", "−25", "0", "+25", "+50").forEachIndexed { index, label ->
             val x = cx - faceRadius * 0.78f + faceRadius * 1.56f * index / 4f
-            canvas.drawText(label, x, cy - side * 0.005f, paint)
+            canvas.drawText(label, x, cy + side * 0.135f, paint)
         }
         paint.textSize = side * 0.055f
         paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
