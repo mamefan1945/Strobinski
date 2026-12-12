@@ -791,7 +791,7 @@ private fun StrobeDisplay(
         val cy = size.height * 0.51f
         val rim = side * 0.035f
         val faceRadius = side * 0.465f
-        val darkFace = Color(0xFF071321)
+        val darkFace = Color(0xFF263746)
         val metalOuter = Color(0xFFD5C9A8)
         val metalMid = Color(0xFF827B6D)
         val metalInner = Color(0xFFE9E0C9)
@@ -807,9 +807,9 @@ private fun StrobeDisplay(
         // to the densest track at the outside: 4 through 256 markers.
         // Wider bands and tighter radial spacing make the tracks more prominent.
         val ringRadii = (0 until 7).map { index ->
-            faceRadius * (0.90f - index * 0.11f)
+            faceRadius * (0.865f - index * 0.11f)
         }
-        val ringWidth = faceRadius * 0.108f
+        val ringWidth = faceRadius * 0.11f
         val markerCounts = strobeMarkerCounts(stripeDensity)
         // Clip the moving strobe artwork to the upper semicircle only.
         val ringClip = androidx.compose.ui.graphics.Path().apply {
