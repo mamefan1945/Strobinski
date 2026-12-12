@@ -767,15 +767,14 @@ private fun StrobeDisplay(
         drawCircle(metalInner, faceRadius, Offset(cx, cy), style = Stroke(rim * 0.32f))
         drawCircle(darkFace, faceRadius - rim * 0.15f, Offset(cx, cy))
 
-        // Seven complete concentric strobe rings, all the same radial height.
-        // Starting at the center: 4, 8, 16, 32, 64, 128, 256 markers.
-        // Each ring has equal numbers of black and white markers; the innermost
-        // ring therefore has exactly two black and two white markers.
+        // Seven concentric strobe rings, ordered from sparse at the center
+        // to the densest track at the outside: 4 through 256 markers.
+        // Wider bands and tighter radial spacing make the tracks more prominent.
         val ringRadii = (0 until 7).map { index ->
-            faceRadius * (0.86f - index * 0.08f)
+            faceRadius * (0.91f - index * 0.11f)
         }
-        val ringWidth = faceRadius * 0.065f
-        val markerCounts = (0 until 7).map { index -> 4 shl index }
+        val ringWidth = faceRadius * 0.095f
+        val markerCounts = (0 until 7).map { index -> 256 shr index }
         // Clip the moving strobe artwork to the upper semicircle only.
         val ringClip = androidx.compose.ui.graphics.Path().apply {
             moveTo(cx - faceRadius, cy)
