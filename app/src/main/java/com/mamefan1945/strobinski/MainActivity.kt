@@ -354,6 +354,8 @@ private fun StrobinskiApp() {
                                 active = running,
                                 harmonicMode = harmonicMode,
                                 detectedNote = if (usable) note else null,
+                                detectedFrequency = measured,
+                                detectedCents = cents,
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 stripeDensity = stripeDensity.roundToInt(),
                                 fitHeightFirst = true,
@@ -400,7 +402,9 @@ private fun StrobinskiApp() {
                             activeStringIndex = activeStringIndex
                         )
 
-                        Spacer(Modifier.height(4.dp))
+                        PitchHistoryChart(history = pitchHistory, compact = true)
+
+                        Spacer(Modifier.height(2.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                             TextButton(onClick = { frozen = !frozen }) {
                                 Text(if (frozen) "UNFREEZE" else "FREEZE", color = if (frozen) Amber else Cyan, fontSize = 9.sp)
@@ -414,9 +418,10 @@ private fun StrobinskiApp() {
                             detectedNote = if (usable) note else null,
                             detectedFrequency = measured,
                             detectedCents = cents,
-                            modifier = Modifier.weight(1f).fillMaxWidth().heightIn(min = 96.dp),
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
                             stripeDensity = stripeDensity.roundToInt(),
-                            cents = cents, toleranceCents = inTuneTolerance
+                            cents = cents, toleranceCents = inTuneTolerance,
+                            fitHeightFirst = true
                         )
                         Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK",
                             color = Muted, fontSize = 8.sp, fontFamily = FontFamily.Monospace)
