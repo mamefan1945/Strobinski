@@ -206,12 +206,15 @@ internal fun InstrumentNoteVisual(
                         radius = 3.2.dp.toPx(), center = Offset(w / 2f, y))
                 }
             } else {
-                val guitar = instrumentId == "guitar" || instrumentId == "bass_guitar"
-                val left = if (guitar) w * 0.12f else w * 0.06f
+                // Fretted strummed instruments share a fretboard view. Sort their strings by pitch
+                // below rather than relying on catalog order (the banjo fifth string is unusual).
+                val fretboard = instrumentId in setOf("guitar", "bass_guitar", "mandolin", "banjo")
+                val guitar = fretboard
+                val left = if (fretboard) w * 0.12f else w * 0.06f
                 val right = w * 0.96f
                 val top = h * 0.16f
                 val bottom = h * 0.84f
-                if (guitar) {
+                if (fretboard) {
                     drawRoundRect(Color(0xFF76583D), Offset(left - 10f, top - 7f), Size(22f, bottom - top + 14f), cornerRadius = CornerRadius(5f))
                     drawRect(Color(0xFF5B4636), Offset(left, top), Size(right - left, bottom - top))
                     drawLine(VisualMetal, Offset(left, top - 2f), Offset(left, bottom + 2f), 3.dp.toPx())
@@ -222,16 +225,16 @@ internal fun InstrumentNoteVisual(
                 }
                 val count = strings.size.coerceIn(1, 6)
                 val spacing = (bottom - top) / (count - 1).coerceAtLeast(1)
+                val displayOrder = if (fretboard) strings.indices.sortedByDescending { visualMidi(strings[it]) } else strings.indices.toList()
                 for (i in 0 until count) {
-                    // Guitar and bass strings are stored low-to-high in the tuning
-                    // catalog, but the fretboard is drawn high-to-low from top to bottom.
-                    // This puts the low E (or low B) at the bottom, as on a real neck.
-                    val stringIndex = if (guitar) count - 1 - i else i
+                    // Highest pitch at the top; lowest pitch at the bottom. Preserve source
+                    // indices so active-string highlighting and fret positions stay aligned.
+                    val stringIndex = displayOrder[i]
                     val y = if (count == 1) h / 2f else top + i * spacing
                     drawLine(if (activeStringIndex == stringIndex) VisualAccent else VisualString,
                         Offset(left, y), Offset(right, y),
                         if (activeStringIndex == stringIndex) 2.dp.toPx() else 1.dp.toPx())
-                    if (guitar && noteMidi != null && stringIndex < strings.size) {
+                    if (fretboard && noteMidi != null && stringIndex < strings.size) {
                         val fret = noteMidi - visualMidi(strings[stringIndex])
                         if (fret in 0..5) {
                             val x = if (fret == 0) left else left + (right - left) * ((fret - 0.5f) / 6f)
@@ -244,7 +247,7 @@ internal fun InstrumentNoteVisual(
                         cornerRadius = CornerRadius(8f), style = Stroke(1.dp.toPx()))
                     if (noteMidi != null) drawCircle(VisualAccent, 4.dp.toPx(),
                         Offset(left + (right - left) * (Math.floorMod(noteMidi, 12) / 11f), h / 2f))
-                } else drawLine(Color(0xFFE2C58E), Offset(left, top - 4f), Offset(left, bottom + 4f), 2.dp.toPx())
+                } else if (fretboard) drawLine(Color(0xFFE2C58E), Offset(left, top - 4f), Offset(left, bottom + 4f), 2.dp.toPx())
             }
         }
     }
