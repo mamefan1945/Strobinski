@@ -766,14 +766,20 @@ private fun StrobeDisplay(
         drawCircle(metalInner, faceRadius, Offset(cx, cy), style = Stroke(rim * 0.32f))
         drawCircle(darkFace, faceRadius - rim * 0.15f, Offset(cx, cy))
 
-        // Three complete concentric strobe rings with identical radial thickness.
-        // Marker arcs grow progressively larger toward the center: 64 outer,
-        // 16 middle, and exactly four inner markers (two black, two white).
-        val ringRadii = listOf(faceRadius * 0.84f, faceRadius * 0.70f, faceRadius * 0.56f)
-        val ringWidth = side * 0.055f
-        val markerCounts = listOf(64, 16, 4)
+        // Seven complete concentric strobe rings, all the same radial height.
+        // Starting at the center: 4, 8, 16, 32, 64, 128, 256 markers.
+        // Each ring has equal numbers of black and white markers; the innermost
+        // ring therefore has exactly two black and two white markers.
+        val ringRadii = (0 until 7).map { index ->
+            faceRadius * (0.86f - index * 0.08f)
+        }
+        val ringWidth = faceRadius * 0.065f
+        val markerCounts = (0 until 7).map { index -> 4 shl index }
         ringRadii.forEachIndexed { ring, radius ->
-            val phase = phases.getOrNull(ring) ?: 0.0
+            // The analyzer currently supplies three independently tracked partial
+            // phases. Cycle those phase tracks across the seven visual subdivisions.
+            val phaseIndex = ring % phases.size.coerceAtLeast(1)
+            val phase = phases.getOrNull(phaseIndex) ?: 0.0
             val phaseDegrees = (phase * 360.0).toFloat()
             val markerCount = markerCounts[ring]
             val segmentSweep = 360f / markerCount
@@ -781,9 +787,9 @@ private fun StrobeDisplay(
                 val startAngle = -90f + i * segmentSweep + phaseDegrees
                 val color = if (i % 2 == 0) Color.White else Color.Black
                 drawArc(
-                    color = color.copy(alpha = if (active && phases.getOrNull(ring) != null) 1f else 0.72f),
+                    color = color.copy(alpha = if (active && phases.getOrNull(phaseIndex) != null) 1f else 0.72f),
                     startAngle = startAngle,
-                    sweepAngle = segmentSweep,
+                    sweepAngle = segmentSweep * 0.92f,
                     useCenter = false,
                     topLeft = Offset(cx - radius, cy - radius),
                     size = Size(radius * 2f, radius * 2f),
