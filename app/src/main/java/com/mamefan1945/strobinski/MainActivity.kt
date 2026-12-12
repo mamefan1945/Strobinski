@@ -374,6 +374,7 @@ private fun StrobinskiApp() {
                                 phases = if (harmonicMode) phases.reversed() else List(7) { phases.firstOrNull() },
                                 active = running,
                                 harmonicMode = harmonicMode,
+                                detectedNote = if (usable) note else null,
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 stripeDensity = stripeDensity.roundToInt(),
                                 fitHeightFirst = true,
@@ -457,6 +458,7 @@ private fun StrobinskiApp() {
                             phases = if (harmonicMode) phases.reversed() else List(7) { phases.firstOrNull() },
                             active = running,
                             harmonicMode = harmonicMode,
+                            detectedNote = if (usable) note else null,
                             modifier = Modifier.weight(1f).fillMaxWidth().heightIn(min = 96.dp),
                             stripeDensity = stripeDensity.roundToInt(),
                             cents = cents, toleranceCents = inTuneTolerance
@@ -798,6 +800,7 @@ private fun StrobeDisplay(
     phases: List<Double?>,
     active: Boolean,
     harmonicMode: Boolean,
+    detectedNote: String? = null,
     modifier: Modifier = Modifier,
     stripeDensity: Int = 4,
     cents: Double? = null,
@@ -926,10 +929,10 @@ private fun StrobeDisplay(
         canvas.drawText("FLAT", cx - faceRadius * 0.70f, cy + side * 0.17f, paint)
         canvas.drawText("SHARP", cx + faceRadius * 0.70f, cy + side * 0.17f, paint)
 
-        // Readout and instrument identity occupy the lower face, like the original dial.
-        paint.textSize = side * 0.105f
+        // The detected note takes the prominent lower-face readout position.
+        paint.textSize = side * 0.15f
         paint.typeface = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL)
-        canvas.drawText("STROBINSKI", cx, cy + side * 0.31f, paint)
+        canvas.drawText(detectedNote ?: "—", cx, cy + side * 0.31f, paint)
         paint.textSize = side * 0.038f
         paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
         canvas.drawText(if (!active) "WAITING FOR SIGNAL" else if (harmonicMode) "HARMONIC ANALYSIS" else "LIVE STROBE TUNER",
