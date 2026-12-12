@@ -9,7 +9,7 @@ This file is the project feature ledger. Check it before proposing enhancements;
 
 ## Implemented
 
-- Seven concentric strobe rings, outer-to-inner marker counts 256, 128, 64, 32, 16, 8, 4; upper-half display mask and dial calibration scale.
+- Seven radial strobe zones matching the reference pattern: a four-sector center disk plus six equal-width annuli with 8, 16, 32, 64, 128, and 256 alternating sectors; upper-half display mask and dial calibration scale.
 - Normal mode (all rings share fundamental pitch error) and Harmonic mode (up to seven independently measured spectral partials; unavailable partials are not inferred).
 - YIN pitch detection on a 12 kHz decimated signal, using the original 48 kHz stream for harmonic FFT analysis.
 - Pitch confidence/RMS gating, median pitch stabilization, octave-jump rejection unless a high-confidence new note is detected, and short dropout hold.
