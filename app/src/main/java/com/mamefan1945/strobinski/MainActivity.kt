@@ -36,6 +36,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.TextButton
@@ -317,7 +320,7 @@ private fun StrobinskiApp() {
                                 Text("PRECISION STROBE TUNER", color = Muted, fontSize = 9.sp, letterSpacing = 1.7.sp)
                             }
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                                TextButton(onClick = { settingsOpen = true }) { Text("⚙", color = Cyan, fontSize = 21.sp) }
+                                TextButton(onClick = { settingsOpen = true }) { Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = Cyan) }
                                 TextButton(onClick = { if (running) { engine.stop(); running = false; estimate = null }; toneDialogOpen = true }) { Text("TONE  ♪", color = Cyan, fontSize = 10.sp) }
                             }
                             Spacer(Modifier.weight(1f))
@@ -404,7 +407,7 @@ private fun StrobinskiApp() {
                                 Text("PRECISION STROBE TUNER", color = Muted, fontSize = 8.sp, letterSpacing = 1.5.sp)
                             }
                             Text("A4 ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
-                            TextButton(onClick = { settingsOpen = true }) { Text("⚙", color = Cyan, fontSize = 20.sp) }
+                            TextButton(onClick = { settingsOpen = true }) { Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = Cyan) }
                             TextButton(onClick = { if (running) { engine.stop(); running = false; estimate = null }; toneDialogOpen = true }) { Text("TONE", color = Cyan, fontSize = 9.sp) }
                         }
 
