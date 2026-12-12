@@ -100,6 +100,7 @@ private fun StrobinskiApp() {
     var error by remember { mutableStateOf<String?>(null) }
     val preferences = remember { context.getSharedPreferences("strobinski_settings", android.content.Context.MODE_PRIVATE) }
     var frozen by remember { mutableStateOf(false) }
+    var harmonicMode by remember { mutableStateOf(preferences.getBoolean("harmonic_mode", false)) }
     var sensitivity by remember { mutableFloatStateOf(preferences.getFloat("sensitivity", 65f)) }
     var inTuneTolerance by remember { mutableFloatStateOf(preferences.getFloat("in_tune_tolerance", 5f)) }
     var stripeDensity by remember { mutableFloatStateOf(preferences.getFloat("stripe_density", 4f)) }
@@ -119,8 +120,8 @@ private fun StrobinskiApp() {
     val activeStringIndex = lockedStringIndex ?: automaticString
     val tuningTargetHz = activeStringIndex?.let { index -> stringTargets.firstOrNull { it.first == index }?.third }
     val latestTuningTargetHz = rememberUpdatedState(tuningTargetHz)
-    var phases by remember { mutableStateOf<List<Double?>>(listOf(0.13, 0.79, 1.43)) }
-    var phaseVelocities by remember { mutableStateOf(List(3) { 0.0 }) }
+    var phases by remember { mutableStateOf<List<Double?>>(List(7) { 0.0 }) }
+    var phaseVelocities by remember { mutableStateOf(List(7) { 0.0 }) }
     var inputDevices by remember { mutableStateOf(readAudioInputs(context)) }
     var selectedInputDeviceId by remember {
         mutableStateOf(preferences.getString("input_device_name", null)?.let { savedName ->
@@ -141,6 +142,10 @@ private fun StrobinskiApp() {
             onError = { error = it; running = false }
         )
     }
+    androidx.compose.runtime.LaunchedEffect(harmonicMode) {
+        preferences.edit().putBoolean("harmonic_mode", harmonicMode).apply()
+    }
+
     androidx.compose.runtime.LaunchedEffect(selectedInstrumentId, selectedPresetId, referenceHz, temperament, sensitivity, inTuneTolerance, stripeDensity, strobeDamping) {
         preferences.edit()
             .putString("instrument_id", selectedInstrumentId)
@@ -204,19 +209,34 @@ private fun StrobinskiApp() {
                         val midi = 69.0 + 12.0 * log2(current.frequencyHz / referenceHz)
                         val targetFundamental = latestTuningTargetHz.value ?: referenceHz * 2.0.pow((midi.roundToInt() - 69) / 12.0 + temperament.offsetCents(midi.roundToInt()) / 1200.0)
                         val partials = current.harmonicFrequenciesHz
-                        val nextVelocities = mutableListOf<Double>()
-                        val nextPhases = mutableListOf<Double?>()
-                        (1..3).forEachIndexed { index, harmonic ->
-                            // Low-pass the measured pitch error to make strobe response
-                            // adjustable without altering the detected pitch or cents reading.
-                            val partial = partials.getOrNull(index) ?: (current.frequencyHz * harmonic)
-                            val rawVelocity = partial - harmonic * targetFundamental
-                            val previousVelocity = phaseVelocities.getOrNull(index) ?: 0.0
-                            val response = (1.0 - strobeDamping.toDouble()).coerceIn(0.05, 1.0)
+                        val nextVelocities = MutableList(7) { 0.0 }
+                        val nextPhases = MutableList<Double?>(7) { null }
+                        val response = (1.0 - strobeDamping.toDouble()).coerceIn(0.05, 1.0)
+                        if (!harmonicMode) {
+                            // All seven density rings show the same fundamental pitch error.
+                            val rawVelocity = current.frequencyHz - targetFundamental
+                            val previousVelocity = phaseVelocities.firstOrNull() ?: 0.0
                             val smoothedVelocity = previousVelocity + (rawVelocity - previousVelocity) * response
-                            val previousPhase = phases.getOrNull(index) ?: 0.0
-                            nextVelocities += smoothedVelocity
-                            nextPhases += (previousPhase + smoothedVelocity * dt).mod(2.0)
+                            val previousPhase = phases.firstOrNull() ?: 0.0
+                            for (index in 0 until 7) {
+                                nextVelocities[index] = smoothedVelocity
+                                nextPhases[index] = (previousPhase + smoothedVelocity * dt).mod(2.0)
+                            }
+                        } else {
+                            // Each harmonic ring uses only its independently measured spectral
+                            // partial. Missing/weak partials are left stationary, not inferred.
+                            (1..7).forEach { harmonic ->
+                                val index = harmonic - 1
+                                val partial = partials.getOrNull(index)
+                                if (partial != null && partial.isFinite()) {
+                                    val rawVelocity = partial - harmonic * targetFundamental
+                                    val previousVelocity = phaseVelocities.getOrNull(index) ?: 0.0
+                                    val smoothedVelocity = previousVelocity + (rawVelocity - previousVelocity) * response
+                                    val previousPhase = phases.getOrNull(index) ?: 0.0
+                                    nextVelocities[index] = smoothedVelocity
+                                    nextPhases[index] = (previousPhase + smoothedVelocity * dt).mod(2.0)
+                                }
+                            }
                         }
                         phaseVelocities = nextVelocities
                         phases = nextPhases
@@ -224,11 +244,14 @@ private fun StrobinskiApp() {
                         // Fast, deliberately asynchronous idle motion. Alternate
                         // direction and speed so the three bands never read as one belt.
                         // Values are phase units per second; the display wraps every 2 units.
-                        val idleSpeeds = listOf(48.0, -62.0, 81.0)
-                        phases = phases.mapIndexed { index, phase ->
-                            ((phase ?: 0.0) + idleSpeeds[index] * dt).mod(2.0)
+                        val idleSpeeds = listOf(48.0, -62.0, 81.0, -55.0, 72.0, -88.0, 61.0)
+                        phases = if (harmonicMode) {
+                            phases.mapIndexed { index, phase -> ((phase ?: 0.0) + idleSpeeds[index] * dt).mod(2.0) }
+                        } else {
+                            val phase = (phases.firstOrNull() ?: 0.0) + idleSpeeds[0] * dt
+                            List(7) { phase.mod(2.0) }
                         }
-                        phaseVelocities = List(3) { 0.0 }
+                        phaseVelocities = List(7) { 0.0 }
                     }
                 }
                 last = now
@@ -336,13 +359,17 @@ private fun StrobinskiApp() {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                StrobeModeButton(harmonicMode = harmonicMode, onToggle = { harmonicMode = !harmonicMode })
+                            }
                             Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                             Spacer(Modifier.height(8.dp))
                             PitchHistoryChart(history = pitchHistory, compact = true)
                             Spacer(Modifier.height(8.dp))
                             StrobeDisplay(
-                                phases = listOf(phases[2], phases[1], phases[0]),
+                                phases = if (harmonicMode) phases.reversed() else List(7) { phases.firstOrNull() },
                                 active = running,
+                                harmonicMode = harmonicMode,
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 stripeDensity = stripeDensity.roundToInt(),
                                 cents = cents, toleranceCents = inTuneTolerance
@@ -418,9 +445,13 @@ private fun StrobinskiApp() {
                         )
 
                         Spacer(Modifier.height(4.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            StrobeModeButton(harmonicMode = harmonicMode, onToggle = { harmonicMode = !harmonicMode })
+                        }
                         StrobeDisplay(
-                            phases = listOf(phases[2], phases[1], phases[0]),
+                            phases = if (harmonicMode) phases.reversed() else List(7) { phases.firstOrNull() },
                             active = running,
+                            harmonicMode = harmonicMode,
                             modifier = Modifier.weight(1f).fillMaxWidth().heightIn(min = 96.dp),
                             stripeDensity = stripeDensity.roundToInt(),
                             cents = cents, toleranceCents = inTuneTolerance
@@ -741,9 +772,34 @@ private fun PitchHistoryChart(history: List<Double>, compact: Boolean) {
 }
 
 @androidx.compose.runtime.Composable
+private fun StrobeModeButton(harmonicMode: Boolean, onToggle: () -> Unit) {
+    val ledColor = if (harmonicMode) Color(0xFF42F58D) else Color(0xFF53616D)
+    androidx.compose.material3.OutlinedButton(
+        onClick = onToggle,
+        modifier = Modifier.height(34.dp),
+        shape = RoundedCornerShape(9.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp,
+            if (harmonicMode) Color(0xFF42F58D) else Color(0xFF526170)),
+        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+            containerColor = if (harmonicMode) Color(0xFF10251E) else Color(0xFF111821)),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+    ) {
+        Canvas(Modifier.width(9.dp).height(9.dp)) {
+            if (harmonicMode) drawCircle(ledColor.copy(alpha = 0.28f), radius = size.minDimension * 0.9f, center = center)
+            drawCircle(ledColor, radius = size.minDimension * 0.43f, center = center)
+        }
+        Spacer(Modifier.width(7.dp))
+        Text(if (harmonicMode) "HARMONIC" else "NORMAL",
+            color = if (harmonicMode) Color(0xFF8FFFB9) else Cyan,
+            fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+    }
+}
+
+@androidx.compose.runtime.Composable
 private fun StrobeDisplay(
     phases: List<Double?>,
     active: Boolean,
+    harmonicMode: Boolean,
     modifier: Modifier = Modifier,
     stripeDensity: Int = 4,
     cents: Double? = null,
@@ -785,10 +841,9 @@ private fun StrobeDisplay(
         }
         clipPath(ringClip) {
             ringRadii.forEachIndexed { ring, radius ->
-                // Three independent measured phase streams are reused across the
-                // seven visual tracks to preserve distinct motion.
-                val phaseIndex = ring % phases.size.coerceAtLeast(1)
-                val phase = phases.getOrNull(phaseIndex) ?: 0.0
+                // Normal mode shares the fundamental phase; harmonic mode assigns
+                // one independently measured partial to each ring.
+                val phase = phases.getOrNull(ring) ?: 0.0
                 val phaseDegrees = (phase * 360.0).toFloat()
                 val markerCount = markerCounts[ring]
                 val segmentSweep = 360f / markerCount
@@ -796,7 +851,7 @@ private fun StrobeDisplay(
                     val startAngle = -90f + i * segmentSweep + phaseDegrees
                     val color = if (i % 2 == 0) Color.White else Color.Black
                     drawArc(
-                        color = color.copy(alpha = if (active && phases.getOrNull(phaseIndex) != null) 1f else 0.72f),
+                        color = color.copy(alpha = if (active && phases.getOrNull(ring) != null) 1f else 0.72f),
                         startAngle = startAngle,
                         sweepAngle = segmentSweep,
                         useCenter = false,
@@ -881,7 +936,7 @@ private fun StrobeDisplay(
         canvas.drawText("STROBINSKI", cx, cy + side * 0.31f, paint)
         paint.textSize = side * 0.038f
         paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
-        canvas.drawText(if (active) "LIVE STROBE TUNER" else "WAITING FOR SIGNAL",
+        canvas.drawText(if (!active) "WAITING FOR SIGNAL" else if (harmonicMode) "HARMONIC ANALYSIS" else "LIVE STROBE TUNER",
             cx, cy + side * 0.365f, paint)
     }
 }
