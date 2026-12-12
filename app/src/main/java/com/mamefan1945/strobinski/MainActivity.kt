@@ -810,10 +810,7 @@ private fun StrobeDisplay(
             faceRadius * (0.86f - index * 0.11f)
         }
         val ringWidth = faceRadius * 0.095f
-        val densityScale = stripeDensity.coerceIn(2, 8) / 4f
-        val markerCounts = (0 until 7).map { index ->
-            ((256 shr index) * densityScale).roundToInt().coerceAtLeast(2)
-        }
+        val markerCounts = strobeMarkerCounts(stripeDensity)
         // Clip the moving strobe artwork to the upper semicircle only.
         val ringClip = androidx.compose.ui.graphics.Path().apply {
             moveTo(cx - faceRadius, cy)
