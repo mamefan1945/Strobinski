@@ -15,7 +15,7 @@ button,select{font:inherit}
 .instrument-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #instrument{min-width:0;max-width:72%;border:0;outline:0;background:transparent;color:#5be7d0;font-size:11px;font-weight:800;letter-spacing:.6px;text-overflow:ellipsis}
 #instrument option{background:#111821;color:#f3f7fa}
-#listen-state{font-size:11px;font-weight:700;white-space:nowrap}
+#listen-state,.listen-toggle{font-size:11px;font-weight:700;white-space:nowrap;color:#f3f7fa;background:transparent;border:0;padding:5px 0;cursor:pointer;letter-spacing:.3px}
 #instrument-guidance{text-align:center;color:#8493a5;font-size:14px;letter-spacing:.6px;padding:8px 0}
 .fingering-legend{display:flex;justify-content:center;gap:12px;color:#8493a5;font-size:11px;white-space:nowrap}
 .history-panel{height:64px;flex:0 0 64px;margin-top:5px;border:1px solid #52606d;border-radius:7px;padding:6px 7px 3px;display:flex;flex-direction:column;color:#8493a5;font-size:11px;letter-spacing:1px;overflow:hidden}
