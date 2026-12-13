@@ -210,3 +210,10 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 
 - Removed the dial-wide cool tint, studio reflection, curved specular highlights, and white inner lens edge. The gauge face is again rendered without a glass overlay.
 - The brushed-brass bezel remains in place.
+
+## Pitch detector regression expansion (2026-12-13)
+
+- Added deterministic YIN regression coverage at 27.5, 82.407, 110, 440, and 1760 Hz across three starting phases.
+- Each signal includes a DC offset, reduced input amplitude, and seeded low-level noise to exercise realistic capture variation beyond ideal full-scale sine waves.
+- The test requires a usable estimate and less than 0.25% relative frequency error.
+- This is synthetic-signal validation only; recorded reference tones, real-instrument recordings, and on-device microphone accuracy remain outstanding.
