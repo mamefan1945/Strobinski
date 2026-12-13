@@ -131,7 +131,9 @@
   }
   function renderInstrumentVisual(target,detectedNote){
     const host=$('instrument-visual'),id=selectedInstrument.id,note=detectedNote||null,midi=note?catalog.parseNote(note):null;
-    const active=target?.index??(midi===null?null:strings.reduce((best,st)=>best===null||Math.abs(st.m-midi)<Math.abs(strings[best].m-midi)?st.i:best,null));
+    // Match Android: only highlight a string when the detected pitch maps to a
+    // valid tuning target. Keep the catalog index separate from display order.
+    const active=target?.index??null;
     const wrap=(label,svg,height=90)=>'<div class="visual-title">'+label+' <span>'+(note||'LISTENING')+'</span></div><svg class="instrument-svg" viewBox="0 0 500 '+height+'" role="img" aria-label="'+label+'">'+svg+'</svg>';
     if(id==='bulgarian_kaval'&&selectedPreset.id==='d'){
       const matches=note?fingerings.find(note):[];
@@ -162,7 +164,7 @@
     if(id==='flute'||id==='turkish_ney'){
       let svg='<rect x="235" y="5" width="30" height="100" rx="14" fill="#9a7954"/>';for(let i=0;i<6;i++)svg+='<circle cx="250" cy="'+(16+i*17)+'" r="5" fill="'+(midi!==null&&i===((midi%6+6)%6)?'#5be7d0':'#26313b')+'"/>';host.innerHTML=wrap((id==='flute'?'FLUTE':'NEY')+' · NOTE REFERENCE',svg);return;
     }
-    const fretted=['guitar','bass_guitar','mandolin','banjo'].includes(id),strings=selectedPreset.strings.map((n,i)=>({n,i,m:catalog.parseNote(n)})),displayStrings=fretted?strings.slice().sort((a,b)=>a.m-b.m):strings,left=fretted?65:35,right=475,top=18,bottom=82,count=displayStrings.length,spacing=(bottom-top)/Math.max(1,count-1);
+    const fretted=['guitar','bass_guitar','mandolin','banjo'].includes(id),strings=selectedPreset.strings.map((n,i)=>({n,i,m:catalog.parseNote(n)})),displayStrings=fretted?strings.slice().sort((a,b)=>b.m-a.m):strings,left=fretted?65:35,right=475,top=18,bottom=82,count=displayStrings.length,spacing=(bottom-top)/Math.max(1,count-1);
     let svg='';if(fretted){svg+='<rect x="'+(left-14)+'" y="9" width="24" height="82" rx="5" fill="#76583d"/><rect x="'+left+'" y="14" width="'+(right-left)+'" height="72" fill="#5b4636"/>';for(let f=0;f<=5;f++){const xx=left+(right-left)*(f/6);svg+='<path d="M '+xx+' 14 V 86" stroke="#8796a6" stroke-width="'+(f===0?3:1.5)+'"/>';}}
     displayStrings.forEach((st,i)=>{const y= count===1?50:top+i*spacing,on=active===st.i;svg+='<path d="M '+left+' '+y+' H '+right+'" stroke="'+(on?'#5be7d0':'#d5dce3')+'" stroke-width="'+(on?3.5:1.3)+'"/><text x="8" y="'+(y+3)+'" fill="'+(on?'#5be7d0':'#8493a5')+'" font-size="10" font-weight="'+(on?'bold':'normal')+'">'+st.n+'</text>';if(fretted&&midi!==null){const fret=midi-st.m;if(fret>=0&&fret<=5){const xx=fret===0?left:left+(right-left)*((fret-.5)/6);svg+='<circle cx="'+xx+'" cy="'+y+'" r="'+(on?7:5)+'" fill="'+(on?'#5be7d0':'#5be7d0')+'" stroke="'+(on?'#f3f7fa':'none')+'" stroke-width="'+(on?1.5:0)+'"/>';}}});
     if(!fretted){svg+='<rect x="'+left+'" y="10" width="'+(right-left)+'" height="80" rx="10" fill="none" stroke="#8796a6"/>';if(midi!==null)svg+='<circle cx="'+(left+(right-left)*(((midi%12)+12)%12/11))+'" cy="50" r="5" fill="#5be7d0"/>';}
