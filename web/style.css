@@ -98,3 +98,7 @@ footer{display:none}
  #gauge{width:min(100%,calc(100svh - 85px));max-height:100%;height:auto}
  .bottom-status{grid-area:status;height:28px;min-height:28px;flex-basis:28px}
 }
+
+.input-select-row{display:flex;align-items:center;gap:6px}
+.input-select-row select{flex:1;min-width:0}
+.input-select-row button{width:38px;flex:0 0 38px;border:1px solid #43515e;background:#18232d;color:#5be7d0;border-radius:7px;padding:8px;font-size:16px}
