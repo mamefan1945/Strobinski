@@ -302,3 +302,10 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 - Service-worker cache advanced to v10 to force existing browser installs onto this code.
 
 The web CI run and Pages deployment are still the release gate. Actual microphone routing, acoustic pitch accuracy on the Pixel, tone output, and final side-by-side Android/browser visual comparison remain device tests, not claims made by the static regression suite.
+
+
+## Web instrument visual parity fix (2026-12-13)
+
+- **Fretted-string order:** web guitar, bass, mandolin, and banjo visuals now sort strings by descending MIDI pitch, matching Android: highest-pitched string at the top and lowest at the bottom. Catalog indices remain unchanged so fret positions and active highlighting still reference the correct tuning string.
+- **Detected-string highlighting:** removed a fallback that attempted to infer a string from the note in the visual renderer. It referenced the block-scoped string list before initialization (a temporal-dead-zone error), which could abort rendering. The web visual now uses the selected tuning-target index supplied by the pitch-matching logic, matching Android's behavior; notes that do not match a tuning string do not falsely highlight one.
+- Web-only change; Android source and Android build configuration were not modified.
