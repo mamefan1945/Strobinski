@@ -46,6 +46,7 @@ jobs:
           test -s web/fingerings.js
           test -s web/tests/dsp.test.js
           test -s web/tests/catalog.test.js
+          test -s web/tests/app-smoke.test.js
           test -s web/manifest.webmanifest
           test -s web/sw.js
       - name: Upload Pages artifact
