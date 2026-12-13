@@ -16,7 +16,7 @@
   let pitchState=null,phases=Array(7).fill(0),velocities=Array(7).fill(0),lastCents=null;
   const buffer=new Float32Array(8192),TAU=Math.PI*2;
   let detector=new dsp.YinPitchDetector(12000,selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);
-  const stabilizer=new dsp.PitchStabilizer();let harmonicAnalyzer=new dsp.HarmonicAnalyzer(48000,selectedInstrument.harmonicCeilingHz);
+  let stabilizer=new dsp.PitchStabilizer();let harmonicAnalyzer=new dsp.HarmonicAnalyzer(48000,selectedInstrument.harmonicCeilingHz);
   let toneContext=null,toneOscillators=[],tonePlaying=false,returnToSettings=false;
   function drawHistory(){
     const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,historyCanvas.clientWidth),h=Math.max(1,historyCanvas.clientHeight);
@@ -169,7 +169,7 @@
   }
   start.addEventListener('click',async()=>{
     if(active){await stop();return;}
-    start.disabled=true;$('status').textContent='Requesting microphone access…';
+    start.disabled=true;$('status').textContent='Requesting microphone access…';stabilizer=new dsp.PitchStabilizer();
     try{
       const deviceId=$('input-device').value;stream=await navigator.mediaDevices.getUserMedia({audio:{...(deviceId?{deviceId:{exact:deviceId}}:{}),echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
       try{audioContext=new(window.AudioContext||window.webkitAudioContext)({sampleRate:48000});}catch{audioContext=new(window.AudioContext||window.webkitAudioContext)();}await audioContext.resume();
