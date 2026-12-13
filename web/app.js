@@ -1,7 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const noteNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
-  const catalog=window.StrobinskiCatalog,dsp=window.StrobinskiDSP,fingerings=window.StrobinskiFingerings;
+    const catalog=window.StrobinskiCatalog,dsp=window.StrobinskiDSP,fingerings=window.StrobinskiFingerings;
   const instrumentSelect=$('instrument'),presetSelect=$('preset'),temperament=$('temperament');
   let selectedInstrument=catalog.instrument(localStorage.getItem('instrument')||'bulgarian_kaval');
   let selectedPresetId=localStorage.getItem('preset')||selectedInstrument.presets[0].id;
@@ -15,7 +14,7 @@
   const a4=$('a4'),tolerance=$('tolerance'),start=$('start');
   let audioContext,analyser,source,stream,active=false,raf=0,lastAnalysis=0,lastFrame=0;
   let pitchState=null,phases=Array(7).fill(0),velocities=Array(7).fill(0),lastCents=null;
-  const buffer=new Float32Array(8192),counts=[256,128,64,32,16,8,4],TAU=Math.PI*2;
+  const buffer=new Float32Array(8192),TAU=Math.PI*2;
   let detector=new dsp.YinPitchDetector(12000,selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);
   const stabilizer=new dsp.PitchStabilizer();let harmonicAnalyzer=new dsp.HarmonicAnalyzer(48000,selectedInstrument.harmonicCeilingHz);
   let toneContext=null,toneOscillators=[],tonePlaying=false;
@@ -107,7 +106,7 @@
   let selectedPreset=catalog.preset(selectedInstrument,selectedPresetId);
   function populateSelectors(){
     instrumentSelect.innerHTML='';catalog.instruments.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;instrumentSelect.append(o);});instrumentSelect.value=selectedInstrument.id;
-    selectedPreset=catalog.preset(selectedInstrument,selectedPresetId);presetSelect.innerHTML='';selectedInstrument.presets.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;presetSelect.append(o);});presetSelect.value=selectedPreset.id;
+    selectedPreset=catalog.preset(selectedInstrument,selectedPresetId);selectedPresetId=selectedPreset.id;presetSelect.innerHTML='';selectedInstrument.presets.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;presetSelect.append(o);});presetSelect.value=selectedPreset.id;
     $('instrument-guidance').textContent=selectedInstrument.guidanceLabel+' · '+selectedPreset.strings.join(' / ');
     $('instrument-name').textContent=selectedInstrument.name.toUpperCase();$('instrument-panel').classList.toggle('duduk',selectedInstrument.id==='armenian_duduk');renderInstrumentVisual(null,null);
     localStorage.setItem('instrument',selectedInstrument.id);localStorage.setItem('preset',selectedPreset.id);
@@ -205,7 +204,7 @@
   $('tone-self-test').addEventListener('click',()=>{const d=new dsp.YinPitchDetector(12000,20,5000),tests=[55,82.4069,110,220,440,880,1760];let failures=[],maxError=0;for(const hz of tests){const x=Float32Array.from({length:4096},(_,i)=>.75*Math.sin(2*Math.PI*hz*i/12000));const p=d.estimate(x);if(!p||!p.isUsable){failures.push(hz+'Hz:no lock');continue;}const cents=Math.abs(1200*Math.log2(p.frequencyHz/hz));maxError=Math.max(maxError,cents);if(cents>3)failures.push(hz+'Hz:'+cents.toFixed(1)+'¢');}const base=110,rich=Float32Array.from({length:4096},(_,i)=>{const p=2*Math.PI*base*i/12000;return .18*Math.sin(p)+.65*Math.sin(2*p)+.3*Math.sin(3*p);}),rp=d.estimate(rich);if(!rp||Math.abs(1200*Math.log2(rp.frequencyHz/base))>5)failures.push('harmonics:fundamental');$('tone-self-test-result').textContent=failures.length?'CHECK · '+failures.join(', '):'PASS · 8 tests · max error '+maxError.toFixed(2)+'¢';});
   setToneFrequency(440);
   instrumentSelect.addEventListener('change',e=>{selectedInstrument=catalog.instrument(e.target.value);selectedPresetId=selectedInstrument.presets[0].id;populateSelectors();});
-  presetSelect.addEventListener('change',e=>{selectedPresetId=e.target.value;selectedPreset=catalog.preset(selectedInstrument,selectedPresetId);lockedStringIndex=null;automatic=true;populateSelectors();});
+  presetSelect.addEventListener('change',e=>{selectedPresetId=e.target.value;selectedPreset=catalog.preset(selectedInstrument,selectedPresetId);populateSelectors();});
   ['sensitivity','density','damping'].forEach(id=>$(id).addEventListener('input',()=>{const v=$(id).value;$(id+'-value').textContent=id==='damping'?v+'%':id==='sensitivity'?v+'%':v;localStorage.setItem(id,v);drawGauge();}));
   temperament.addEventListener('change',()=>{localStorage.setItem('temperament',temperament.value);});
   if(navigator.mediaDevices?.enumerateDevices){navigator.mediaDevices.enumerateDevices().then(ds=>{const select=$('input-device');ds.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=localStorage.getItem('input_device')||'';});}
