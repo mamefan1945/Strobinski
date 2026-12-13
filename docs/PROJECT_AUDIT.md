@@ -152,3 +152,10 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 - Fingering validation now enforces exactly seven front-hole states plus one thumb state. Support (`S`) is accepted only in the seven front positions; the thumb remains O/H/C.
 - The support rendering remains a visual holding annotation only and does not alter pitch detection.
 - **Still outstanding:** the source chart's support annotations have not yet been transcribed into individual fingering entries; the musical table and duplicate-note/register selection still require verification.
+
+
+## Kaval duplicate-note safety correction (2026-12-13)
+
+- Removed the arbitrary `lastOrNull` selection for repeated note names. The visual now shows a clear multiple-pattern message instead of presenting one register-section fingering as if it were uniquely correct.
+- This prevents a misleading fingering display but does **not** complete the source transcription. The chart's repeated-note alternatives still need explicit register/alternative handling, and individual support-hole annotations have not yet been mapped into the bundled data.
+- Do not describe the D-kaval fingering table as fully verified until each chart entry and support annotation has been checked against the source.
