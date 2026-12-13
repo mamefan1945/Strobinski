@@ -366,7 +366,7 @@ The web CI run and Pages deployment are still the release gate. Actual microphon
 ## Installable browser app / PWA (2026-12-13)
 
 - Completed the Progressive Web App install metadata for the browser edition: stable app identity, standalone display mode, scope/start URL, theme/background colors, and 192px/512px app-icon declarations including a maskable icon.
-- Added a bundled Strobinski strobe-dial SVG launcher icon and linked it from the page.
+- Replaced the temporary browser-only SVG icon with the exact Android launcher artwork (`app/src/main/res/drawable/ic_launcher_rings.png`), copied unchanged to `web/icon.png`; the web manifest, browser favicon, Apple touch icon, and offline cache all reference that PNG.
 - Added a browser-native **INSTALL** action that appears when Chromium offers the `beforeinstallprompt` event and invokes the native install prompt; it hides after installation or dismissal.
 - Advanced the service-worker cache to v19 and precached the manifest and launcher icon so the install shell is available offline after its first successful load.
 - Added automated regression coverage for manifest metadata, icon declarations, cache assets, and install-prompt wiring.
