@@ -5,7 +5,14 @@
   function validNotes(value){
     const notes=String(value??'').trim().replace(/,/g,' ').split(/\s+/).filter(Boolean);
     if(notes.length<1||notes.length>12||notes.some(n=>!notePattern.test(n)))return null;
-    return notes.map(n=>n.replace('♯','#').replace('♭','b'));
+    const normalized=notes.map(n=>n.replace('♯','#').replace('♭','b'));
+    const semitones={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+    for(const note of normalized){
+      const match=/^([A-G])([#b])?(-?\d+)$/.exec(note);
+      const midi=(Number(match[3])+1)*12+semitones[match[1]]+(match[2]==='#'?1:match[2]==='b'?-1:0);
+      if(midi<0||midi>127)return null;
+    }
+    return normalized;
   }
   function read(storage){
     try{
