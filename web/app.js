@@ -149,7 +149,7 @@
     const fretted=['guitar','bass_guitar','mandolin','banjo'].includes(id),strings=selectedPreset.strings.map((n,i)=>({n,i,m:catalog.parseNote(n)})),displayStrings=fretted?strings.slice().sort((a,b)=>b.m-a.m):strings,left=fretted?65:35,right=475,top=18,bottom=82,count=displayStrings.length,spacing=(bottom-top)/Math.max(1,count-1);
     let svg='';if(fretted){svg+='<rect x="'+(left-14)+'" y="9" width="24" height="82" rx="5" fill="#76583d"/><rect x="'+left+'" y="14" width="'+(right-left)+'" height="72" fill="#5b4636"/>';for(let f=0;f<=5;f++){const xx=left+(right-left)*(f/6);svg+='<path d="M '+xx+' 14 V 86" stroke="#8796a6" stroke-width="'+(f===0?3:1.5)+'"/>';}}
     displayStrings.forEach((st,i)=>{const y= count===1?50:top+i*spacing,on=active===st.i;svg+='<path d="M '+left+' '+y+' H '+right+'" stroke="'+(on?'#5be7d0':'#d5dce3')+'" stroke-width="'+(on?3:1.3)+'"/><text x="8" y="'+(y+3)+'" fill="'+(on?'#5be7d0':'#8493a5')+'" font-size="10">'+st.n+'</text>';if(fretted&&midi!==null){const fret=midi-st.m;if(fret>=0&&fret<=5){const xx=fret===0?left:left+(right-left)*((fret-.5)/6);svg+='<circle cx="'+xx+'" cy="'+y+'" r="5" fill="#5be7d0"/>';}}});
-    if(!fretted)svg+='<rect x="'+left+'" y="10" width="'+(right-left)+'" height="80" rx="10" fill="none" stroke="#8796a6"/>';
+    if(!fretted){svg+='<rect x="'+left+'" y="10" width="'+(right-left)+'" height="80" rx="10" fill="none" stroke="#8796a6"/>';if(midi!==null)svg+='<circle cx="'+(left+(right-left)*(((midi%12)+12)%12/11))+'" cy="50" r="5" fill="#5be7d0"/>';}
     host.innerHTML=wrap(selectedInstrument.name.toUpperCase()+(fretted?' · NECK / FIRST FIVE FRETS':' · STRINGS'),svg);
   }
   async function stop(){
