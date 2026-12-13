@@ -45,8 +45,7 @@ Automated tests were added for density scaling and temperament target-frequency 
 
 ## Remaining defects / incomplete behavior
 
-1. **User-defined custom tunings are not implemented.** Instrument and tuning choices come from the fixed `InstrumentCatalog`; there is no editor or persistence for user-created presets.
-2. **Pitch history is basic.** It is a rolling 80-sample frequency trace without a time axis, cents/target reference, or clear-history control.
+1. **Pitch history is basic.** It is a rolling 80-sample frequency trace without a time axis, cents/target reference, or clear-history control.
 3. **Harmonic diagnostics are limited.** Harmonic mode drives the seven rings, but the individual measured partial frequencies/strengths are not exposed as a diagnostic readout.
 4. **Device verification remains outstanding.** Portrait/landscape fit, adaptive launcher rendering, microphone input selection, and actual acoustic tuning accuracy require testing on the target phone and real instruments.
 
@@ -333,3 +332,14 @@ The web CI run and Pages deployment are still the release gate. Actual microphon
 - Added descriptions for instrument and tuning selection, reference pitch, in-tune tolerance, sensitivity, stripe density, strobe damping, temperament, microphone selection, and all tone-generator controls.
 - Regression test verifies every settings/tone label has matching help content and that the dialog UI is wired.
 - Web build #149 passed all tests and the public Pages deployment check. Android files remain untouched.
+
+
+## Browser custom tuning editor (2026-12-13)
+
+- Added per-instrument user-defined tunings to the browser edition. Users can create, name, save, edit, select, and delete tunings; entries persist in browser local storage and are never uploaded.
+- The editor accepts 1–12 open-string notes, entered low-to-high with spaces or commas. Note names support sharps/flats and are validated against the MIDI pitch range; invalid names, counts, and empty/overlong names are rejected.
+- Custom tunings are merged into the existing tuning selector without replacing built-in presets. The selected tuning drives open-string target matching, the displayed note list, and string visuals.
+- Guitar, bass, banjo, and mandolin retain the fretboard, nut, frets, open-string highlight, and detected-note fret markers with custom string counts. Cello, viola, and violin retain their instrument string displays. Turkish oud retains its peg layout and additionally shows the custom course notes.
+- Wind-instrument fingering charts and note-reference visuals remain instrument-owned and unchanged; custom string tunings are not offered for instruments without strings.
+- Added unit and browser-smoke tests for local persistence, editing/deletion, validation, selector integration, and preservation of the fretboard.
+- **Web-only:** no Android source, resources, Gradle files, or Android workflows changed. Release remains gated on the web CI and public Pages build verification.
