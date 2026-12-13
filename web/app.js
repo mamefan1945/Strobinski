@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
     const catalog=window.StrobinskiCatalog,dsp=window.StrobinskiDSP,fingerings=window.StrobinskiFingerings;
   const instrumentSelect=$('instrument'),presetSelect=$('preset'),temperament=$('temperament');
-  let selectedInstrument=catalog.instrument(localStorage.getItem('instrument')||'bulgarian_kaval');
+  let selectedInstrument=catalog.instrument(localStorage.getItem('instrument')||catalog.instruments[0].id);
   let selectedPresetId=localStorage.getItem('preset')||selectedInstrument.presets[0].id;
   const settingsIds=['a4','tolerance','sensitivity','density','damping'];
   settingsIds.forEach(id=>{const v=localStorage.getItem(id);if(v!==null&&$(id))$(id).value=v;});
