@@ -17,7 +17,7 @@
   const buffer=new Float32Array(8192),TAU=Math.PI*2;
   let detector=new dsp.YinPitchDetector(12000,selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);
   const stabilizer=new dsp.PitchStabilizer();let harmonicAnalyzer=new dsp.HarmonicAnalyzer(48000,selectedInstrument.harmonicCeilingHz);
-  let toneContext=null,toneOscillators=[],tonePlaying=false;
+  let toneContext=null,toneOscillators=[],tonePlaying=false,returnToSettings=false;
   function drawHistory(){
     const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,historyCanvas.clientWidth),h=Math.max(1,historyCanvas.clientHeight);
     if(historyCanvas.width!==Math.round(w*dpr)||historyCanvas.height!==Math.round(h*dpr)){historyCanvas.width=Math.round(w*dpr);historyCanvas.height=Math.round(h*dpr);}
@@ -186,13 +186,13 @@
   tolerance.addEventListener('input',()=>{$('tolerance-value').textContent=tolerance.value+'¢';localStorage.setItem('tolerance',tolerance.value);drawGauge();});
   window.addEventListener('resize',()=>{drawGauge();drawHistory();});
   settingsToggle.addEventListener('click',()=>{settingsPanel.hidden=!settingsPanel.hidden;});
-  $('settings-tone').addEventListener('click',()=>{$('settings-panel').hidden=true;$('tone-panel').hidden=false;stop();});
+  $('settings-tone').addEventListener('click',()=>{returnToSettings=true;$('settings-panel').hidden=true;$('tone-panel').hidden=false;stop();});
   document.querySelectorAll('[data-a4]').forEach(b=>b.addEventListener('click',()=>{a4.value=Math.max(400,Math.min(480,Number(a4.value)+Number(b.dataset.a4)));a4.dispatchEvent(new Event('input'));}));
   $('settings-close').addEventListener('click',()=>{settingsPanel.hidden=true;});
   $('freeze').addEventListener('click',()=>{frozen=!frozen;$('freeze').textContent=frozen?'UNFREEZE':'FREEZE';$('freeze').classList.toggle('amber',frozen);});
   $('harmonic').addEventListener('click',()=>{harmonicMode=!harmonicMode;localStorage.setItem('harmonic_mode',String(harmonicMode));const b=$('harmonic');b.dataset.mode=harmonicMode?'harmonic':'normal';b.innerHTML='<i></i>'+(harmonicMode?'HARMONIC':'NORMAL');});
-  $('tone').addEventListener('click',()=>{stop();$('tone-panel').hidden=false;});
-  $('tone-close').addEventListener('click',async()=>{if(tonePlaying){$('tone-play').click();} $('tone-panel').hidden=true;if(!active)start.click();});
+  $('tone').addEventListener('click',()=>{returnToSettings=false;stop();$('tone-panel').hidden=false;});
+  $('tone-close').addEventListener('click',async()=>{if(tonePlaying){$('tone-play').click();} $('tone-panel').hidden=true;if(returnToSettings){$('settings-panel').hidden=false;returnToSettings=false;}if(!active)start.click();});
   function toneFrequency(){return 20*Math.pow(600,Number($('tone-frequency').value));}
   function setToneFrequency(value){const f=Math.max(20,Math.min(12000,Number(value)||440));$('tone-frequency').value=Math.log(f/20)/Math.log(600);$('tone-frequency-text').value=f.toFixed(3);$('tone-frequency-value').textContent=f.toFixed(3)+' Hz';const midi=Math.round(69+12*Math.log2(f/Number(a4.value)));$('tone-note').textContent=catalog.noteName(midi)+' · '+f.toFixed(3)+' Hz';toneOscillators.forEach(o=>{if(o.frequency)o.frequency.setTargetAtTime(f,toneContext.currentTime,.015);});refreshToneWave();}
   $('tone-frequency').addEventListener('input',()=>setToneFrequency(toneFrequency()));
