@@ -247,12 +247,13 @@ class RecordedPitchCorpusTest {
 
     private fun formatTime(seconds: Double) = "%.2f".format(java.util.Locale.US, seconds)
 
-    private fun percentile(sorted: List<Double>, fraction: Double): Double {
-        val index = ((sorted.size - 1) * fraction).toInt().coerceIn(0, sorted.lastIndex)
-        return sorted[index]
-    }
-
     private companion object {
+        // Also used by the nested NoteEvent data class, so this must be static.
+        fun percentile(sorted: List<Double>, fraction: Double): Double {
+            val index = ((sorted.size - 1) * fraction).toInt().coerceIn(0, sorted.lastIndex)
+            return sorted[index]
+        }
+
         const val TARGET_RATE = 48_000
         const val DECIMATION = 4
         const val ANALYSIS_RATE = TARGET_RATE / DECIMATION
