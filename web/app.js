@@ -158,7 +158,7 @@
     if(source){try{source.disconnect()}catch{}source=null;}
     if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
     if(audioContext){await audioContext.close();audioContext=null;}
-    analyser=null;pitchState=null;lastCents=null;harmonicFrequencies=Array(7).fill(null);start.textContent='TAP TO LISTEN';start.disabled=false;$('status').textContent='Microphone stopped.';updateStringGuidance(null,null,null,null);drawGauge();
+    analyser=null;pitchState=null;lastCents=null;harmonicFrequencies=Array(7).fill(null);start.textContent='TAP TO LISTEN';start.disabled=false;$('status').textContent='Microphone stopped.';updateInstrumentVisual(null,null);drawGauge();
     lastFrame=0;
   }
   start.addEventListener('click',async()=>{
