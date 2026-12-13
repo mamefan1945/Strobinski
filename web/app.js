@@ -132,7 +132,7 @@
     if(id==='armenian_duduk'){
       const root=catalog.parseNote(selectedPreset.strings[0])??57,intervals=[-4,-2,0,2,4,5,7,9,11,12],fi=midi===null?-1:intervals.indexOf(midi-root),closed=fi<0?-1:fi<=4?8-fi:fi<=7?8-fi:0,thumb=fi>=0&&fi<=7;
       let holes='';for(let i=0;i<8;i++){const y=36+i*10,covered=closed>=0&&i<closed;holes+='<circle cx="250" cy="'+y+'" r="4" fill="'+(covered?'#080808':'#fff')+'" stroke="#b99a73" stroke-width="1.5"/>';}
-      host.innerHTML=wrap('DUDUK · NOTE REFERENCE','<path d="M 238 5 H 262 L 254 27 H 246 Z" fill="#6d5540"/><rect x="244" y="27" width="12" height="82" fill="#9a7954" stroke="#6d5540"/>'+holes+'<circle cx="272" cy="36" r="3.5" fill="'+(thumb?'#080808':'#fff')+'" stroke="#b99a73"/><text x="282" y="39" fill="#b99a73" font-size="8">THUMB</text>',120);return;
+      host.innerHTML=wrap('DUDUK · NOTE REFERENCE','<path d="M 240 5 H 260 L 253 27 H 247 Z" fill="#6d5540"/><rect x="240" y="27" width="20" height="82" fill="#9a7954" stroke="#6d5540"/>'+holes+'<circle cx="276" cy="36" r="3.5" fill="'+(thumb?'#080808':'#fff')+'" stroke="#b99a73"/><text x="286" y="39" fill="#b99a73" font-size="8">THUMB</text><text x="286" y="72" fill="#5be7d0" font-size="12" font-weight="bold">'+(note||'—')+'</text>',120);return;
     }
     if(id==='piano'){
       const white=[0,2,4,5,7,9,11];let svg='',kw=500/14;
