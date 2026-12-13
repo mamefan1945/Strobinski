@@ -6,7 +6,7 @@ function memoryStorage(){const data=new Map();return {getItem:k=>data.has(k)?dat
 test('custom string instruments support 1 through 12 strings, including 7 and 8',()=>{
  const validate=window.StrobinskiCustomInstruments.validate;
  for(const count of [1,2,3,7,8,12]){
-  const strings=Array.from({length:count},(_,i)=>'C'+(2+i)).join(' ');
+  const notes=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];const strings=Array.from({length:count},(_,i)=>notes[i]+'2').join(' ');
   const result=validate({name:count+' string',kind:'strings',strings,fretted:true});
   assert.equal(result.strings.length,count);assert.equal(result.fretted,true);
  }
