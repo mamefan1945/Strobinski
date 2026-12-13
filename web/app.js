@@ -20,7 +20,7 @@
   const settingsPanel=$('settings-panel'),settingsToggle=$('settings-toggle');
   const settingHelp={
     instrument:['Instrument','Select the instrument you are tuning. Strobinski uses its pitch range and instrument-specific guidance to interpret the sound.'],
-    preset:['Tuning preset','Choose the tuning for this instrument. The displayed open-string targets and string guidance update to match this preset.'],
+    preset:['Tuning preset','Choose a built-in or custom tuning. Custom tunings can be named, saved on this device, edited, and deleted; the open-string targets and string guidance update to match.'],
     a4:['Reference pitch','Sets the tuning reference for A4. The standard is 440 Hz; changing it shifts every note target by the same reference adjustment.'],
     tolerance:['In-tune window','Sets how close the measured pitch must be to its target, in cents, to count as in tune. A smaller window is stricter; a larger window is more forgiving.'],
     sensitivity:['Sensitivity','Adjusts how readily the pitch detector accepts quieter or weaker signals. Increase it for a quiet instrument; reduce it if background noise causes unstable readings.'],
