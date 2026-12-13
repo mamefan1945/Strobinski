@@ -11,22 +11,22 @@ button,select{font:inherit}
 #a4-header{font:11px ui-monospace,monospace;color:#5be7d0}
 .icon-button,.text-button{border:0;background:transparent;color:#5be7d0;padding:6px 5px;cursor:pointer;font-size:10px;font-weight:700;letter-spacing:.7px}
 .icon-button{font-size:25px;line-height:1;padding:3px}
- .instrument-panel{flex:0 0 130px;min-height:112px;margin-top:7px;padding:17px 18px 12px;border-radius:16px;background:#111a22;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 8px #0004}
+ .instrument-panel{flex:0 0 150px;min-height:130px;margin-top:7px;padding:17px 18px 12px;border-radius:16px;background:#111a22;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 8px #0004}
 .instrument-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #instrument{min-width:0;max-width:72%;border:0;outline:0;background:transparent;color:#5be7d0;font-size:11px;font-weight:800;letter-spacing:.6px;text-overflow:ellipsis}
 #instrument option{background:#111821;color:#f3f7fa}
 #listen-state,.listen-toggle{font-size:11px;font-weight:700;white-space:nowrap;color:#f3f7fa;background:transparent;border:0;padding:5px 0;cursor:pointer;letter-spacing:.3px}
 #instrument-guidance{text-align:center;color:#8493a5;font-size:14px;letter-spacing:.6px;padding:8px 0}
 .fingering-legend{display:flex;justify-content:center;gap:12px;color:#8493a5;font-size:11px;white-space:nowrap}
-.history-panel{height:64px;flex:0 0 64px;margin-top:5px;border:1px solid #52606d;border-radius:7px;padding:6px 7px 3px;display:flex;flex-direction:column;color:#8493a5;font-size:11px;letter-spacing:1px;overflow:hidden}
+.history-panel{height:44px;flex:0 0 44px;margin-top:5px;border:1px solid #52606d;border-radius:7px;padding:6px 7px 3px;display:flex;flex-direction:column;color:#8493a5;font-size:11px;letter-spacing:1px;overflow:hidden}
 #history{width:100%;height:34px;display:block;flex:1}
-.mode-row{height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:flex-end;gap:14px}
+.mode-row{height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:flex-end;gap:14px}
 .amber{color:#ffc46b}
 .mode-button{height:38px;min-width:138px;border:1px solid #52606d;border-radius:12px;background:#111821;color:#5be7d0;font-size:12px;font-weight:800;letter-spacing:1.3px;display:flex;align-items:center;justify-content:center;gap:10px}
 .mode-button i{width:12px;height:12px;border-radius:50%;background:#5a6670;display:block}
 .gauge-wrap{width:100%;min-height:0;flex:1 1 auto;display:flex;align-items:center;justify-content:center;overflow:visible}
 #gauge{display:block;width:min(100%,calc(100svh - 350px));max-width:100%;height:auto;aspect-ratio:1;overflow:visible}
-.bottom-status{height:26px;flex:0 0 26px;text-align:center;color:#8493a5;font:10px ui-monospace,monospace;letter-spacing:1px;padding-top:5px}
+.bottom-status{height:20px;flex:0 0 20px;text-align:center;color:#8493a5;font:10px ui-monospace,monospace;letter-spacing:1px;padding-top:5px}
 .settings-panel{position:absolute;z-index:5;left:16px;right:16px;top:60px;max-width:600px;margin:auto;padding:16px;border:1px solid #52606d;border-radius:14px;background:#111821;box-shadow:0 12px 40px #000c;text-align:left}
 .settings-panel[hidden]{display:none}
 .settings-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;color:#f3f7fa;letter-spacing:1px;font-size:12px}
@@ -35,7 +35,7 @@ button,select{font:inherit}
 input[type=range]{width:100%;accent-color:#5be7d0;margin:0 0 12px}
 .mic-fallback{display:none}
 footer{display:none}
-@media(max-height:760px){.app{min-height:540px;padding-top:4px}.instrument-panel{flex-basis:120px;min-height:110px;padding:12px 14px}.history-panel{height:52px;flex-basis:52px}.mode-row{height:40px;flex-basis:40px}.mode-button{height:34px}#gauge{width:min(100%,calc(100svh - 420px))}.bottom-status{height:20px;flex-basis:20px}}
+@media(max-height:760px){.app{min-height:540px;padding-top:4px}.instrument-panel{flex-basis:130px;min-height:120px;padding:12px 14px}.instrument-panel.duduk{flex-basis:155px;min-height:145px}.history-panel{height:40px;flex-basis:40px}.mode-row{height:38px;flex-basis:38px}.mode-button{height:34px}#gauge{width:min(100%,calc(100svh - 315px))}.bottom-status{height:20px;flex-basis:20px}}
 @media(min-width:700px){.app{padding-left:24px;padding-right:24px}.instrument-panel{flex-basis:155px}}
 
 .string-guidance{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;min-height:24px}
@@ -54,7 +54,7 @@ footer{display:none}
 #tone-play{display:block;width:100%;border:1px solid #5be7d0;border-radius:8px;padding:12px;margin-top:12px}
 
 .instrument-name{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#5be7d0;font-size:11px;font-weight:800;letter-spacing:.8px}
-.instrument-panel.duduk{flex-basis:170px;min-height:160px}
+.instrument-panel.duduk{flex-basis:180px;min-height:170px}
 .instrument-svg{display:block;width:100%;height:88px;max-height:100%;overflow:visible}
 .instrument-panel.duduk .instrument-svg{height:118px}
 .instrument-panel .instrument-visual{min-height:0;flex:1;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
@@ -88,7 +88,7 @@ footer{display:none}
 @media(orientation:landscape) and (min-width:700px){
  .app{display:grid;grid-template-columns:.88fr 1.12fr;grid-template-rows:42px minmax(0,1fr) 28px;grid-template-areas:"topbar mode" "instrument gauge" "history status";column-gap:18px;padding:10px 18px;max-width:1200px;min-height:0}
  .topbar{grid-area:topbar;height:42px;min-width:0}
- .instrument-panel{grid-area:instrument;align-self:center;width:100%;height:130px;min-height:112px;flex-basis:130px;margin-top:0}
+  .instrument-panel{grid-area:instrument;align-self:center;width:100%;height:130px;min-height:112px;flex-basis:130px;margin-top:0}
  .instrument-panel.duduk{height:170px;min-height:160px}
  .history-panel{grid-area:history;height:26px;min-height:26px;flex-basis:26px;margin-top:0;padding:3px 5px}
  .history-panel span{font-size:7px}
