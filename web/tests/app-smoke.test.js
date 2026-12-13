@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const path=require('node:path');
 
 function makeElement(id,ctx){
- const el={id,value:'',textContent:'',hidden:false,disabled:false,dataset:{},style:{},options:[],listeners:{},
+ const el={id,value:'',textContent:'',hidden:false,disabled:false,dataset:{},style:{},options:[],listeners:{},focus(){},showModal(){this.open=true;},close(){this.open=false;},
   classList:{toggle(){}},addEventListener(type,fn){this.listeners[type]=fn;},
   append(option){this.options.push(option);},getContext(){return ctx;},clientWidth:360,clientHeight:360};
  let html='';
@@ -19,16 +19,16 @@ function boot(){
   set(target,key,value){target[key]=value;return true;}
  });
  const elements={};
- const ids=['instrument','preset','preset-label','preset-notes','temperament','a4','a4-value','a4-header','tolerance','tolerance-value','sensitivity','sensitivity-value','density','density-value','damping','damping-value','input-device','input-refresh','settings-panel','settings-toggle','settings-close','settings-tone','tone','tone-panel','tone-close','tone-frequency','tone-frequency-text','tone-frequency-value','tone-note','tone-waveform','tone-harmonics','tone-harmonics-value','tone-volume','tone-volume-value','tone-play','tone-self-test','tone-self-test-result','start','status','freeze','harmonic','instrument-panel','instrument-visual','gauge','history','setting-help-dialog','setting-help-title','setting-help-body','setting-help-close'];
+ const ids=['instrument','preset','preset-label','preset-notes','temperament','a4','a4-value','a4-header','tolerance','tolerance-value','sensitivity','sensitivity-value','density','density-value','damping','damping-value','input-device','input-refresh','settings-panel','settings-toggle','settings-close','settings-tone','tone','tone-panel','tone-close','tone-frequency','tone-frequency-text','tone-frequency-value','tone-note','tone-waveform','tone-harmonics','tone-harmonics-value','tone-volume','tone-volume-value','tone-play','tone-self-test','tone-self-test-result','start','status','freeze','harmonic','instrument-panel','instrument-visual','gauge','history','setting-help-dialog','setting-help-title','setting-help-body','setting-help-close','custom-tuning-actions','custom-tuning-add','custom-tuning-edit','custom-tuning-delete','custom-tuning-dialog','custom-tuning-title','custom-tuning-name','custom-tuning-notes','custom-tuning-error','custom-tuning-save','custom-tuning-close','custom-tuning-cancel'];
  const defaults={a4:'440',tolerance:'5',sensitivity:'65',density:'4',damping:'25',temperament:'equal','tone-frequency':'0.5','tone-frequency-text':'440','tone-harmonics':'8','tone-volume':'18'};
  for(const id of ids)elements[id]=makeElement(id,ctx),elements[id].value=defaults[id]||'';
  const document={visibilityState:'visible',getElementById:id=>elements[id]||null,createElement:()=>makeElement('option',ctx),querySelectorAll:()=>[],addEventListener(){}};
  const window={devicePixelRatio:1,addEventListener(){}};
- const localStorage={getItem(){return null;},setItem(){}};
+ const storage=new Map(),localStorage={getItem(k){return storage.has(k)?storage.get(k):null;},setItem(k,v){storage.set(k,String(v));}};
  const context={window,document,navigator:{},location:{protocol:'file:'},localStorage,performance:{now:()=>100},requestAnimationFrame:()=>1};
  vm.createContext(context);
- for(const file of ['instruments.js','dsp.js','fingerings.js','app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context,{filename:file});
- return {window,elements};
+ for(const file of ['instruments.js','dsp.js','fingerings.js','tunings.js','app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context,{filename:file});
+ return {window,elements,localStorage};
 }
 test('browser tuner boots and renders every Android instrument preset',()=>{
  const {window,elements}=boot(),catalog=window.StrobinskiCatalog;
@@ -81,4 +81,30 @@ test('every settings and tone-generator label has a help explanation and dialog 
  assert.match(app,/info\.addEventListener\('click'/);
  assert.match(app,/helpDialog\.showModal\(\)/);
  assert.match(app,/setting-help-close/);
+});
+
+test('custom tunings can be created, selected, edited, and deleted without losing the fretboard',()=>{
+ const {window,elements,localStorage}=boot();
+ elements.instrument.listeners.change({target:{value:'guitar'}});
+ elements['custom-tuning-add'].listeners.click();
+ assert.equal(elements['custom-tuning-dialog'].open,true);
+ elements['custom-tuning-name'].value='Open C';
+ elements['custom-tuning-notes'].value='C2 G2 C3 G3 C4 E4';
+ elements['custom-tuning-save'].listeners.click();
+ assert.equal(elements['custom-tuning-dialog'].open,false);
+ assert.equal(elements.preset.value.startsWith('custom-'),true);
+ assert.equal(elements.preset.options.some(x=>x.value===elements.preset.value),true);
+ assert.match(elements['instrument-visual'].innerHTML,/NECK \/ FIRST FIVE FRETS/);
+ assert.match(elements['instrument-visual'].innerHTML,/C2/);
+ assert.equal(elements['custom-tuning-edit'].hidden,false);
+ elements['custom-tuning-edit'].listeners.click();
+ assert.equal(elements['custom-tuning-name'].value,'Open C');
+ elements['custom-tuning-name'].value='Open C 7';
+ elements['custom-tuning-notes'].value='C2 G2 C3 G3 C4 E4 G4';
+ elements['custom-tuning-save'].listeners.click();
+ assert.match(elements['preset-notes'].textContent,/G4/);
+ assert.ok(localStorage.getItem('strobinski_custom_tunings'));
+ elements['custom-tuning-delete'].listeners.click();
+ assert.equal(elements['custom-tuning-edit'].hidden,true);
+ assert.equal(elements.preset.value,'standard');
 });
