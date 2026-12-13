@@ -41,3 +41,7 @@ After adding the secret, rerun the Android CI workflow. Push and manual workflow
 
 Build verification: the Android CI workflow runs unit tests before assembling the debug APK.
 CI verification includes the independent partial-frequency analyzer tests.
+
+## Web tuner
+
+A separate browser-based tuner now lives in [`web/`](web/). It uses the browser microphone and a local JavaScript YIN detector, with a strobe display, note/frequency/cents readout, adjustable A4 reference, and an offline-capable PWA shell. The web client is independent of the Android app; its DSP and instrument/temperament data are not yet shared with Android. See [`web/README.md`](web/README.md). GitHub Actions validates the web assets and deploys the site to GitHub Pages on pushes to `main` that change `web/` or its workflow. The repository Pages source must be set to **GitHub Actions** if it is not already.
