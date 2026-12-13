@@ -33,12 +33,14 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check web/app.js && node --check web/sw.js
+        run: node --check web/app.js && node --check web/dsp.js && node --check web/instruments.js && node --check web/sw.js
       - name: Verify required web assets
         run: |
           test -s web/index.html
           test -s web/style.css
           test -s web/app.js
+          test -s web/dsp.js
+          test -s web/instruments.js
           test -s web/manifest.webmanifest
           test -s web/sw.js
       - name: Upload Pages artifact
