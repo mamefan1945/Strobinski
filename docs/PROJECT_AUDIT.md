@@ -121,3 +121,13 @@ Before recommending an enhancement, compare it with the Implemented and Defects 
 ## Resolved audio error-reporting defect (2026-12-13)
 
 - **Microphone errors were silently suppressed:** the capture thread posted an error callback guarded by `running.get()`, then immediately cleared that flag in `finally`. By the time the main-thread callback ran, the guard was false, so initialization and read failures never reached the UI. The callback now reports errors when the capture loop catches them while still running; intentional stops remain excluded by the catch-side guard.
+
+
+## Follow-up audit findings (2026-12-13)
+
+The first source audit also identified items that should not be silently treated as verified:
+
+- **Piano key highlight range:** the 88-key preset is supported by the tuner, but the piano visual currently draws only the fixed C3–B4 two-octave window. Notes outside that window cannot be highlighted. The visual should follow the detected note or provide a navigable range.
+- **D-kaval fingering data:** the offline table has structural validation (eight O/H/C symbols per entry), but its musical transcription has not been independently verified against the source chart. A5, A#5, and F#6 occur more than once; `lastOrNull` silently selects the later entry. Resolve these ambiguities before treating every fingering as authoritative.
+
+These are tracked as unresolved correctness/visual issues, not as completed work.
