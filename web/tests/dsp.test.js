@@ -28,3 +28,9 @@ test('harmonic analyzer independently measures seven partials',()=>{
  assert.equal(p.length,7);
  p.forEach((hz,i)=>{assert.ok(hz);assert.ok(Math.abs(hz-base*(i+1))<1.5, 'partial '+(i+1)+'='+hz);});
 });
+
+test('strobe density scales all seven Android marker bands',()=>{
+ assert.deepEqual(global.StrobinskiDSP.strobeMarkerCounts(2),[128,64,32,16,8,4,2]);
+ assert.deepEqual(global.StrobinskiDSP.strobeMarkerCounts(4),[256,128,64,32,16,8,4]);
+ assert.deepEqual(global.StrobinskiDSP.strobeMarkerCounts(8),[512,256,128,64,32,16,8]);
+});
