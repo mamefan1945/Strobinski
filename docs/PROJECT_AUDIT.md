@@ -101,3 +101,8 @@ Before recommending an enhancement, compare it with the Implemented and Defects 
 - Replaced runtime PDF download/rendering and image-component detection with an in-app fingering-state table.
 - Each chart entry stores the seven front-hole states plus the rear thumb-hole state; Compose draws the eight dots directly from those stored states.
 - The app no longer depends on the reference PDF, internet access, PDF rendering, or cache contents to display D-kaval fingerings.
+
+
+## Kaval dot spacing correction (2026-12-13)
+
+- Reduced the dot radius in the compact seven-front-hole layout so adjacent markers remain visually separate within the fixed-height chart.
