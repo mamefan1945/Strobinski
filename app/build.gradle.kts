@@ -8,6 +8,8 @@ val persistentDebugKeystore = System.getenv("STROBINSKI_DEBUG_KEYSTORE_PATH")
 val persistentDebugStorePassword = System.getenv("STROBINSKI_DEBUG_STORE_PASSWORD")
 val persistentDebugKeyAlias = System.getenv("STROBINSKI_DEBUG_KEY_ALIAS")
 val persistentDebugKeyPassword = System.getenv("STROBINSKI_DEBUG_KEY_PASSWORD")
+val buildNumber = providers.gradleProperty("buildNumber").orNull?.toIntOrNull() ?: 0
+val appVersion = "0.1.0"
 
 android {
     signingConfigs {
@@ -28,8 +30,8 @@ android {
         applicationId = "com.mamefan1945.strobinski"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = buildNumber.takeIf { it > 0 } ?: 1
+        versionName = if (buildNumber > 0) "$appVersion (build $buildNumber)" else "$appVersion (local)"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
