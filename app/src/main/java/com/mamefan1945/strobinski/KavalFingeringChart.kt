@@ -120,8 +120,9 @@ internal fun KavalFingeringChart(instrumentId: String, presetId: String, detecte
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Text("●", color = Color.White, fontSize = 9.sp); Text(" open  ", color = Color(0xFF8493A5), fontSize = 8.sp)
-            Text("◐", color = Color(0xFF929BA5), fontSize = 9.sp); Text(" half  ", color = Color(0xFF8493A5), fontSize = 8.sp)
-            Text("●", color = Color(0xFF080808), fontSize = 9.sp); Text(" covered", color = Color(0xFF8493A5), fontSize = 8.sp)
+            Text("◐", color = Color.White, fontSize = 9.sp); Text(" half  ", color = Color(0xFF8493A5), fontSize = 8.sp)
+            Text("●", color = Color(0xFF080808), fontSize = 9.sp); Text(" covered  ", color = Color(0xFF8493A5), fontSize = 8.sp)
+            Text("▨", color = Color.White, fontSize = 9.sp); Text(" support", color = Color(0xFF8493A5), fontSize = 8.sp)
         }
     }
 }
