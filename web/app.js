@@ -11,7 +11,7 @@
   const canvas=$('gauge'),ctx=canvas.getContext('2d');
   const historyCanvas=$('history'),historyCtx=historyCanvas.getContext('2d');
   const settingsPanel=$('settings-panel'),settingsToggle=$('settings-toggle');
-  let frozen=false,historyValues=[],harmonicFrequencies=Array(7).fill(null);
+  let frozen=false,harmonicMode=false,historyValues=[],harmonicFrequencies=Array(7).fill(null);
   const a4=$('a4'),tolerance=$('tolerance'),start=$('start');
   let audioContext,analyser,source,stream,active=false,raf=0,lastAnalysis=0,lastFrame=0;
   let pitchState=null,phases=Array(7).fill(0),velocities=Array(7).fill(0),lastCents=null;
@@ -57,10 +57,10 @@
     ctx.save();ctx.beginPath();ctx.rect(cx-face,cy-face*1.01,face*2,face*1.01);ctx.clip();
     const density=Number($('density').value),ringCounts=counts.map((n,i)=>Math.max(2,Math.round(n*density/4)));
     for(let ring=0;ring<6;ring++){
-      const radius=extent-(ring+.5)*band,phase=phases[ring]*TAU,step=TAU/ringCounts[ring];
+      const radius=extent-(ring+.5)*band,phase=phases[harmonicMode?6-ring:ring]*TAU,step=TAU/ringCounts[ring];
       for(let j=0;j<ringCounts[ring];j++){ctx.beginPath();ctx.arc(cx,cy,radius,-Math.PI/2+j*step+phase,-Math.PI/2+(j+1)*step+phase);ctx.strokeStyle=j%2===0?'#f5f7fa':'#050608';ctx.globalAlpha=pitchState?.confidence>=.55?1:.78;ctx.lineWidth=band;ctx.lineCap='butt';ctx.stroke();}
     }
-    const step=TAU/4,phase=phases[6]*TAU;
+    const step=TAU/4,phase=phases[harmonicMode?0:6]*TAU;
     for(let j=0;j<4;j++){ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,band,-Math.PI/2+j*step+phase,-Math.PI/2+(j+1)*step+phase);ctx.closePath();ctx.fillStyle=j%2===0?'#f5f7fa':'#050608';ctx.globalAlpha=pitchState?.confidence>=.55?1:.78;ctx.fill();}
     ctx.restore();ctx.globalAlpha=1;
     const tickOuter=face*.97;
@@ -139,22 +139,22 @@
     updateStringButtons();
   }
   async function stop(){
-    active=false;cancelAnimationFrame(raf);
+    active=false;
     if(source){try{source.disconnect()}catch{}source=null;}
     if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
     if(audioContext){await audioContext.close();audioContext=null;}
-    analyser=null;pitchState=null;lastCents=null;start.textContent='TAP TO LISTEN';start.disabled=false;$('listen-state').textContent='MICROPHONE OFF';$('status').textContent='Microphone stopped.';
+    analyser=null;pitchState=null;lastCents=null;start.textContent='TAP TO LISTEN';start.disabled=false;$('status').textContent='Microphone stopped.';
     lastFrame=0;
   }
   start.addEventListener('click',async()=>{
     if(active){await stop();return;}
     start.disabled=true;$('status').textContent='Requesting microphone access…';
     try{
-      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+      const deviceId=$('input-device').value;stream=await navigator.mediaDevices.getUserMedia({audio:{...(deviceId?{deviceId:{exact:deviceId}}:{}),echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
       audioContext=new(window.AudioContext||window.webkitAudioContext)();await audioContext.resume();
       analyser=audioContext.createAnalyser();analyser.fftSize=8192;analyser.smoothingTimeConstant=0;
       source=audioContext.createMediaStreamSource(stream);source.connect(analyser);
-      active=true;start.textContent='LISTENING';$('listen-state').textContent='LISTENING';$('status').textContent='Listening…';lastAnalysis=0;lastFrame=0;
+      active=true;start.textContent='LISTENING · TAP TO STOP';$('status').textContent='Listening…';lastAnalysis=0;lastFrame=0;
     }catch(error){$('status').textContent='Microphone unavailable: '+(error.message||error);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;}
     finally{start.disabled=false;}
   });
@@ -164,7 +164,7 @@
   settingsToggle.addEventListener('click',()=>{settingsPanel.hidden=!settingsPanel.hidden;});
   $('settings-close').addEventListener('click',()=>{settingsPanel.hidden=true;});
   $('freeze').addEventListener('click',()=>{frozen=!frozen;$('freeze').textContent=frozen?'UNFREEZE':'FREEZE';$('freeze').classList.toggle('amber',frozen);});
-  $('harmonic').addEventListener('click',()=>{const b=$('harmonic'),on=b.dataset.mode!=='harmonic';b.dataset.mode=on?'harmonic':'normal';b.innerHTML='<i></i>'+(on?'HARMONIC':'NORMAL');});
+  $('harmonic').addEventListener('click',()=>{harmonicMode=!harmonicMode;const b=$('harmonic');b.dataset.mode=harmonicMode?'harmonic':'normal';b.innerHTML='<i></i>'+(harmonicMode?'HARMONIC':'NORMAL');});
   $('tone').addEventListener('click',()=>{stop();$('tone-panel').hidden=false;});
   $('tone-close').addEventListener('click',()=>{$('tone-panel').hidden=true;if(!active)start.click();});
   $('tone-frequency').addEventListener('input',e=>{const f=Number(e.target.value);$('tone-frequency-value').textContent=f.toFixed(3)+' Hz';toneOscillators.forEach(o=>{if(o.frequency)o.frequency.setTargetAtTime(f,toneContext.currentTime,.015);});});
