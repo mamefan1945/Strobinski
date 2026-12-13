@@ -188,3 +188,5 @@ footer{display:none}
 .instrument-panel.many-strings{flex-basis:180px;min-height:170px}
 .instrument-panel.many-strings .instrument-svg{height:130px}
 @media(max-height:760px){.instrument-panel.many-strings{flex-basis:150px;min-height:140px}.instrument-panel.many-strings .instrument-svg{height:108px}}
+
+.install-button{border:1px solid #5be7d0;border-radius:7px;padding:6px 8px;color:#5be7d0}.install-button[hidden]{display:none}
