@@ -324,3 +324,12 @@ The web CI run and Pages deployment are still the release gate. Actual microphon
 - Fixed the browser catalog's octave parser, which had an over-escaped digit expression and therefore failed to parse note names into MIDI pitches. This was preventing fretboard note placement.
 - Added regression coverage for neck geometry, string ordering, open-string selection, and fretted-note positions. Web CI and public Pages deployment passed in build #143.
 - Android source and build configuration were not changed.
+
+
+## Web setting explanations (2026-12-13)
+
+- Added a small superscript circled “i” beside every Settings and Tone Generator label.
+- Each icon opens a native accessible dialog with a plain-language explanation of that specific control; dialogs close by the close control, tapping the backdrop, or the platform's Escape/back behavior.
+- Added descriptions for instrument and tuning selection, reference pitch, in-tune tolerance, sensitivity, stripe density, strobe damping, temperament, microphone selection, and all tone-generator controls.
+- Regression test verifies every settings/tone label has matching help content and that the dialog UI is wired.
+- Web build #149 passed all tests and the public Pages deployment check. Android files remain untouched.
