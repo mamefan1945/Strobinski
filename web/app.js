@@ -123,9 +123,6 @@
     instrumentSelect.innerHTML='';catalog.instruments.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;instrumentSelect.append(o);});instrumentSelect.value=selectedInstrument.id;
     selectedPreset=catalog.preset(selectedInstrument,selectedPresetId);presetSelect.innerHTML='';selectedInstrument.presets.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;presetSelect.append(o);});presetSelect.value=selectedPreset.id;
     $('instrument-guidance').textContent=selectedInstrument.guidanceLabel+' · '+selectedPreset.strings.join(' / ');
-    $('string-guidance').innerHTML=selectedPreset.strings.map((n,i)=>'<button type="button" data-string="'+i+'" class="string-chip">'+(selectedPreset.strings.length>1?(selectedPreset.strings.length-i)+' · ':'')+n+'</button>').join('')+'<button type="button" data-auto="1" class="string-chip selected">AUTO</button>';
-    $('string-guidance').querySelectorAll('[data-string]').forEach(b=>b.addEventListener('click',()=>{lockedStringIndex=Number(b.dataset.string);automatic=false;updateStringButtons();}));
-    $('string-guidance').querySelector('[data-auto]').addEventListener('click',()=>{lockedStringIndex=null;automatic=true;updateStringButtons();});
     localStorage.setItem('instrument',selectedInstrument.id);localStorage.setItem('preset',selectedPreset.id);
     detector.setFrequencyRange(selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);harmonicAnalyzer.maxHz=selectedInstrument.harmonicCeilingHz;
     drawGauge();
@@ -197,6 +194,8 @@
   tolerance.addEventListener('input',()=>{$('tolerance-value').textContent=tolerance.value+'¢';localStorage.setItem('tolerance',tolerance.value);drawGauge();});
   window.addEventListener('resize',()=>{drawGauge();drawHistory();});
   settingsToggle.addEventListener('click',()=>{settingsPanel.hidden=!settingsPanel.hidden;});
+  $('settings-tone').addEventListener('click',()=>{$('settings-panel').hidden=true;$('tone-panel').hidden=false;stop();});
+  document.querySelectorAll('[data-a4]').forEach(b=>b.addEventListener('click',()=>{a4.value=Math.max(400,Math.min(480,Number(a4.value)+Number(b.dataset.a4)));a4.dispatchEvent(new Event('input'));}));
   $('settings-close').addEventListener('click',()=>{settingsPanel.hidden=true;});
   $('freeze').addEventListener('click',()=>{frozen=!frozen;$('freeze').textContent=frozen?'UNFREEZE':'FREEZE';$('freeze').classList.toggle('amber',frozen);});
   $('harmonic').addEventListener('click',()=>{harmonicMode=!harmonicMode;const b=$('harmonic');b.dataset.mode=harmonicMode?'harmonic':'normal';b.innerHTML='<i></i>'+(harmonicMode?'HARMONIC':'NORMAL');});
