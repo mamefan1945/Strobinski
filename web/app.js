@@ -7,10 +7,11 @@
       ? `BUILD ${build.number}.${build.attempt} · ${build.datetime} UTC · ${build.commit}`
       : 'BUILD DEV · LOCAL';
   }
-    const catalog=window.StrobinskiCatalog,dsp=window.StrobinskiDSP,fingerings=window.StrobinskiFingerings;
+    const catalog=window.StrobinskiCatalog,dsp=window.StrobinskiDSP,fingerings=window.StrobinskiFingerings,tuningStore=window.StrobinskiTunings.createStore(localStorage);
   const instrumentSelect=$('instrument'),presetSelect=$('preset'),temperament=$('temperament');
   let selectedInstrument=catalog.instrument(localStorage.getItem('instrument')||catalog.instruments[0].id);
   let selectedPresetId=localStorage.getItem('preset')||selectedInstrument.presets[0].id;
+  const customTuningInstruments=new Set(['guitar','bass_guitar','banjo','mandolin','turkish_oud','cello','viola','violin']);
   const settingsIds=['a4','tolerance','sensitivity','density','damping'];
   settingsIds.forEach(id=>{const v=localStorage.getItem(id);if(v!==null&&$(id))$(id).value=v;});
   if(temperament)temperament.value=localStorage.getItem('temperament')||'equal';
@@ -148,11 +149,20 @@
     if(notes.length){const best=notes.map(n=>({...n,frequency:catalog.targetFrequency(Number(a4.value),n.midi,temperament.value)})).sort((a,b)=>Math.abs(1200*Math.log2(frequency/a.frequency))-Math.abs(1200*Math.log2(frequency/b.frequency)))[0];if(Math.abs(1200*Math.log2(frequency/best.frequency))<=150)return best;}
     return {note:catalog.noteName(nearestMidi),index:null,frequency:catalog.targetFrequency(Number(a4.value),nearestMidi,temperament.value)};
   }
-  let selectedPreset=catalog.preset(selectedInstrument,selectedPresetId);
+  function getPresetById(instrument,id){return instrument.presets.find(x=>x.id===id)||tuningStore.list(instrument.id).find(x=>x.id===id)||instrument.presets[0];}
+  let selectedPreset=getPresetById(selectedInstrument,selectedPresetId);
+  const customDialog=$('custom-tuning-dialog');let editingCustomId=null;
+  function openCustomEditor(record=null){editingCustomId=record?.id||null;$('custom-tuning-title').textContent=record?'EDIT CUSTOM TUNING':'CREATE CUSTOM TUNING';$('custom-tuning-name').value=record?.name||'';$('custom-tuning-notes').value=(record?.strings||selectedPreset.strings).join(' ');$('custom-tuning-error').textContent='';$('custom-tuning-save').textContent=record?'SAVE CHANGES':'SAVE TUNING';customDialog.showModal();$('custom-tuning-name').focus();}
+  function refreshCustomTuningControls(){const supported=customTuningInstruments.has(selectedInstrument.id);$('custom-tuning-actions').hidden=!supported;const custom=Boolean(selectedPreset.custom);$('custom-tuning-edit').hidden=!custom;$('custom-tuning-delete').hidden=!custom;}
+  $('custom-tuning-add').addEventListener('click',()=>openCustomEditor());
+  $('custom-tuning-edit').addEventListener('click',()=>{if(selectedPreset.custom)openCustomEditor(selectedPreset);});
+  $('custom-tuning-close').addEventListener('click',()=>customDialog.close());$('custom-tuning-cancel').addEventListener('click',()=>customDialog.close());
+  $('custom-tuning-save').addEventListener('click',()=>{try{const record=tuningStore.save(selectedInstrument.id,{id:editingCustomId,name:$('custom-tuning-name').value,strings:$('custom-tuning-notes').value});selectedPresetId=record.id;customDialog.close();populateSelectors();}catch(error){$('custom-tuning-error').textContent=error.message||'Could not save this tuning.';}});
+  $('custom-tuning-delete').addEventListener('click',()=>{if(!selectedPreset.custom)return;tuningStore.remove(selectedInstrument.id,selectedPreset.id);selectedPresetId=selectedInstrument.presets[0].id;populateSelectors();});
   function populateSelectors(){
     instrumentSelect.innerHTML='';catalog.instruments.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;instrumentSelect.append(o);});instrumentSelect.value=selectedInstrument.id;
-    selectedPreset=catalog.preset(selectedInstrument,selectedPresetId);selectedPresetId=selectedPreset.id;presetSelect.innerHTML='';selectedInstrument.presets.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;presetSelect.append(o);});presetSelect.value=selectedPreset.id;
-    $('preset-label').textContent=selectedInstrument.subOptionLabel;$('preset-notes').textContent=selectedPreset.strings.join('   ');
+    selectedPreset=getPresetById(selectedInstrument,selectedPresetId);selectedPresetId=selectedPreset.id;presetSelect.innerHTML='';[...selectedInstrument.presets,...tuningStore.list(selectedInstrument.id)].forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.custom?'★ '+x.name:x.name;presetSelect.append(o);});presetSelect.value=selectedPreset.id;
+    $('preset-label').textContent=selectedInstrument.subOptionLabel;$('preset-notes').textContent=selectedPreset.strings.join('   ');refreshCustomTuningControls();
     $('instrument-panel').classList.toggle('duduk',selectedInstrument.id==='armenian_duduk');renderInstrumentVisual(null,null);
     localStorage.setItem('instrument',selectedInstrument.id);localStorage.setItem('preset',selectedPreset.id);
     detector.setFrequencyRange(selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);harmonicAnalyzer.maxHz=selectedInstrument.harmonicCeilingHz;
@@ -195,7 +205,7 @@
     }
     if(id==='turkish_oud'){
       const mapping=[[10,-1,0],[11,1,0],[9,-1,1],[8,1,1],[6,-1,2],[7,1,2],[5,-1,3],[2,1,3],[4,-1,4],[1,1,4],[3,-1,5]],courses=[[11],[9,10],[7,8],[5,6],[3,4],[1,2]],pegs=active===null?[]:courses[active]||[];
-      let svg='<rect x="240" y="3" width="20" height="104" rx="8" fill="#5b4636"/>';mapping.forEach(([num,side,row])=>{const y=12+row*17,x=250+side*45,on=pegs.includes(num);svg+='<path d="M '+(250+side*10)+' '+y+' L '+x+' '+y+'" stroke="#8796a6" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="'+(on?'#5be7d0':'#b5a18a')+'"/><circle cx="'+x+'" cy="'+y+'" r="2" fill="#202a35"/><text x="'+(x+side*12)+'" y="'+(y+3)+'" fill="#fff" font-size="9" text-anchor="middle">'+num+'</text>';});host.innerHTML=wrap(active===null?'OUD · 11-PEG LAYOUT':'OUD · COURSE '+(6-active)+' · PEGS '+pegs.join(' & '),svg,120);return;
+      let svg='<rect x="240" y="3" width="20" height="104" rx="8" fill="#5b4636"/>';mapping.forEach(([num,side,row])=>{const y=12+row*17,x=250+side*45,on=pegs.includes(num);svg+='<path d="M '+(250+side*10)+' '+y+' L '+x+' '+y+'" stroke="#8796a6" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="'+(on?'#5be7d0':'#b5a18a')+'"/><circle cx="'+x+'" cy="'+y+'" r="2" fill="#202a35"/><text x="'+(x+side*12)+'" y="'+(y+3)+'" fill="#fff" font-size="9" text-anchor="middle">'+num+'</text>';});svg+='<text x="250" y="126" fill="#d5dce3" text-anchor="middle" font-size="8">'+selectedPreset.strings.join('  ·  ')+'</text>';host.innerHTML=wrap(active===null?'OUD · 11-PEG LAYOUT':'OUD · COURSE '+(6-active)+' · PEGS '+pegs.join(' & '),svg,140);return;
     }
     if(id==='flute'||id==='turkish_ney'){
       let svg='<rect x="235" y="5" width="30" height="100" rx="14" fill="#9a7954"/>';for(let i=0;i<6;i++)svg+='<circle cx="250" cy="'+(16+i*17)+'" r="5" fill="'+(midi!==null&&i===((midi%6+6)%6)?'#5be7d0':'#26313b')+'"/>';host.innerHTML=wrap((id==='flute'?'FLUTE':'NEY')+' · NOTE REFERENCE',svg);return;
@@ -295,7 +305,7 @@
   $('tone-self-test').addEventListener('click',()=>{const d=new dsp.YinPitchDetector(12000,20,5000),tests=[55,82.4069,110,220,440,880,1760];let failures=[],maxError=0;for(const hz of tests){const x=Float32Array.from({length:4096},(_,i)=>.75*Math.sin(2*Math.PI*hz*i/12000));const p=d.estimate(x);if(!p||!p.isUsable){failures.push(hz+'Hz:no lock');continue;}const cents=Math.abs(1200*Math.log2(p.frequencyHz/hz));maxError=Math.max(maxError,cents);if(cents>3)failures.push(hz+'Hz:'+cents.toFixed(1)+'¢');}const base=110,rich=Float32Array.from({length:4096},(_,i)=>{const p=2*Math.PI*base*i/12000;return .18*Math.sin(p)+.65*Math.sin(2*p)+.3*Math.sin(3*p);}),rp=d.estimate(rich);if(!rp||Math.abs(1200*Math.log2(rp.frequencyHz/base))>5)failures.push('harmonics:fundamental');$('tone-self-test-result').textContent=failures.length?'CHECK · '+failures.join(', '):'PASS · 8 tests · max error '+maxError.toFixed(2)+'¢';});
   setToneFrequency(440);
   instrumentSelect.addEventListener('change',e=>{selectedInstrument=catalog.instrument(e.target.value);selectedPresetId=selectedInstrument.presets[0].id;populateSelectors();});
-  presetSelect.addEventListener('change',e=>{selectedPresetId=e.target.value;selectedPreset=catalog.preset(selectedInstrument,selectedPresetId);populateSelectors();});
+  presetSelect.addEventListener('change',e=>{selectedPresetId=e.target.value;selectedPreset=getPresetById(selectedInstrument,selectedPresetId);populateSelectors();});
   ['sensitivity','density','damping'].forEach(id=>$(id).addEventListener('input',()=>{const v=$(id).value;$(id+'-value').textContent=id==='damping'?v+'%':id==='sensitivity'?v+'%':v;localStorage.setItem(id,v);drawGauge();}));
   temperament.addEventListener('change',()=>{localStorage.setItem('temperament',temperament.value);});
   if(navigator.mediaDevices?.enumerateDevices){navigator.mediaDevices.enumerateDevices().then(ds=>{const select=$('input-device');ds.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=localStorage.getItem('input_device')||'';}).catch(()=>{});}
