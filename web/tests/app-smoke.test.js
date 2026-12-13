@@ -41,6 +41,13 @@ test('web entrypoint loads all tuner dependencies before app startup',()=>{
  for(const file of required)assert.ok(sw.includes('./'+file),'service worker must precache '+file);
 });
 
+test('custom instrument editor controls and dialog exist in the shipped page',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+ const required=['custom-instrument-add','custom-instrument-edit','custom-instrument-delete','custom-instrument-dialog','custom-instrument-title','custom-instrument-close','custom-instrument-name','custom-instrument-kind','custom-instrument-strings','custom-instrument-notes','custom-instrument-fretted','custom-instrument-wind','custom-instrument-hole-count','custom-instrument-patterns','custom-instrument-error','custom-instrument-save','custom-instrument-cancel'];
+ for(const id of required)assert.match(html,new RegExp('id="'+id+'"'),'missing required browser UI element: '+id);
+ assert.match(html,/custom-instrument-add[^>]*>[^<]*CREATE CUSTOM INSTRUMENT/);
+});
+ 
 test('browser tuner boots and renders every Android instrument preset',()=>{
  const {window,elements}=boot(),catalog=window.StrobinskiCatalog;
  assert.equal(elements.instrument.options.length,13);

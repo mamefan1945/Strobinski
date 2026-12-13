@@ -44,7 +44,7 @@
     <section class="settings-panel" id="settings-panel" hidden>
       <div class="settings-heading"><button id="settings-close" class="text-button">← BACK TO TUNER</button><strong>SETTINGS</strong></div>
       <label for="instrument">Instrument</label><select id="instrument" aria-label="Instrument"></select>
-      <label id="preset-label" for="preset">Tuning preset</label><select id="preset" aria-label="Tuning preset"></select><div id="preset-notes" class="preset-notes"></div><div id="custom-tuning-actions" class="custom-tuning-actions"><button id="custom-tuning-add" type="button">＋ CREATE CUSTOM TUNING</button><button id="custom-tuning-edit" type="button" hidden>EDIT SELECTED</button><button id="custom-tuning-delete" type="button" hidden>DELETE</button></div>
+      <label id="preset-label" for="preset">Tuning preset</label><select id="preset" aria-label="Tuning preset"></select><div id="preset-notes" class="preset-notes"></div><div id="custom-tuning-actions" class="custom-tuning-actions"><button id="custom-tuning-add" type="button">＋ CREATE CUSTOM TUNING</button><button id="custom-tuning-edit" type="button" hidden>EDIT SELECTED</button><button id="custom-tuning-delete" type="button" hidden>DELETE</button><button id="custom-instrument-add" type="button">＋ CREATE CUSTOM INSTRUMENT</button><button id="custom-instrument-edit" type="button" hidden>EDIT INSTRUMENT</button><button id="custom-instrument-delete" type="button" hidden>DELETE INSTRUMENT</button></div>
       <section class="reference-card"><label for="a4">REFERENCE PITCH</label><output id="a4-value">440 Hz</output>
       <div class="reference-steps"><button data-a4="-1">−1</button><button data-a4="-0.1">−0.1</button><button data-a4="0.1">+0.1</button><button data-a4="1">+1</button></div>
       <input id="a4" type="range" min="400" max="480" step="0.1" value="440"></section>
@@ -77,6 +77,27 @@
       <p class="custom-tuning-hint">Enter one note for each string, in the same order as the tuning list shown above. Separate notes with spaces or commas. Example: E2 A2 D3 G3 B3 E4. Turkish Oud uses six course notes.</p>
       <p id="custom-tuning-error" class="custom-tuning-error" role="alert"></p>
       <div class="custom-tuning-footer"><button id="custom-tuning-cancel" type="button" class="text-button">CANCEL</button><button id="custom-tuning-save" type="button" class="settings-tone">SAVE TUNING</button></div>
+    </dialog>
+    <dialog id="custom-instrument-dialog" class="custom-instrument-dialog" aria-labelledby="custom-instrument-title">
+      <div class="setting-help-heading"><strong id="custom-instrument-title">CREATE CUSTOM INSTRUMENT</strong><button id="custom-instrument-close" type="button" class="text-button">CLOSE</button></div>
+      <label for="custom-instrument-name">Instrument name</label>
+      <input id="custom-instrument-name" type="text" maxlength="40" autocomplete="off" placeholder="My instrument">
+      <label for="custom-instrument-kind">Instrument type</label>
+      <select id="custom-instrument-kind"><option value="strings">String instrument</option><option value="wind">Wind instrument</option></select>
+      <section id="custom-instrument-strings">
+        <label for="custom-instrument-notes">Open-string notes (1–12 strings)</label>
+        <textarea id="custom-instrument-notes" rows="3" spellcheck="false" placeholder="E2 A2 D3 G3 B3 E4"></textarea>
+        <label class="custom-instrument-check"><input id="custom-instrument-fretted" type="checkbox" checked> Fretted instrument</label>
+      </section>
+      <section id="custom-instrument-wind" hidden>
+        <label for="custom-instrument-hole-count">Number of finger holes (0–24)</label>
+        <input id="custom-instrument-hole-count" type="number" min="0" max="24" step="1" value="6">
+        <label for="custom-instrument-patterns">Note and fingering patterns</label>
+        <textarea id="custom-instrument-patterns" rows="5" spellcheck="false" placeholder="C4: CCCCCO&#10;D4: CCCCOO"></textarea>
+        <p class="custom-tuning-hint">One note per line. Use O for open, C for covered, and H for half-covered. Each line must contain exactly one state per hole.</p>
+      </section>
+      <p id="custom-instrument-error" class="custom-instrument-error" role="alert"></p>
+      <div class="custom-tuning-footer"><button id="custom-instrument-cancel" type="button" class="text-button">CANCEL</button><button id="custom-instrument-save" type="button" class="settings-tone">SAVE INSTRUMENT</button></div>
     </dialog>
     <dialog id="setting-help-dialog" class="setting-help-dialog" aria-labelledby="setting-help-title">
       <div class="setting-help-heading"><strong id="setting-help-title">SETTING</strong><button id="setting-help-close" type="button" class="text-button" aria-label="Close explanation">CLOSE</button></div>
