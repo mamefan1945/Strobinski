@@ -24,7 +24,7 @@ button,select{font:inherit}
 .mode-button{height:38px;min-width:138px;border:1px solid #52606d;border-radius:12px;background:#111821;color:#5be7d0;font-size:12px;font-weight:800;letter-spacing:1.3px;display:flex;align-items:center;justify-content:center;gap:10px}
 .mode-button i{width:12px;height:12px;border-radius:50%;background:#5a6670;display:block}
 .gauge-wrap{width:100%;min-height:0;flex:1 1 auto;display:flex;align-items:center;justify-content:center;overflow:visible}
-#gauge{display:block;width:min(100%,calc(100svh - 350px));max-width:100%;height:auto;aspect-ratio:1;overflow:visible}
+#gauge{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;aspect-ratio:1/1;overflow:visible;flex:0 1 auto}
 .bottom-status{height:20px;flex:0 0 20px;text-align:center;color:#8493a5;font:10px ui-monospace,monospace;letter-spacing:1px;padding-top:5px}
 .settings-panel{position:absolute;z-index:5;left:16px;right:16px;top:60px;max-width:600px;margin:auto;padding:16px;border:1px solid #52606d;border-radius:14px;background:#111821;box-shadow:0 12px 40px #000c;text-align:left}
 .settings-panel[hidden]{display:none}
@@ -92,7 +92,7 @@ footer{display:none}
  #history{height:12px}
  .mode-row{grid-area:mode;height:42px;min-height:42px;flex-basis:42px;justify-content:flex-end}
  .gauge-wrap{grid-area:gauge;min-height:0}
- #gauge{width:min(100%,calc(100svh - 85px));max-height:100%;height:auto}
+ #gauge{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
  .bottom-status{grid-area:status;height:28px;min-height:28px;flex-basis:28px}
 }
 
@@ -126,7 +126,7 @@ footer{display:none}
 .mode-row{height:36px;flex:0 0 36px;gap:10px}
 .mode-button{height:34px;min-width:0;border-radius:9px;padding:0 12px;font-size:9px}
 .gauge-wrap{flex:1 1 0;min-height:0;align-items:center;justify-content:center}
-#gauge{width:100%;height:auto;max-width:100%;max-height:100%;aspect-ratio:1;object-fit:contain}
+#gauge{width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:1/1;object-fit:contain}
 .bottom-status{height:14px;flex:0 0 14px;padding-top:1px;font-size:8px;letter-spacing:.7px}
 #start{position:absolute;pointer-events:none}
 @media(max-height:760px){.app{min-height:0;padding-top:4px}.instrument-panel{height:112px;min-height:112px;flex-basis:112px;padding:5px 10px}.instrument-panel.duduk{height:164px;min-height:164px;flex-basis:164px}.history-panel{height:44px;flex-basis:44px}.mode-row{height:36px;flex-basis:36px}.mode-button{height:34px}}
