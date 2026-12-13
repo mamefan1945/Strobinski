@@ -56,6 +56,10 @@ Automated tests were added for density scaling and temperament target-frequency 
 2. Verify portrait/landscape layout and launcher icon on the target Android device.
 3. Consider genuinely new capabilities such as user-defined tunings or richer harmonic diagnostics only after the above validation.
 
+## Resolved layout issue (2026-12-13)
+
+- **Landscape layout parity:** removed the extra compact String Guidance panel that appeared only in landscape; the instrument visual remains in the left column, leaving the dial the available vertical space.
+
 ## Maintenance rule
 
 Before recommending an enhancement, compare it with the Implemented and Defects sections above and with the current `main` branch. Do not re-propose implemented capabilities as new features. Treat this ledger as a snapshot and update it after subsequent commits.
