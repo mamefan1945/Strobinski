@@ -109,3 +109,19 @@ test('custom tunings can be created, selected, edited, and deleted without losin
  assert.equal(elements['custom-tuning-edit'].hidden,true);
  assert.equal(elements.preset.value,'standard');
 });
+
+test('custom Turkish Oud tuning keeps six courses aligned with the peg visual',()=>{
+ const {elements}=boot();
+ elements.instrument.listeners.change({target:{value:'turkish_oud'}});
+ elements['custom-tuning-add'].listeners.click();
+ elements['custom-tuning-name'].value='My Oud';
+ elements['custom-tuning-notes'].value='C2 G2 C3 G3 C4';
+ elements['custom-tuning-save'].listeners.click();
+ assert.match(elements['custom-tuning-error'].textContent,/six courses/);
+ assert.equal(elements['custom-tuning-dialog'].open,true);
+ elements['custom-tuning-notes'].value='C2 G2 C3 G3 C4 D4';
+ elements['custom-tuning-save'].listeners.click();
+ assert.equal(elements['custom-tuning-dialog'].open,false);
+ assert.match(elements['preset-notes'].textContent,/D4/);
+ assert.match(elements['instrument-visual'].innerHTML,/OUD · 11-PEG LAYOUT/);
+});
