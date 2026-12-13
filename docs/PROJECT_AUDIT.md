@@ -111,3 +111,8 @@ Before recommending an enhancement, compare it with the Implemented and Defects 
 ## Kaval fingering layout revision (2026-12-13)
 
 - Changed the seven front-hole markers from a vertical column to a horizontal row, restoring larger, clearly separated markers; the rear thumb-hole marker remains above-left of the first front hole.
+
+
+## Resolved startup configuration defect (2026-12-13)
+
+- **Saved sensitivity was not applied on startup:** the Settings slider restored its saved value, but the audio engine retained its hard-coded 65% default until the slider was moved. Added a lifecycle effect that applies the current sensitivity to the engine on initial composition and whenever it changes. This keeps the displayed/persisted setting and actual detector threshold in sync.
