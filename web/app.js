@@ -223,8 +223,7 @@
   presetSelect.addEventListener('change',e=>{selectedPresetId=e.target.value;selectedPreset=catalog.preset(selectedInstrument,selectedPresetId);lockedStringIndex=null;automatic=true;populateSelectors();});
   ['sensitivity','density','damping'].forEach(id=>$(id).addEventListener('input',()=>{const v=$(id).value;$(id+'-value').textContent=id==='damping'?v+'%':id==='sensitivity'?v+'%':v;localStorage.setItem(id,v);drawGauge();}));
   temperament.addEventListener('change',()=>{localStorage.setItem('temperament',temperament.value);});
-  if(navigator.mediaDevices?.enumerateDevices){navigator.mediaDevices.enumerateDevices().then(ds=>{const select=$('input-device');ds.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});});}
-  $('input-device').addEventListener('change',()=>{if(active)stop().then(()=>start.click());});
+  if(navigator.mediaDevices?.enumerateDevices){navigator.mediaDevices.enumerateDevices().then(ds=>{const select=$('input-device');ds.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=localStorage.getItem('input_device')||'';});}
   const inputPref=localStorage.getItem('input_device');if(inputPref)$('input-device').value=inputPref;
   $('input-device').addEventListener('change',()=>{localStorage.setItem('input_device',$('input-device').value);if(active)stop().then(()=>start.click());});
   const harmonicButton=$('harmonic');harmonicButton.dataset.mode=harmonicMode?'harmonic':'normal';harmonicButton.innerHTML='<i></i>'+(harmonicMode?'HARMONIC':'NORMAL');
