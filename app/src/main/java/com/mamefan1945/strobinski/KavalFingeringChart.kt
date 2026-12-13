@@ -128,11 +128,20 @@ internal fun KavalFingeringChart(instrumentId: String, presetId: String, detecte
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawKavalDot(
     x: Float, y: Float, radius: Float, state: KavalHoleState
 ) {
-    val fill = when (state) {
-        KavalHoleState.OPEN -> Color.White
-        KavalHoleState.HALF -> Color(0xFF929BA5)
-        KavalHoleState.CLOSED -> Color(0xFF080808)
+    val center = androidx.compose.ui.geometry.Offset(x, y)
+    val innerRadius = radius * 0.78f
+    drawCircle(Color(0xFF526171), radius, center)
+    drawCircle(Color.White, innerRadius, center)
+    when (state) {
+        KavalHoleState.OPEN -> Unit
+        KavalHoleState.HALF -> drawArc(
+            color = Color(0xFF080808),
+            startAngle = -90f,
+            sweepAngle = 180f,
+            useCenter = true,
+            topLeft = androidx.compose.ui.geometry.Offset(x - innerRadius, y - innerRadius),
+            size = androidx.compose.ui.geometry.Size(innerRadius * 2f, innerRadius * 2f)
+        )
+        KavalHoleState.CLOSED -> drawCircle(Color(0xFF080808), innerRadius, center)
     }
-    drawCircle(Color(0xFF526171), radius, androidx.compose.ui.geometry.Offset(x, y))
-    drawCircle(fill, radius * 0.78f, androidx.compose.ui.geometry.Offset(x, y))
 }
