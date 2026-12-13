@@ -68,3 +68,17 @@ test('fretboard model matches Android open-string and fretted-note behavior',()=
  assert.equal(fretted.find(x=>x.n==='E2').fret,null);
  assert.equal(fretted.every(x=>!x.open),true);
 });
+
+test('every settings and tone-generator label has a help explanation and dialog UI',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+ const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
+ const {window}=boot();
+ const keys=Array.from(html.matchAll(/<label[^>]*for="([^"]+)"/g),m=>m[1]);
+ const help=window.StrobinskiSettingHelp;
+ assert.ok(help);
+ for(const key of keys)assert.ok(help[key], 'missing setting help: '+key);
+ assert.match(html,/<dialog id="setting-help-dialog"/);
+ assert.match(app,/info\.addEventListener\('click'/);
+ assert.match(app,/helpDialog\.showModal\(\)/);
+ assert.match(app,/setting-help-close/);
+});
