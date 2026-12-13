@@ -65,11 +65,19 @@
     const dt=lastFrame?Math.min((now-lastFrame)/1000,.05):0;lastFrame=now;
     if(dt>0){
       if(pitchState&&pitchState.confidence>=.55){
-        const raw=pitchState.hz-pitchState.targetHz,smoothed=velocities[0]+(raw-velocities[0])*.75;
-        velocities=Array(7).fill(smoothed);phases=phases.map(p=>(p+smoothed*dt)%2);
+        // Match Android normal mode: all seven density zones share one phase
+        // and one frequency-error velocity, anchored to the outer phase.
+        const raw=pitchState.hz-pitchState.targetHz;
+        const smoothed=velocities[0]+(raw-velocities[0])*.75;
+        const phase=((phases[0]+smoothed*dt)%2+2)%2;
+        velocities=Array(7).fill(smoothed);
+        phases=Array(7).fill(phase);
       }else{
-        const idle=[48,-62,81,-55,72,-88,61];
-        phases=phases.map((p,i)=>(p+idle[i]*dt)%2);velocities=Array(7).fill(0);
+        // Android normal mode idles all zones together; asynchronous motion
+        // is reserved for harmonic mode, which this browser UI does not expose.
+        const phase=((phases[0]+48*dt)%2+2)%2;
+        phases=Array(7).fill(phase);
+        velocities=Array(7).fill(0);
       }
     }
     if(active&&analyser&&now-lastAnalysis>=65){
@@ -90,7 +98,7 @@
     if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
     if(audioContext){await audioContext.close();audioContext=null;}
     analyser=null;pitchState=null;lastCents=null;start.textContent='Start microphone';start.disabled=false;$('status').textContent='Microphone stopped.';
-    lastFrame=0;render(performance.now());
+    lastFrame=0;
   }
   start.addEventListener('click',async()=>{
     if(active){await stop();return;}
@@ -100,7 +108,7 @@
       audioContext=new(window.AudioContext||window.webkitAudioContext)();await audioContext.resume();
       analyser=audioContext.createAnalyser();analyser.fftSize=4096;analyser.smoothingTimeConstant=0;
       source=audioContext.createMediaStreamSource(stream);source.connect(analyser);
-      active=true;start.textContent='Stop microphone';$('status').textContent='Listening…';lastAnalysis=0;lastFrame=0;render(performance.now());
+      active=true;start.textContent='Stop microphone';$('status').textContent='Listening…';lastAnalysis=0;lastFrame=0;
     }catch(error){$('status').textContent='Microphone unavailable: '+(error.message||error);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;}
     finally{start.disabled=false;}
   });
