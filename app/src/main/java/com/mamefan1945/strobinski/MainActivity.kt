@@ -340,6 +340,7 @@ private fun StrobinskiApp() {
                                 detectedNote = if (usable) note else null,
                                 activeStringIndex = activeStringIndex
                             )
+                            PitchHistoryChart(history = pitchHistory, compact = true, landscape = true)
                             Spacer(Modifier.weight(1f))
                             if (error != null) Text(error!!, color = Amber, fontSize = 11.sp)
                         }
@@ -356,7 +357,7 @@ private fun StrobinskiApp() {
                             }
                             Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                             Spacer(Modifier.height(8.dp))
-                            PitchHistoryChart(history = pitchHistory, compact = true, landscape = true)
+                            
                             Spacer(Modifier.height(8.dp))
                             StrobeDisplay(
                                 phases = if (harmonicMode) phases.reversed() else List(7) { phases.firstOrNull() },
