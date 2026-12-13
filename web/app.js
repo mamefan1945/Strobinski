@@ -178,8 +178,8 @@
       source=audioContext.createMediaStreamSource(stream);source.connect(analyser);
       active=true;start.textContent='LISTENING · TAP TO STOP';$('status').textContent='Listening…';lastAnalysis=0;lastFrame=0;
       try{wakeLock=await navigator.wakeLock?.request('screen');}catch{wakeLock=null;}
-      const devices=await navigator.mediaDevices.enumerateDevices(),select=$('input-device'),chosen=select.value;select.innerHTML='<option value="">System default</option>';devices.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=chosen;
-    }catch(error){$('status').textContent='Microphone unavailable: '+(error.message||error);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(audioContext){try{await audioContext.close();}catch{}audioContext=null;}analyser=null;}
+      const devices=await navigator.mediaDevices.enumerateDevices().catch(()=>[]),select=$('input-device'),chosen=select.value;select.innerHTML='<option value="">System default</option>';devices.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=chosen;
+    }catch(error){active=false;if(wakeLock){try{await wakeLock.release();}catch{}wakeLock=null;}$('status').textContent='Microphone unavailable: '+(error.message||error);start.textContent='TAP TO LISTEN';if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(audioContext){try{await audioContext.close();}catch{}audioContext=null;}analyser=null;}
     finally{start.disabled=false;}
   });
   a4.addEventListener('input',()=>{$('a4-value').textContent=Number(a4.value).toFixed(1)+' Hz';$('a4-header').textContent='A4  '+Math.round(Number(a4.value))+' Hz';localStorage.setItem('a4',a4.value);});
@@ -212,11 +212,11 @@
   presetSelect.addEventListener('change',e=>{selectedPresetId=e.target.value;selectedPreset=catalog.preset(selectedInstrument,selectedPresetId);populateSelectors();});
   ['sensitivity','density','damping'].forEach(id=>$(id).addEventListener('input',()=>{const v=$(id).value;$(id+'-value').textContent=id==='damping'?v+'%':id==='sensitivity'?v+'%':v;localStorage.setItem(id,v);drawGauge();}));
   temperament.addEventListener('change',()=>{localStorage.setItem('temperament',temperament.value);});
-  if(navigator.mediaDevices?.enumerateDevices){navigator.mediaDevices.enumerateDevices().then(ds=>{const select=$('input-device');ds.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=localStorage.getItem('input_device')||'';});}
+  if(navigator.mediaDevices?.enumerateDevices){navigator.mediaDevices.enumerateDevices().then(ds=>{const select=$('input-device');ds.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=localStorage.getItem('input_device')||'';}).catch(()=>{});}
   const inputPref=localStorage.getItem('input_device');if(inputPref)$('input-device').value=inputPref;
   $('input-device').addEventListener('change',()=>{localStorage.setItem('input_device',$('input-device').value);if(active)stop().then(()=>start.click());});
   $('input-refresh').disabled=!navigator.mediaDevices?.enumerateDevices;
-  $('input-refresh').addEventListener('click',async()=>{if(!navigator.mediaDevices?.enumerateDevices)return;const select=$('input-device'),chosen=select.value,devices=await navigator.mediaDevices.enumerateDevices();select.innerHTML='<option value="">System default</option>';devices.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=chosen;});
+  $('input-refresh').addEventListener('click',async()=>{if(!navigator.mediaDevices?.enumerateDevices)return;const select=$('input-device'),chosen=select.value,devices=await navigator.mediaDevices.enumerateDevices().catch(()=>[]);select.innerHTML='<option value="">System default</option>';devices.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=chosen;});
   document.addEventListener('visibilitychange',async()=>{if(active&&document.visibilityState==='visible'&&!wakeLock){try{wakeLock=await navigator.wakeLock?.request('screen');}catch{wakeLock=null;}}});
   const harmonicButton=$('harmonic');harmonicButton.dataset.mode=harmonicMode?'harmonic':'normal';harmonicButton.innerHTML='<i></i>'+(harmonicMode?'HARMONIC':'NORMAL');
   if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
