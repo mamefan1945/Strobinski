@@ -44,7 +44,7 @@
     <section class="settings-panel" id="settings-panel" hidden>
       <div class="settings-heading"><button id="settings-close" class="text-button">← BACK TO TUNER</button><strong>SETTINGS</strong></div>
       <label for="instrument">Instrument</label><select id="instrument" aria-label="Instrument"></select>
-      <label id="preset-label" for="preset">Tuning preset</label><select id="preset" aria-label="Tuning preset"></select><div id="preset-notes" class="preset-notes"></div><div class="custom-tuning-actions"><button id="custom-tuning-add" type="button">＋ CREATE CUSTOM TUNING</button><button id="custom-tuning-edit" type="button" hidden>EDIT SELECTED</button><button id="custom-tuning-delete" type="button" hidden>DELETE</button></div>
+      <label id="preset-label" for="preset">Tuning preset</label><select id="preset" aria-label="Tuning preset"></select><div id="preset-notes" class="preset-notes"></div><div id="custom-tuning-actions" class="custom-tuning-actions"><button id="custom-tuning-add" type="button">＋ CREATE CUSTOM TUNING</button><button id="custom-tuning-edit" type="button" hidden>EDIT SELECTED</button><button id="custom-tuning-delete" type="button" hidden>DELETE</button></div>
       <section class="reference-card"><label for="a4">REFERENCE PITCH</label><output id="a4-value">440 Hz</output>
       <div class="reference-steps"><button data-a4="-1">−1</button><button data-a4="-0.1">−0.1</button><button data-a4="0.1">+0.1</button><button data-a4="1">+1</button></div>
       <input id="a4" type="range" min="400" max="480" step="0.1" value="440"></section>
