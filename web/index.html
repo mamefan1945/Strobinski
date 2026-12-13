@@ -3,27 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#111318">
-  <meta name="description" content="Strobinski browser strobe tuner">
+  <meta name="theme-color" content="#080b10">
+  <meta name="description" content="Strobinski precision strobe tuner">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
-  <title>Strobinski Web Tuner</title>
+  <title>Strobinski</title>
 </head>
 <body>
   <main class="app">
-    <header><div class="brand-mark">◎</div><div><h1>Strobinski</h1><p>STROBOSCOPIC TUNER · WEB</p></div></header>
-    <section class="readout" aria-live="polite">
-      <div id="note" class="note">—</div>
-      <div id="frequency" class="frequency">--.--- Hz</div>
-      <div id="cents" class="cents">-- cents</div>
-      <div class="meter"><div id="meter-marker"></div></div>
-      <div class="meter-labels"><span>♭ flat</span><span>in tune</span><span>sharp ♯</span></div>
-    </section>
+    <header><div class="brand-mark">◎</div><div><h1>Strobinski</h1><p>PRECISION STROBE TUNER</p></div></header>
     <section class="gauge-wrap" aria-label="Stroboscopic tuning gauge">
-      <div class="gauge">
-        <div class="ring ring-outer"></div><div class="ring ring-middle"></div><div class="ring ring-inner"></div>
-        <div class="hub"><span>STROBE</span><b id="gauge-value">0.0¢</b></div>
-      </div>
+      <canvas id="gauge" role="img" aria-label="Seven-zone moving stroboscopic tuning dial"></canvas>
     </section>
     <section class="controls">
       <button id="start" class="primary">Start microphone</button>
