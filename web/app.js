@@ -101,7 +101,7 @@
         $('status').textContent=Math.abs(cents)<=Number(tolerance.value)?'In tune':'Adjust instrument pitch';
       }else{pitchState=null;lastCents=null;$('status').textContent='Listening… no stable pitch detected';}
     }
-    drawGauge();
+    drawGauge();drawHistory();
   }
   async function stop(){
     active=false;cancelAnimationFrame(raf);
@@ -123,7 +123,7 @@
     }catch(error){$('status').textContent='Microphone unavailable: '+(error.message||error);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;}
     finally{start.disabled=false;}
   });
-  a4.addEventListener('input',()=>{$('a4-value').textContent=Number(a4.value).toFixed(1)+' Hz';});
+  a4.addEventListener('input',()=>{$('a4-value').textContent=Number(a4.value).toFixed(1)+' Hz';$('a4-header').textContent='A4  '+Math.round(Number(a4.value))+' Hz';});
   tolerance.addEventListener('input',()=>{$('tolerance-value').textContent=tolerance.value+'¢';drawGauge();});
   window.addEventListener('resize',()=>{drawGauge();drawHistory();});
   settingsToggle.addEventListener('click',()=>{settingsPanel.hidden=!settingsPanel.hidden;});
