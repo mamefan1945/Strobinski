@@ -144,3 +144,11 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 - `S` renders as a diagonally hatched covered support marker. It is not an additional hole and is a display/holding annotation only; detected pitch remains the audio detector's result.
 - Added the support symbol to the on-screen legend.
 - **Still outstanding:** the source chart's individual support annotations have not yet been mapped into the note table, and the existing note transcription/duplicate-note ambiguity remains unverified. Do not treat the table as authoritative until that source-to-data pass is completed.
+
+
+## Kaval support-state build repair (2026-12-13)
+
+- Fixed the CI compilation failure by adding the missing `SUPPORT` enum state and mapping the `S` encoding to it.
+- Fingering validation now enforces exactly seven front-hole states plus one thumb state. Support (`S`) is accepted only in the seven front positions; the thumb remains O/H/C.
+- The support rendering remains a visual holding annotation only and does not alter pitch detection.
+- **Still outstanding:** the source chart's support annotations have not yet been transcribed into individual fingering entries; the musical table and duplicate-note/register selection still require verification.
