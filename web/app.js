@@ -9,7 +9,8 @@
   }
     const catalog=window.StrobinskiCatalog,dsp=window.StrobinskiDSP,fingerings=window.StrobinskiFingerings,tuningStore=window.StrobinskiTunings.createStore(localStorage),customInstrumentStore=window.StrobinskiCustomInstruments.createStore(localStorage);
   const instrumentSelect=$('instrument'),presetSelect=$('preset'),temperament=$('temperament');
-  const getInstrumentById=id=>customInstrumentStore.list().find(x=>x.id===id)||catalog.instrument(id);\n  const allInstruments=()=>[...catalog.instruments,...customInstrumentStore.list()];\n  let selectedInstrument=getInstrumentById(localStorage.getItem('instrument')||catalog.instruments[0].id);
+  const getInstrumentById=id=>customInstrumentStore.list().find(x=>x.id===id)||catalog.instrument(id);
+  const allInstruments=()=>[...catalog.instruments,...customInstrumentStore.list()];\n  let selectedInstrument=getInstrumentById(localStorage.getItem('instrument')||catalog.instruments[0].id);
   let selectedPresetId=localStorage.getItem('preset')||selectedInstrument.presets[0].id;
   const customTuningInstruments=new Set(['guitar','bass_guitar','banjo','mandolin','turkish_oud','cello','viola','violin']);
   const settingsIds=['a4','tolerance','sensitivity','density','damping'];
@@ -168,7 +169,7 @@
     $('custom-instrument-notes').value=record?.kind==='strings'?record.strings.join(' '):(selectedInstrument.kind==='strings'?selectedPreset.strings.join(' '):'E2 A2 D3 G3 B3 E4');
     $('custom-instrument-fretted').checked=record?Boolean(record.fretted):true;
     $('custom-instrument-hole-count').value=record?.holeCount??6;
-    $('custom-instrument-patterns').value=record?.patterns?.map(x=>x.note+': '+x.holes).join('\\n')||'C4: CCCCCO\\nD4: CCCCOO\\nE4: CCCOOO';
+    $('custom-instrument-patterns').value=record?.patterns?.map(x=>x.note+': '+x.holes).join('\n')||'C4: CCCCCO\nD4: CCCCOO\nE4: CCCOOO';
     $('custom-instrument-error').textContent='';updateCustomInstrumentEditorKind();customInstrumentDialog.showModal();$('custom-instrument-name').focus();
   }
   $('custom-instrument-add').addEventListener('click',()=>openCustomInstrumentEditor());
