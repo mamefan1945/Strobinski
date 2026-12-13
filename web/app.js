@@ -229,7 +229,7 @@
       const entry=selectedInstrument.patterns.find(x=>x.note===note),states=entry?.holes||'';
       const count=selectedInstrument.holeCount,height=120,top=12,bottom=height-12;
       let svg='<rect x="235" y="5" width="30" height="'+(height-10)+'" rx="14" fill="#9a7954" stroke="#6d5540"/>';
-      for(let i=0;i<count;i++){const y=count===1?(top+bottom)/2:top+i*(bottom-top)/(count-1),state=states[i]||'O',x=i%2===0?226:274,rad=count>16?4:5;svg+='<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+(state==='C'?'#080808':'#fff')+'" stroke="#b99a73" stroke-width="1.5"/>';if(state==='H')svg+='<path d="M '+x+' '+(y-rad)+' A '+rad+' '+rad+' 0 0 1 '+x+' '+(y+rad)+' L '+x+' '+y+' Z" fill="#080808"/>';}
+      for(let i=0;i<count;i++){const y=count===1?(top+bottom)/2:top+i*(bottom-top)/(count-1),state=states[i]||'O',x=i%2===0?226:274,rad=count>16?4:5;svg+='<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+(state==='C'?'#080808':'#fff')+'" stroke="#b99a73" stroke-width="1.5"/>';if(state==='H')svg+='<path d="M '+x+' '+(y-rad)+' A '+rad+' '+rad+' 0 0 1 '+x+' '+(y+rad)+' L '+x+' '+y+' Z" fill="#080808"/>';svg+='<text x="'+(x===226?210:290)+'" y="'+(y+2)+'" fill="#aebbc6" text-anchor="middle" font-size="6">'+(i+1)+'</text>';}
       svg+='<text x="250" y="'+(height-2)+'" fill="#5be7d0" text-anchor="middle" font-size="10">'+(note||'PLAY A DEFINED NOTE')+'</text>';
       host.innerHTML=wrap(selectedInstrument.name.toUpperCase()+' · '+count+' HOLES',svg,height+10)+'<div class="fingering-legend">○ open&nbsp;&nbsp; ◐ half&nbsp;&nbsp; ● covered</div>';return;
     }
