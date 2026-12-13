@@ -11,13 +11,13 @@
   const canvas=$('gauge'),ctx=canvas.getContext('2d');
   const historyCanvas=$('history'),historyCtx=historyCanvas.getContext('2d');
   const settingsPanel=$('settings-panel'),settingsToggle=$('settings-toggle');
-  let frozen=false,harmonicMode=false,historyValues=[],harmonicFrequencies=Array(7).fill(null);
+  let frozen=false,harmonicMode=localStorage.getItem('harmonic_mode')==='true',historyValues=[],harmonicFrequencies=Array(7).fill(null),wakeLock=null;
   const a4=$('a4'),tolerance=$('tolerance'),start=$('start');
   let audioContext,analyser,source,stream,active=false,raf=0,lastAnalysis=0,lastFrame=0;
   let pitchState=null,phases=Array(7).fill(0),velocities=Array(7).fill(0),lastCents=null;
   const buffer=new Float32Array(8192),counts=[256,128,64,32,16,8,4],TAU=Math.PI*2;
-  const detector=new dsp.YinPitchDetector(12000,selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);
-  const stabilizer=new dsp.PitchStabilizer(),harmonicAnalyzer=new dsp.HarmonicAnalyzer(48000,selectedInstrument.harmonicCeilingHz);
+  let detector=new dsp.YinPitchDetector(12000,selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);
+  const stabilizer=new dsp.PitchStabilizer();let harmonicAnalyzer=new dsp.HarmonicAnalyzer(48000,selectedInstrument.harmonicCeilingHz);
   let toneContext=null,toneOscillators=[],tonePlaying=false;
   function legacyYin(x,sampleRate){
     const n=2048,minTau=Math.max(2,Math.floor(sampleRate/1000)),maxTau=Math.min(n/2-1,Math.floor(sampleRate/40));
@@ -39,7 +39,7 @@
     historyCtx.setTransform(dpr,0,0,dpr,0,0);historyCtx.clearRect(0,0,w,h);
     historyCtx.strokeStyle='#43515e';historyCtx.lineWidth=1;historyCtx.beginPath();historyCtx.moveTo(0,h-5);historyCtx.lineTo(w,h-5);historyCtx.stroke();
     for(let i=1;i<8;i++){const x=w*i/8;historyCtx.strokeStyle='#293541';historyCtx.beginPath();historyCtx.moveTo(x,h-12);historyCtx.lineTo(x,h);historyCtx.stroke();}
-    if(historyValues.length>1){historyCtx.strokeStyle='#5be7d0';historyCtx.lineWidth=1.5;historyCtx.beginPath();historyValues.forEach((v,i)=>{const x=i/(historyValues.length-1)*w,y=h/2-Math.max(-50,Math.min(50,v))/50*(h*.38);i?historyCtx.lineTo(x,y):historyCtx.moveTo(x,y);});historyCtx.stroke();}
+    if(historyValues.length>1){const low=Math.min(...historyValues),high=Math.max(...historyValues),span=Math.max(high-low,.01);historyCtx.strokeStyle='#5be7d0';historyCtx.lineWidth=1.5;historyCtx.beginPath();historyValues.forEach((v,i)=>{const x=i/(historyValues.length-1)*w,y=h*(1-(v-low)/span);i?historyCtx.lineTo(x,y):historyCtx.moveTo(x,y);});historyCtx.stroke();}
   }
   function drawGauge(){
     const dpr=Math.min(window.devicePixelRatio||1,2),w=600;
@@ -85,7 +85,7 @@
   function render(now){
     raf=requestAnimationFrame(render);
     const dt=lastFrame?Math.min((now-lastFrame)/1000,.05):0;lastFrame=now;
-    if(dt>0&&!frozen){
+    if(dt>0&&!frozen&&active){
       if(harmonicMode&&pitchState&&pitchState.confidence>=.55){
         phases=phases.map((phase,i)=>{const hz=harmonicFrequencies[i],target=pitchState.targetHz*(i+1);if(!hz){velocities[i]=0;return phase;}const raw=hz-target;velocities[i]+=(raw-velocities[i])*(1-Number($('damping').value)/100);return ((phase+velocities[i]*dt)%2+2)%2;});
       }else if(harmonicMode){
@@ -96,7 +96,7 @@
         const phase=((phases[0]+smoothed*dt)%2+2)%2;velocities=Array(7).fill(smoothed);phases=Array(7).fill(phase);
       }else{const phase=((phases[0]+48*dt)%2+2)%2;phases=Array(7).fill(phase);velocities=Array(7).fill(0);}
     }
-    if(active&&analyser&&!frozen&&now-lastAnalysis>=65){
+    if(active&&analyser&&!frozen&&now-lastAnalysis>=21){
       lastAnalysis=now;analyser.getFloatTimeDomainData(buffer);
       const decimated=new Float32Array(2048);for(let i=0;i<2048;i++){const k=i*4;decimated[i]=(buffer[k]+buffer[k+1]+buffer[k+2]+buffer[k+3])*.25;}
       detector.setFrequencyRange(selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);
@@ -106,7 +106,7 @@
       if(stable){
         const hz=stable.frequencyHz,midi=69+12*Math.log2(hz/Number(a4.value)),nearest=Math.round(midi);
         const targetInfo=getTarget(hz,nearest),targetHz=targetInfo.frequency,cents=1200*Math.log2(hz/targetHz);
-        pitchState={...stable,hz,display:catalog.noteName(nearest),targetHz,targetNote:targetInfo.note};lastCents=cents;historyValues.push(cents);if(historyValues.length>80)historyValues.shift();
+        pitchState={...stable,hz,display:catalog.noteName(nearest),targetHz,targetNote:targetInfo.note};lastCents=cents;historyValues.push(hz);if(historyValues.length>80)historyValues.shift();
         updateStringGuidance(targetInfo,cents,hz,pitchState.display);
         $('status').textContent=Math.abs(cents)<=Number(tolerance.value)?'IN TUNE':'ADJUST PITCH';
       }else{pitchState=null;lastCents=null;harmonicFrequencies=Array(7).fill(null);$('status').textContent='LISTENING · NO STABLE PITCH';updateStringGuidance(null,null,null,null);}
@@ -172,6 +172,7 @@
   }
   async function stop(){
     active=false;
+    if(wakeLock){try{await wakeLock.release();}catch{}wakeLock=null;}
     if(source){try{source.disconnect()}catch{}source=null;}
     if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
     if(audioContext){await audioContext.close();audioContext=null;}
@@ -183,10 +184,12 @@
     start.disabled=true;$('status').textContent='Requesting microphone access…';
     try{
       const deviceId=$('input-device').value;stream=await navigator.mediaDevices.getUserMedia({audio:{...(deviceId?{deviceId:{exact:deviceId}}:{}),echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
-      audioContext=new(window.AudioContext||window.webkitAudioContext)({sampleRate:48000});await audioContext.resume();
+      try{audioContext=new(window.AudioContext||window.webkitAudioContext)({sampleRate:48000});}catch{audioContext=new(window.AudioContext||window.webkitAudioContext)();}await audioContext.resume();
+      detector=new dsp.YinPitchDetector(audioContext.sampleRate/4,selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);harmonicAnalyzer=new dsp.HarmonicAnalyzer(audioContext.sampleRate,selectedInstrument.harmonicCeilingHz);
       analyser=audioContext.createAnalyser();analyser.fftSize=8192;analyser.smoothingTimeConstant=0;
       source=audioContext.createMediaStreamSource(stream);source.connect(analyser);
       active=true;start.textContent='LISTENING · TAP TO STOP';$('status').textContent='Listening…';lastAnalysis=0;lastFrame=0;
+      try{wakeLock=await navigator.wakeLock?.request('screen');}catch{wakeLock=null;}
       const devices=await navigator.mediaDevices.enumerateDevices(),select=$('input-device'),chosen=select.value;select.innerHTML='<option value="">System default</option>';devices.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=chosen;
     }catch(error){$('status').textContent='Microphone unavailable: '+(error.message||error);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;}
     finally{start.disabled=false;}
@@ -199,7 +202,7 @@
   document.querySelectorAll('[data-a4]').forEach(b=>b.addEventListener('click',()=>{a4.value=Math.max(400,Math.min(480,Number(a4.value)+Number(b.dataset.a4)));a4.dispatchEvent(new Event('input'));}));
   $('settings-close').addEventListener('click',()=>{settingsPanel.hidden=true;});
   $('freeze').addEventListener('click',()=>{frozen=!frozen;$('freeze').textContent=frozen?'UNFREEZE':'FREEZE';$('freeze').classList.toggle('amber',frozen);});
-  $('harmonic').addEventListener('click',()=>{harmonicMode=!harmonicMode;const b=$('harmonic');b.dataset.mode=harmonicMode?'harmonic':'normal';b.innerHTML='<i></i>'+(harmonicMode?'HARMONIC':'NORMAL');});
+  $('harmonic').addEventListener('click',()=>{harmonicMode=!harmonicMode;localStorage.setItem('harmonic_mode',String(harmonicMode));const b=$('harmonic');b.dataset.mode=harmonicMode?'harmonic':'normal';b.innerHTML='<i></i>'+(harmonicMode?'HARMONIC':'NORMAL');});
   $('tone').addEventListener('click',()=>{stop();$('tone-panel').hidden=false;});
   $('tone-close').addEventListener('click',async()=>{if(tonePlaying){$('tone-play').click();} $('tone-panel').hidden=true;if(!active)start.click();});
   function toneFrequency(){return 20*Math.pow(600,Number($('tone-frequency').value));}
@@ -222,6 +225,9 @@
   temperament.addEventListener('change',()=>{localStorage.setItem('temperament',temperament.value);});
   if(navigator.mediaDevices?.enumerateDevices){navigator.mediaDevices.enumerateDevices().then(ds=>{const select=$('input-device');ds.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});});}
   $('input-device').addEventListener('change',()=>{if(active)stop().then(()=>start.click());});
+  const inputPref=localStorage.getItem('input_device');if(inputPref)$('input-device').value=inputPref;
+  $('input-device').addEventListener('change',()=>{localStorage.setItem('input_device',$('input-device').value);if(active)stop().then(()=>start.click());});
+  const harmonicButton=$('harmonic');harmonicButton.dataset.mode=harmonicMode?'harmonic':'normal';harmonicButton.innerHTML='<i></i>'+(harmonicMode?'HARMONIC':'NORMAL');
   if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
   if(!navigator.mediaDevices?.getUserMedia){start.disabled=true;$('status').textContent='Microphone input requires HTTPS and a supported browser.';}
   populateSelectors();
