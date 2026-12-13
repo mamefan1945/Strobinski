@@ -159,3 +159,9 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 - Removed the arbitrary `lastOrNull` selection for repeated note names. The visual now shows a clear multiple-pattern message instead of presenting one register-section fingering as if it were uniquely correct.
 - This prevents a misleading fingering display but does **not** complete the source transcription. The chart's repeated-note alternatives still need explicit register/alternative handling, and individual support-hole annotations have not yet been mapped into the bundled data.
 - Do not describe the D-kaval fingering table as fully verified until each chart entry and support annotation has been checked against the source.
+
+## Kaval duplicate-pattern display update (2026-12-13)
+
+- When a detected note has multiple entries in the bundled D-kaval table, the instrument visual now renders every matching fingering simultaneously as separately labeled patterns instead of showing an ambiguity message.
+- Each pattern includes its own seven front-hole states and thumb marker. Unique-note behavior is unchanged.
+- The multiple entries are shown as stored; their register/source-chart correctness and support annotations remain unverified.
