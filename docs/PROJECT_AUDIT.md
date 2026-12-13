@@ -246,3 +246,10 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 - Added `.github/workflows/web.yml` to syntax-check JavaScript, verify required assets, and deploy the `web/` directory to GitHub Pages on qualifying pushes to `main`.
 - **Known limitation:** the web DSP is currently a separate JavaScript implementation. It does not yet share Kotlin DSP, instrument catalog, tuning presets, temperaments, harmonic analyzer, or instrument visuals with Android. Browser audio capture and tuning accuracy require separate validation against the recorded corpus and real instruments. The first version supports equal temperament and a 40–1000 Hz pitch range.
 - **Deployment prerequisite:** the GitHub Actions integration cannot enable Pages for this repository (`Resource not accessible by integration`). Enable Pages manually in repository Settings → Pages with source GitHub Actions, then set repository Actions variable `STROBINSKI_PAGES_ENABLED=true`. Until then, web validation runs and deployment is skipped.
+
+
+## Browser gauge parity correction (2026-12-13)
+
+- Replaced the browser's three full circular CSS rings and separate readout layout with a canvas rendering modeled on Android's seven-zone gauge: four-sector center, six annuli (256 through 8 sectors), upper-half strobe mask, calibration ticks, cents meter, lower dial readout, and brushed-brass machined bezel.
+- Corrected phase motion to use the same frequency-error-in-hertz integration and 360-degree phase scale as Android. When no stable pitch is detected, the browser dial uses the Android-style fast asynchronous idle animation; when a stable pitch is present, motion is proportional to measured frequency error and settles at the target.
+- Browser and Android DSP/catalog parity is still incomplete; this change addresses the specific dial appearance and strobe-motion mismatch only.
