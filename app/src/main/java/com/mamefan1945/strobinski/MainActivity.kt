@@ -59,6 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -963,6 +964,54 @@ private fun StrobeDisplay(
         paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
         canvas.drawText(if (!active) "WAITING FOR SIGNAL" else if (harmonicMode) "HARMONIC ANALYSIS" else "LIVE STROBE TUNER",
             cx, cy + side * 0.43f, paint)
+
+        // Clear glass lens over the complete dial: a faint cool tint, broad
+        // upper-left studio reflection, and a curved specular glint.
+        val lensClip = androidx.compose.ui.graphics.Path().apply {
+            addOval(androidx.compose.ui.geometry.Rect(
+                cx - faceRadius + rim * 0.12f,
+                cy - faceRadius + rim * 0.12f,
+                cx + faceRadius - rim * 0.12f,
+                cy + faceRadius - rim * 0.12f
+            ))
+        }
+        clipPath(lensClip) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    0.0f to Color.White.copy(alpha = 0.17f),
+                    0.48f to Color(0xFFB8D8E8).copy(alpha = 0.055f),
+                    1.0f to Color.Transparent,
+                    center = Offset(cx - faceRadius * 0.42f, cy - faceRadius * 0.72f),
+                    radius = faceRadius * 1.28f
+                ),
+                radius = faceRadius,
+                center = Offset(cx, cy)
+            )
+            drawArc(
+                color = Color.White.copy(alpha = 0.22f),
+                startAngle = 198f,
+                sweepAngle = 70f,
+                useCenter = false,
+                topLeft = Offset(cx - faceRadius * 0.91f, cy - faceRadius * 0.91f),
+                size = Size(faceRadius * 1.82f, faceRadius * 1.82f),
+                style = Stroke(width = side * 0.012f)
+            )
+            drawArc(
+                color = Color.White.copy(alpha = 0.075f),
+                startAngle = 205f,
+                sweepAngle = 62f,
+                useCenter = false,
+                topLeft = Offset(cx - faceRadius * 0.83f, cy - faceRadius * 0.83f),
+                size = Size(faceRadius * 1.66f, faceRadius * 1.66f),
+                style = Stroke(width = side * 0.035f)
+            )
+        }
+        drawCircle(
+            color = Color.White.copy(alpha = 0.22f),
+            radius = faceRadius - rim * 0.12f,
+            center = Offset(cx, cy),
+            style = Stroke(width = side * 0.003f)
+        )
     }
 }
 
