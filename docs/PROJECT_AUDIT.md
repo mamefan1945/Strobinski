@@ -204,3 +204,9 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 
 - Replaced the flat beige/gray bezel strokes with a warm multi-tone brass sweep gradient, subtle radial brushed grain, a dark outer bevel, and a bright inner machined lip.
 - The finish is drawn as part of the gauge canvas and scales with the dial.
+
+
+## Gauge glass lens reverted (2026-12-13)
+
+- Removed the dial-wide cool tint, studio reflection, curved specular highlights, and white inner lens edge. The gauge face is again rendered without a glass overlay.
+- The brushed-brass bezel remains in place.
