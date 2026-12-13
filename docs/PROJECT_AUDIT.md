@@ -227,3 +227,12 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 - The test still skips when `STROBINSKI_PITCH_CORPUS` is unset, but Android CI now sets it to the checked-in sample directory, making the real-recording test part of the normal workflow. No Android runtime dependency or app asset was added.
 - **CI execution pending:** the workflow has now been configured to execute the corpus test against the four checked-in recordings; inspect the next Actions run for compilation and detector results.
 
+
+
+## Real-performance corpus note-event analysis (2026-12-13)
+
+- Expanded `RecordedPitchCorpusTest` from one whole-recording summary into a time-indexed pitch track and automatically segmented note-like events.
+- Each event reports start/end time, approximate duration, short/medium/sustained class, median frequency, and 95th-percentile within-event pitch spread. Short events are retained rather than discarded.
+- Event boundaries use silence/detection gaps or a pitch jump greater than 75 cents. This tolerates ordinary vibrato but remains heuristic: wide vibrato may split a note, adjacent close notes may merge, and durations include analysis-window timing. It is not note-annotated ground truth.
+- Replaced Java Sound WAV decoding with a test-local RIFF/WAVE 16-bit PCM mono/stereo reader. Android's unit-test compile classpath does not expose `javax.sound.sampled`; the previous corpus test failed to compile before executing.
+- GitHub Actions run #287 exposed that compile failure. The revised test must be validated by the next CI run; do not mark the real-recording corpus as passing until that run completes.
