@@ -719,10 +719,19 @@ private fun TunerControls(
 
 @androidx.compose.runtime.Composable
 private fun PitchHistoryChart(history: List<Double>, compact: Boolean) {
-    if (history.size < 2) return
-    Column(Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 3.dp)) {
+    // Always reserve the same chart slot. When the first pitch samples arrive,
+    // the graph appears inside this space instead of shifting the tuner dial.
+    Column(
+        Modifier.fillMaxWidth().height(if (compact) 38.dp else 48.dp)
+            .padding(top = 5.dp, bottom = 3.dp)
+    ) {
         Text("PITCH HISTORY", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
         Canvas(Modifier.fillMaxWidth().height(if (compact) 24.dp else 34.dp)) {
+            if (history.size < 2) {
+                val y = size.height / 2f
+                drawLine(Muted.copy(alpha = 0.35f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+                return@Canvas
+            }
             val low = history.minOrNull() ?: return@Canvas
             val high = history.maxOrNull() ?: return@Canvas
             val span = (high - low).coerceAtLeast(0.01)
