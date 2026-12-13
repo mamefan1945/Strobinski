@@ -212,7 +212,7 @@ test('web app has a complete installable PWA manifest and install prompt',()=>{
  assert.ok(fs.existsSync(path.join(root,'icon.png')));
  assert.match(html,/<link rel="manifest" href="\.\/manifest\.webmanifest">/);
  assert.match(html,/id="install-app"[^>]*hidden/);
- assert.match(sw,/strobinski-v19/);
+ assert.match(sw,/strobinski-v20/);
  assert.match(sw,/\.\/manifest\.webmanifest/);
  assert.match(sw,/\.\/icon\.png/);
  assert.match(app,/beforeinstallprompt/);
