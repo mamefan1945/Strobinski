@@ -194,7 +194,7 @@
     instrumentSelect.innerHTML='';allInstruments().forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.customInstrument?'★ '+x.name:x.name;instrumentSelect.append(o);});instrumentSelect.value=selectedInstrument.id;
     selectedPreset=getPresetById(selectedInstrument,selectedPresetId);selectedPresetId=selectedPreset.id;presetSelect.innerHTML='';[...selectedInstrument.presets,...tuningStore.list(selectedInstrument.id)].forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.custom?'★ '+x.name:x.name;presetSelect.append(o);});presetSelect.value=selectedPreset.id;
     $('preset-label').textContent=selectedInstrument.subOptionLabel;$('preset-notes').textContent=selectedPreset.strings.join('   ');refreshCustomTuningControls();
-    $('instrument-panel').classList.toggle('duduk',selectedInstrument.id==='armenian_duduk');$('instrument-panel').classList.toggle('many-strings',selectedInstrument.customInstrument&&selectedInstrument.kind==='strings'&&selectedPreset.strings.length>8);renderInstrumentVisual(null,null);
+    $('instrument-panel').classList.toggle('duduk',selectedInstrument.id==='armenian_duduk');$('instrument-panel').classList.toggle('many-strings',selectedPreset.strings.length>8);renderInstrumentVisual(null,null);
     localStorage.setItem('instrument',selectedInstrument.id);localStorage.setItem('preset',selectedPreset.id);
     detector.setFrequencyRange(selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);harmonicAnalyzer.maxHz=selectedInstrument.harmonicCeilingHz;
     drawGauge();
@@ -283,11 +283,11 @@
       host.innerHTML=wrap(title,svg,visualHeight);
       return;
     }
-    const left=35,right=475,top=18,bottom=82,count=displayStrings.length,spacing=(bottom-top)/Math.max(1,count-1);
+    const count=displayStrings.length,visualHeight=Math.max(100,count*10+28),left=35,right=475,top=14,bottom=visualHeight-14,spacing=(bottom-top)/Math.max(1,count-1);
     let svg='';
-    displayStrings.forEach((st,i)=>{const y=count===1?50:top+i*spacing;svg+='<path d="M '+left+' '+y+' H '+right+'" stroke="#d5dce3" stroke-width="1.3" stroke-linecap="round"/><text x="8" y="'+(y+3)+'" fill="#8493a5" font-size="10">'+st.n+'</text>';});
-    svg+='<rect x="'+left+'" y="10" width="'+(right-left)+'" height="80" rx="10" fill="none" stroke="#8796a6"/>';if(midi!==null)svg+='<circle cx="'+(left+(right-left)*(((midi%12)+12)%12/11))+'" cy="50" r="5" fill="#5be7d0"/>';
-    host.innerHTML=wrap(selectedInstrument.name.toUpperCase()+' · STRINGS',svg);
+    displayStrings.forEach((st,i)=>{const y=count===1?(top+bottom)/2:top+i*spacing;svg+='<path d="M '+left+' '+y+' H '+right+'" stroke="#d5dce3" stroke-width="1.3" stroke-linecap="round"/><text x="8" y="'+(y+3)+'" fill="#8493a5" font-size="'+(count>8?7:10)+'">'+st.n+'</text>';});
+    svg+='<rect x="'+left+'" y="10" width="'+(right-left)+'" height="'+(visualHeight-20)+'" rx="10" fill="none" stroke="#8796a6"/>';if(midi!==null)svg+='<circle cx="'+(left+(right-left)*(((midi%12)+12)%12/11))+'" cy="'+(top+bottom)/2+'" r="5" fill="#5be7d0"/>';
+    host.innerHTML=wrap(selectedInstrument.name.toUpperCase()+' · STRINGS',svg,visualHeight);
   }
   async function stop(){
     active=false;
