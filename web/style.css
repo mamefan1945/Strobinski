@@ -140,5 +140,5 @@ footer{display:none}
 /* Keep the strobe canvas square and sized from the available portrait viewport. */
 @media(orientation:portrait){
   .gauge-wrap{width:100%;min-width:0;min-height:0;flex:1 1 0;overflow:hidden}
-  #gauge{display:block;width:min(94%,calc(100svh - 350px));height:auto;max-width:100%;max-height:100%;aspect-ratio:1/1;object-fit:contain;flex:0 1 auto}
+  #gauge{display:block;width:min(98%,calc(100svh - 325px));height:auto;max-width:100%;max-height:100%;aspect-ratio:1/1;object-fit:contain;flex:0 1 auto}
 }
