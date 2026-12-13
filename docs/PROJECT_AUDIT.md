@@ -165,3 +165,11 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 - When a detected note has multiple entries in the bundled D-kaval table, the instrument visual now renders every matching fingering simultaneously as separately labeled patterns instead of showing an ambiguity message.
 - Each pattern includes its own seven front-hole states and thumb marker. Unique-note behavior is unchanged.
 - The multiple entries are shown as stored; their register/source-chart correctness and support annotations remain unverified.
+
+
+## Bulgarian D-kaval source-chart verification (2026-12-13)
+
+- Reopened and visually inspected the original one-page `docs/Fingering-Chart-Zhivko-Vasilev.pdf` against the bundled table. Transcribed all 38 diagrams in their printed left-to-right order across Low (11), Low Middle (9), High Middle (10), and High (8) registers.
+- Corrected the fingering states to match the chart's seven front holes (top-to-bottom) followed by the thumb state. Covered support markings are encoded as `S` in one of the seven existing front-hole positions; the thumb remains independently covered/open as shown.
+- Retained separate register labels so repeated pitches can show both source-chart alternatives (notably A5 and F#6) rather than collapsing them.
+- This is a source transcription, not a claim that every fingering has been independently acoustically tested. The PDF remains documentation only and is not an app runtime dependency.
