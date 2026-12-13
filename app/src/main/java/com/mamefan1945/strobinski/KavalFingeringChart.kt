@@ -98,7 +98,10 @@ private fun normalizeKavalNote(note: String): String =
 internal fun KavalFingeringChart(instrumentId: String, presetId: String, detectedNote: String?, compact: Boolean = false) {
     if (instrumentId != "bulgarian_kaval" || presetId != "d") return
     val note = detectedNote?.let(::normalizeKavalNote)
-    val fingering = note?.let { n -> dKavalFingerings.lastOrNull { it.note == n } }
+    val matchingFingerings = note?.let { n -> dKavalFingerings.filter { it.note == n } }.orEmpty()
+    // Some notes have multiple source-chart patterns in different register sections.
+    // Never silently choose one when the chart does not identify a unique pattern.
+    val fingering = matchingFingerings.singleOrNull()
     Column(
         Modifier.fillMaxWidth().height(112.dp).background(Color(0xFF111821), RoundedCornerShape(14.dp))
             .padding(horizontal = 12.dp, vertical = 7.dp),
@@ -113,7 +116,12 @@ internal fun KavalFingeringChart(instrumentId: String, presetId: String, detecte
         }
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             if (fingering == null) {
-                Text("Play a charted D-kaval note", color = Color(0xFF8493A5), fontSize = 9.sp)
+                val message = if (matchingFingerings.size > 1) {
+                    "Multiple chart patterns for ${note ?: detectedNote}"
+                } else {
+                    "Play a charted D-kaval note"
+                }
+                Text(message, color = Color(0xFF8493A5), fontSize = 9.sp)
             } else {
                 Canvas(Modifier.fillMaxWidth().height(66.dp)) {
                     val radius = 7.dp.toPx()
