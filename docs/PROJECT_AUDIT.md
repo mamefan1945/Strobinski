@@ -86,7 +86,7 @@ Before recommending an enhancement, compare it with the Implemented and Defects 
 
 - Replaced the cropped source-chart image in the compact D-kaval instrument visual with the approved dot-only arrangement: seven front-hole dots in a vertical line and a same-size thumb dot above-left.
 - The visual uses a bundled D-kaval fingering table transcribed from Zhivko Vasilev's chart. Runtime display is entirely offline: no PDF download, PDF renderer, cache file, or network request.
-- Seven front-hole states are stored top-to-bottom, followed by the rear thumb-hole state. Display semantics: white=open, grey=half-covered, black=covered.
+- Seven front-hole states are stored top-to-bottom, followed by the rear thumb-hole state. Display semantics: white=open, exactly half white/half black=half-covered, black=covered.
 - The kaval body and fipple are not drawn.
 
 
@@ -131,3 +131,8 @@ The first source audit also identified items that should not be silently treated
 - **D-kaval fingering data:** the offline table has structural validation (eight O/H/C symbols per entry), but its musical transcription has not been independently verified against the source chart. A5, A#5, and F#6 occur more than once; `lastOrNull` silently selects the later entry. Resolve these ambiguities before treating every fingering as authoritative.
 
 These are tracked as unresolved correctness/visual issues, not as completed work.
+
+
+## Kaval half-hole visual correction (2026-12-13)
+
+- Half-covered front and thumb holes are drawn as an exact 50/50 white-and-black split; the previous grey fill has been removed.
