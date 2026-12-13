@@ -131,16 +131,10 @@
   }
   function renderInstrumentVisual(target,detectedNote){
     const host=$('instrument-visual'),id=selectedInstrument.id,note=detectedNote||null,midi=note?catalog.parseNote(note):null;
-    // Match Android's measured-string selection independently of the display order.
-    // Do not infer the active line from a display-sorted array: retain catalog indices.
+    // Android highlights only a measured open-string match. Fretted notes are
+    // shown independently as position markers on every playable string.
     const fretted=['guitar','bass_guitar','mandolin','banjo'].includes(id);
-    const candidates=selectedPreset.strings.map((n,index)=>({index,n,m:catalog.parseNote(n)})).filter(x=>x.m!==null);
-    // For fretted instruments derive the physical string from the detected pitch,
-    // not the open-string target matcher (which intentionally returns null for
-    // most fretted notes). The closest playable open string is the string used.
-    const playable=midi===null?[]:candidates.filter(x=>midi>=x.m&&midi-x.m<=24);
-    const inferred=playable.length?playable.reduce((a,b)=>midi-a.m<=midi-b.m?a:b):null;
-    const active=fretted?(inferred?.index??null):(Number.isInteger(target?.index)?target.index:null);
+    const active=Number.isInteger(target?.index)?target.index:null;
     const activeName=active===null?null:selectedPreset.strings[active];
     const wrap=(label,svg,height=90)=>'<div class="visual-title">'+label+' <span>'+(activeName?'STRING '+activeName:(note||'LISTENING'))+'</span></div><svg class="instrument-svg" viewBox="0 0 500 '+height+'" role="img" aria-label="'+label+(activeName?' active string '+activeName:'')+'">'+svg+'</svg>';
     if(id==='bulgarian_kaval'&&selectedPreset.id==='d'){
@@ -172,15 +166,37 @@
     if(id==='flute'||id==='turkish_ney'){
       let svg='<rect x="235" y="5" width="30" height="100" rx="14" fill="#9a7954"/>';for(let i=0;i<6;i++)svg+='<circle cx="250" cy="'+(16+i*17)+'" r="5" fill="'+(midi!==null&&i===((midi%6+6)%6)?'#5be7d0':'#26313b')+'"/>';host.innerHTML=wrap((id==='flute'?'FLUTE':'NEY')+' · NOTE REFERENCE',svg);return;
     }
-    const strings=selectedPreset.strings.map((n,i)=>({n,i,m:catalog.parseNote(n)})),displayStrings=fretted?(id==='guitar'?strings.slice().reverse():strings.slice().sort((a,b)=>Number(b.m)-Number(a.m))):strings;
+    const strings=selectedPreset.strings.map((n,i)=>({n,i,m:catalog.parseNote(n)}));
+    const displayStrings=fretted?catalog.fretboardModel(selectedPreset.strings,midi,active):strings;
     if(fretted){
-      // Use real HTML rows rather than SVG strokes so active-string feedback is
-      // robust across mobile browsers, SVG styling and device pixel ratios.
-      const rows=displayStrings.map(st=>{
-        const on=active===st.i,fret=midi===null||st.m===null?null:midi-st.m;
-        return '<div class="string-row'+(on?' active':'')+'"><span class="string-note">'+st.n+'</span><span class="string-track"><span class="string-wire"></span>'+(on&&fret!==null&&fret>=0&&fret<=24?'<span class="string-fret">FRET '+fret+'</span>':'')+'</span><span class="string-state">'+(on?'PLAYING':'')+'</span></div>';
-      }).join('');
-      host.innerHTML='<div class="visual-title">'+selectedInstrument.name.toUpperCase()+' · NECK <span>'+(activeName||note||'LISTENING')+'</span></div><div class="string-rows" aria-label="Detected string">'+rows+'</div>';
+      // Mirror InstrumentNoteVisual.kt: a wooden neck, headstock heel, metal nut,
+      // five fret wires, pitch-ordered strings, open-string highlight and note dots.
+      const left=76,right=488,top=13,bottom=91,span=right-left;
+      const count=displayStrings.length,spacing=(bottom-top)/Math.max(1,count-1);
+      let svg='<rect x="48" y="5" width="30" height="94" rx="5" fill="#76583d" stroke="#9b7958" stroke-width="1"/>';
+      svg+='<rect x="'+left+'" y="'+top+'" width="'+span+'" height="'+(bottom-top)+'" fill="#5b4636" stroke="#382a20" stroke-width="1"/>';
+      // Five fret wires, numbered from the nut toward the bridge.
+      for(let fret=1;fret<=5;fret++){
+        const x=left+span*(fret/6);
+        svg+='<line x1="'+x+'" y1="'+top+'" x2="'+x+'" y2="'+bottom+'" stroke="#aeb9c3" stroke-width="2"/>';
+        svg+='<text x="'+(left+span*((fret-.5)/6))+'" y="9" text-anchor="middle" fill="#9aa8b4" font-size="7">'+fret+'</text>';
+      }
+      // The nut is a distinct, broad light strip at fret zero.
+      svg+='<line x1="'+left+'" y1="'+(top-2)+'" x2="'+left+'" y2="'+(bottom+2)+'" stroke="#e2c58e" stroke-width="5"/>';
+      displayStrings.forEach((st,i)=>{
+        const y=count===1?(top+bottom)/2:top+i*spacing;
+        const open=st.open;
+        const thickness=Math.max(1.15,2.15-i*.12);
+        svg+='<text x="5" y="'+(y+3)+'" fill="'+(open?'#5be7d0':'#aebbc6')+'" font-size="10" font-family="monospace" font-weight="'+(open?'bold':'normal')+'">'+st.n+'</text>';
+        svg+='<line x1="'+(left-3)+'" y1="'+y+'" x2="'+right+'" y2="'+y+'" stroke="'+(open?'#5be7d0':'#d5dce3')+'" stroke-width="'+(open?3:thickness)+'" stroke-linecap="round"/>';
+        if(st.fret!==null){
+          const x=st.fret===0?left:left+span*((st.fret-.5)/6);
+          svg+='<circle cx="'+x+'" cy="'+y+'" r="5.2" fill="#5be7d0" stroke="#10231f" stroke-width="1.5"/>';
+          svg+='<circle cx="'+x+'" cy="'+y+'" r="1.5" fill="#eafffb"/>';
+        }
+      });
+      const title=selectedInstrument.name.toUpperCase()+' · NECK / FIRST FIVE FRETS';
+      host.innerHTML=wrap(title,svg,104);
       return;
     }
     const left=35,right=475,top=18,bottom=82,count=displayStrings.length,spacing=(bottom-top)/Math.max(1,count-1);
