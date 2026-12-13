@@ -54,7 +54,8 @@ private val kavalPositions = buildList {
 }
 
 private fun kavalNoteMidi(note: String): Int {
-    val m = Regex("^([A-G])([#b]?)(-?\\d+)$").matchEntire(note) ?: return Int.MIN_VALUE
+    val normalized = note.replace("♯", "#").replace("♭", "b")
+    val m = Regex("^([A-G])([#b]?)(-?\\d+)$").matchEntire(normalized) ?: return Int.MIN_VALUE
     val semitone = mapOf("C" to 0, "D" to 2, "E" to 4, "F" to 5, "G" to 7, "A" to 9, "B" to 11)[m.groupValues[1]] ?: 0
     val accidental = when (m.groupValues[2]) { "#" -> 1; "b" -> -1; else -> 0 }
     return (m.groupValues[3].toInt() + 1) * 12 + semitone + accidental
@@ -178,13 +179,25 @@ private fun extractKavalHoleMarks(bitmap: Bitmap, p: KavalChartPosition): List<H
     if (components.size < 8) return null
     // Seven front holes share a vertical centerline. The thumb marker is the remaining
     // compact circle offset horizontally; choose the best seven-hole aligned group.
-    val candidates = components.sortedBy { it.x }
-    val front = candidates.groupBy { (it.x * 4f).roundToInt() }.values
-        .filter { it.size >= 7 }.maxByOrNull { it.size }
-        ?.sortedBy { it.y }?.take(7) ?: run {
+    // PDF antialiasing shifts circle centroids by a few pixels; exact-coordinate
+    // grouping rejected valid marker columns.
+    val sortedX = components.sortedBy { it.x }
+    val xClusters = mutableListOf<MutableList<HoleMark>>()
+    for (mark in sortedX) {
+        val cluster = xClusters.lastOrNull()
+        val center = cluster?.map { it.x }?.average()?.toFloat()
+        if (cluster == null || center == null || abs(mark.x - center) > 5.5f) {
+            xClusters += mutableListOf(mark)
+        } else {
+            cluster += mark
+        }
+    }
+    val front = xClusters.filter { it.size >= 7 }
+        .maxByOrNull { it.size }?.sortedBy { it.y }?.take(7) ?: run {
             val byY = components.sortedBy { it.y }
             val best = (0..byY.size - 7).map { byY.subList(it, it + 7) }
                 .minByOrNull { group -> group.maxOf { it.x } - group.minOf { it.x } } ?: return null
+            if (best.maxOf { it.x } - best.minOf { it.x } > 12f) return null
             best
         }
     val remaining = components.filterNot { it in front }
