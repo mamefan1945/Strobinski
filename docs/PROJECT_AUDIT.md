@@ -106,3 +106,8 @@ Before recommending an enhancement, compare it with the Implemented and Defects 
 ## Kaval dot spacing correction (2026-12-13)
 
 - Reduced the dot radius in the compact seven-front-hole layout so adjacent markers remain visually separate within the fixed-height chart.
+
+
+## Kaval fingering layout revision (2026-12-13)
+
+- Changed the seven front-hole markers from a vertical column to a horizontal row, restoring larger, clearly separated markers; the rear thumb-hole marker remains above-left of the first front hole.
