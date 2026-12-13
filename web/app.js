@@ -4,7 +4,7 @@
   const catalog=window.StrobinskiCatalog,dsp=window.StrobinskiDSP,fingerings=window.StrobinskiFingerings;
   const instrumentSelect=$('instrument'),presetSelect=$('preset'),temperament=$('temperament');
   let selectedInstrument=catalog.instrument(localStorage.getItem('instrument')||'bulgarian_kaval');
-  let selectedPresetId=localStorage.getItem('preset')||selectedInstrument.presets[0].id,lockedStringIndex=null,automatic=true;
+  let selectedPresetId=localStorage.getItem('preset')||selectedInstrument.presets[0].id;
   const settingsIds=['a4','tolerance','sensitivity','density','damping'];
   settingsIds.forEach(id=>{const v=localStorage.getItem(id);if(v!==null&&$(id))$(id).value=v;});
   if(temperament)temperament.value=localStorage.getItem('temperament')||'equal';
@@ -19,20 +19,6 @@
   let detector=new dsp.YinPitchDetector(12000,selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);
   const stabilizer=new dsp.PitchStabilizer();let harmonicAnalyzer=new dsp.HarmonicAnalyzer(48000,selectedInstrument.harmonicCeilingHz);
   let toneContext=null,toneOscillators=[],tonePlaying=false;
-  function legacyYin(x,sampleRate){
-    const n=2048,minTau=Math.max(2,Math.floor(sampleRate/1000)),maxTau=Math.min(n/2-1,Math.floor(sampleRate/40));
-    let mean=0;for(let i=0;i<n;i++)mean+=x[i];mean/=n;
-    let rms=0;for(let i=0;i<n;i++){const v=x[i]-mean;rms+=v*v;}rms=Math.sqrt(rms/n);if(rms<.0005)return null;
-    const diff=new Float64Array(maxTau+1),cmnd=new Float64Array(maxTau+1);let running=0;
-    for(let tau=1;tau<=maxTau;tau++){let sum=0;for(let i=0;i<n-tau;i++){const d=(x[i]-mean)-(x[i+tau]-mean);sum+=d*d;}diff[tau]=sum;running+=sum;cmnd[tau]=running>0?sum*tau/running:1;}
-    let candidate=-1;
-    for(let tau=minTau;tau<=maxTau;tau++){if(cmnd[tau]<.18){while(tau+1<=maxTau&&cmnd[tau+1]<cmnd[tau])tau++;candidate=tau;break;}}
-    if(candidate<0){let best=minTau;for(let t=minTau+1;t<=maxTau;t++)if(cmnd[t]<cmnd[best])best=t;if(cmnd[best]>.35)return null;candidate=best;}
-    const l=diff[Math.max(minTau,candidate-1)],c=diff[candidate],r=diff[Math.min(maxTau,candidate+1)],den=l-2*c+r;
-    const shift=Math.abs(den)>1e-12?Math.max(-1,Math.min(1,.5*(l-r)/den)):0;
-    const hz=sampleRate/(candidate+shift);
-    return Number.isFinite(hz)&&hz>=40&&hz<=1000?{hz,confidence:1-cmnd[candidate],rms}:null;
-  }
   function drawHistory(){
     const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,historyCanvas.clientWidth),h=Math.max(1,historyCanvas.clientHeight);
     if(historyCanvas.width!==Math.round(w*dpr)||historyCanvas.height!==Math.round(h*dpr)){historyCanvas.width=Math.round(w*dpr);historyCanvas.height=Math.round(h*dpr);}
@@ -55,7 +41,7 @@
     ctx.beginPath();ctx.arc(cx,cy,face-rim*.15,0,TAU);ctx.fillStyle='#263746';ctx.fill();
     const extent=face*.86,band=extent/7;
     ctx.save();ctx.beginPath();ctx.rect(cx-face,cy-face*1.01,face*2,face*1.01);ctx.clip();
-    const density=Number($('density').value),ringCounts=counts.map((n,i)=>Math.max(2,Math.round(n*density/4)));
+    const ringCounts=dsp.strobeMarkerCounts(Number($('density').value));
     for(let ring=0;ring<6;ring++){
       const radius=extent-(ring+.5)*band,phase=phases[harmonicMode?6-ring:ring]*TAU,step=TAU/ringCounts[ring];
       for(let j=0;j<ringCounts[ring];j++){ctx.beginPath();ctx.arc(cx,cy,radius,-Math.PI/2+j*step+phase,-Math.PI/2+(j+1)*step+phase);ctx.strokeStyle=j%2===0?'#f5f7fa':'#050608';ctx.globalAlpha=pitchState?.confidence>=.55?1:.78;ctx.lineWidth=band;ctx.lineCap='butt';ctx.stroke();}
@@ -115,7 +101,6 @@
   }
   function getTarget(frequency,nearestMidi){
     const notes=selectedPreset.strings.map((note,index)=>({note,index,midi:catalog.parseNote(note)})).filter(x=>x.midi!==null);
-    if(lockedStringIndex!==null&&notes[lockedStringIndex]){const n=notes[lockedStringIndex];return {note:n.note,index:n.index,frequency:catalog.targetFrequency(Number(a4.value),n.midi,temperament.value)};}
     if(notes.length){const best=notes.map(n=>({...n,frequency:catalog.targetFrequency(Number(a4.value),n.midi,temperament.value)})).sort((a,b)=>Math.abs(1200*Math.log2(frequency/a.frequency))-Math.abs(1200*Math.log2(frequency/b.frequency)))[0];if(Math.abs(1200*Math.log2(frequency/best.frequency))<=150)return best;}
     return {note:catalog.noteName(nearestMidi),index:null,frequency:catalog.targetFrequency(Number(a4.value),nearestMidi,temperament.value)};
   }
@@ -219,7 +204,7 @@
   $('tone-play').addEventListener('click',async()=>{if(tonePlaying){toneOscillators.forEach(o=>{try{o.stop();}catch{}});toneOscillators=[];tonePlaying=false;$('tone-play').textContent='PLAY TONE';if(toneContext){await toneContext.close();toneContext=null;}return;}toneContext=new(window.AudioContext||window.webkitAudioContext)();await toneContext.resume();const gain=toneContext.createGain();gain.gain.value=Number($('tone-volume').value)/100;gain.connect(toneContext.destination);toneContext.toneGain=gain;const osc=toneContext.createOscillator();osc.frequency.value=toneFrequency();osc.setPeriodicWave(buildToneWave(toneContext));osc.connect(gain);osc.start();toneOscillators=[osc];tonePlaying=true;$('tone-play').textContent='STOP TONE';});
   $('tone-self-test').addEventListener('click',()=>{const d=new dsp.YinPitchDetector(12000,20,5000),tests=[55,82.4069,110,220,440,880,1760];let failures=[],maxError=0;for(const hz of tests){const x=Float32Array.from({length:4096},(_,i)=>.75*Math.sin(2*Math.PI*hz*i/12000));const p=d.estimate(x);if(!p||!p.isUsable){failures.push(hz+'Hz:no lock');continue;}const cents=Math.abs(1200*Math.log2(p.frequencyHz/hz));maxError=Math.max(maxError,cents);if(cents>3)failures.push(hz+'Hz:'+cents.toFixed(1)+'¢');}const base=110,rich=Float32Array.from({length:4096},(_,i)=>{const p=2*Math.PI*base*i/12000;return .18*Math.sin(p)+.65*Math.sin(2*p)+.3*Math.sin(3*p);}),rp=d.estimate(rich);if(!rp||Math.abs(1200*Math.log2(rp.frequencyHz/base))>5)failures.push('harmonics:fundamental');$('tone-self-test-result').textContent=failures.length?'CHECK · '+failures.join(', '):'PASS · 8 tests · max error '+maxError.toFixed(2)+'¢';});
   setToneFrequency(440);
-  instrumentSelect.addEventListener('change',e=>{selectedInstrument=catalog.instrument(e.target.value);selectedPresetId=selectedInstrument.presets[0].id;lockedStringIndex=null;automatic=true;populateSelectors();});
+  instrumentSelect.addEventListener('change',e=>{selectedInstrument=catalog.instrument(e.target.value);selectedPresetId=selectedInstrument.presets[0].id;populateSelectors();});
   presetSelect.addEventListener('change',e=>{selectedPresetId=e.target.value;selectedPreset=catalog.preset(selectedInstrument,selectedPresetId);lockedStringIndex=null;automatic=true;populateSelectors();});
   ['sensitivity','density','damping'].forEach(id=>$(id).addEventListener('input',()=>{const v=$(id).value;$(id+'-value').textContent=id==='damping'?v+'%':id==='sensitivity'?v+'%':v;localStorage.setItem(id,v);drawGauge();}));
   temperament.addEventListener('change',()=>{localStorage.setItem('temperament',temperament.value);});
