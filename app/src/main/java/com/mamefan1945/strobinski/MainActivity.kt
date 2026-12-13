@@ -808,7 +808,7 @@ private fun StrobeDisplay(
         // and 256 alternating sectors. The outer edge stays inside the
         // calibration ticks. Phase order remains outer-to-inner (256 to 4).
         val markerCounts = strobeMarkerCounts(stripeDensity)
-        val ringExtent = faceRadius * 0.92f
+        val ringExtent = faceRadius * 0.86f
         val bandWidth = ringExtent / 7f
         // Clip the moving strobe artwork to the upper semicircle only.
         val ringClip = androidx.compose.ui.graphics.Path().apply {
