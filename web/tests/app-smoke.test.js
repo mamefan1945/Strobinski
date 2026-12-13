@@ -57,14 +57,14 @@ test('browser tuner boots and renders every Android instrument preset',()=>{
 test('fretboard model matches Android open-string and fretted-note behavior',()=>{
  const catalog=boot().window.StrobinskiCatalog;
  const guitar=catalog.instrument('guitar').presets[0].strings;
- const open=catalog.fretboardModel(guitar,64,4);
+ const open=catalog.fretboardModel(guitar,64,5);
  assert.deepEqual(Array.from(open,x=>x.n),['E4','B3','G3','D3','A2','E2']);
- assert.equal(open.find(x=>x.i===4).open,true);
- assert.equal(open.find(x=>x.i===4).fret,0);
- const fretted=catalog.fretboardModel(guitar,65,null);
- assert.equal(fretted.find(x=>x.n==='E4').fret,1);
- assert.equal(fretted.find(x=>x.n==='B3').fret,6===0?0:null);
- assert.equal(fretted.find(x=>x.n==='A2').fret,5);
+ assert.equal(open.find(x=>x.i===5).open,true);
+ assert.equal(open.find(x=>x.i===5).fret,0);
+ const fretted=catalog.fretboardModel(guitar,60,null);
+ assert.equal(fretted.find(x=>x.n==='E4').fret,null);
+ assert.equal(fretted.find(x=>x.n==='B3').fret,1);
+ assert.equal(fretted.find(x=>x.n==='G3').fret,5);
  assert.equal(fretted.find(x=>x.n==='E2').fret,null);
  assert.equal(fretted.every(x=>!x.open),true);
 });
