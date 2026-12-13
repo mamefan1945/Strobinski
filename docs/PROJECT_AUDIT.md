@@ -85,11 +85,19 @@ Before recommending an enhancement, compare it with the Implemented and Defects 
 ## Kaval fingering visual update (2026-12-13)
 
 - Replaced the cropped source-chart image in the compact D-kaval instrument visual with the approved dot-only arrangement: seven front-hole dots in a vertical line and a same-size thumb dot above-left.
-- The visual reads hole positions and fill states from the existing Zhivko Vasilev PDF reference already used by the app. Display semantics: white=open, grey=half-covered, black=covered.
-- The kaval body and fipple are not drawn. The reference PDF remains the source of fingering data; if its download or marker extraction fails, the visual reports that state rather than inventing a fingering.
+- The visual uses a bundled D-kaval fingering table transcribed from Zhivko Vasilev's chart. Runtime display is entirely offline: no PDF download, PDF renderer, cache file, or network request.
+- Seven front-hole states are stored top-to-bottom, followed by the rear thumb-hole state. Display semantics: white=open, grey=half-covered, black=covered.
+- The kaval body and fipple are not drawn.
 
 
 ## Kaval fingering display correction (2026-12-13)
 
 - Fixed sharp/flat Unicode normalization before matching the detected note to the D-kaval chart's note list.
 - Reworked vertical-hole alignment detection to cluster marker centers with a tolerance for PDF rasterization/antialiasing; the prior exact-coordinate grouping could reject all eight markers and display no fingering.
+
+
+## Kaval fingering data bundled offline (2026-12-13)
+
+- Replaced runtime PDF download/rendering and image-component detection with an in-app fingering-state table.
+- Each chart entry stores the seven front-hole states plus the rear thumb-hole state; Compose draws the eight dots directly from those stored states.
+- The app no longer depends on the reference PDF, internet access, PDF rendering, or cache contents to display D-kaval fingerings.
