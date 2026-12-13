@@ -194,3 +194,27 @@ test('custom wind instrument displays its defined hole count and stores fingerin
  assert.deepEqual(records[0].patterns.map(x=>x.note),['C4','D4']);
  assert.equal(records[0].patterns[0].holes,'CCCCCCOOHH');
 });
+
+test('web app has a complete installable PWA manifest and install prompt',()=>{
+ const root=path.join(__dirname,'..');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
+ const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.equal(manifest.name,'Strobinski — Precision Strobe Tuner');
+ assert.equal(manifest.short_name,'Strobinski');
+ assert.equal(manifest.start_url,'./');
+ assert.equal(manifest.scope,'./');
+ assert.equal(manifest.display,'standalone');
+ assert.ok(manifest.icons.some(x=>x.sizes==='192x192'&&x.purpose==='any'));
+ assert.ok(manifest.icons.some(x=>x.sizes==='512x512'&&x.purpose==='any'));
+ assert.ok(manifest.icons.some(x=>x.sizes==='512x512'&&x.purpose==='maskable'));
+ assert.ok(fs.existsSync(path.join(root,'icon.svg')));
+ assert.match(html,/<link rel="manifest" href="\.\/manifest\.webmanifest">/);
+ assert.match(html,/id="install-app"[^>]*hidden/);
+ assert.match(sw,/strobinski-v19/);
+ assert.match(sw,/\.\/manifest\.webmanifest/);
+ assert.match(sw,/\.\/icon\.svg/);
+ assert.match(app,/beforeinstallprompt/);
+ assert.match(app,/appinstalled/);
+});
