@@ -19,7 +19,7 @@
   const historyCanvas=$('history'),historyCtx=historyCanvas.getContext('2d');
   const settingsPanel=$('settings-panel'),settingsToggle=$('settings-toggle');
   const settingHelp={
-    instrument:['Instrument','Select the instrument you are tuning. Strobinski uses its pitch range and instrument-specific guidance to interpret the sound.'],
+    instrument:['Instrument','Select a built-in instrument or create your own. Custom string instruments support 1–12 strings; custom wind instruments support up to 24 holes and note-by-note fingering patterns.'],
     preset:['Tuning preset','Choose a built-in or custom tuning. Custom tunings can be named, saved on this device, edited, and deleted; the open-string targets and string guidance update to match.'],
     a4:['Reference pitch','Sets the tuning reference for A4. The standard is 440 Hz; changing it shifts every note target by the same reference adjustment.'],
     tolerance:['In-tune window','Sets how close the measured pitch must be to its target, in cents, to count as in tune. A smaller window is stricter; a larger window is more forgiving.'],
@@ -208,7 +208,7 @@
     // shown independently as position markers on every playable string.
     const fretted=selectedInstrument.customInstrument?selectedInstrument.kind==='strings'&&selectedInstrument.fretted:['guitar','bass_guitar','mandolin','banjo'].includes(id);
     const active=Number.isInteger(target?.index)?target.index:null;
-    const activeName=active===null?null:selectedPreset.strings[active];
+    const activeName=active===null||(selectedInstrument.customInstrument&&selectedInstrument.kind==='wind')?null:selectedPreset.strings[active];
     const wrap=(label,svg,height=90)=>'<div class="visual-title">'+label+' <span>'+(activeName?'STRING '+activeName:(note||'LISTENING'))+'</span></div><svg class="instrument-svg" viewBox="0 0 500 '+height+'" role="img" aria-label="'+label+(activeName?' active string '+activeName:'')+'">'+svg+'</svg>';
     if(id==='bulgarian_kaval'&&selectedPreset.id==='d'){
       const matches=note?fingerings.find(note):[];
