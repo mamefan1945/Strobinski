@@ -52,10 +52,10 @@
     ctx.save();ctx.beginPath();ctx.rect(cx-face,cy-face*1.01,face*2,face*1.01);ctx.clip();
     const ringCounts=dsp.strobeMarkerCounts(Number($('density').value));
     for(let ring=0;ring<6;ring++){
-      const radius=extent-(ring+.5)*band,phase=phases[harmonicMode?6-ring:ring]*TAU,step=TAU/ringCounts[ring];
+      const radius=extent-(ring+.5)*band,phase=(harmonicMode?phases[6-ring]:phases[0])*TAU,step=TAU/ringCounts[ring];
       for(let j=0;j<ringCounts[ring];j++){ctx.beginPath();ctx.arc(cx,cy,radius,-Math.PI/2+j*step+phase,-Math.PI/2+(j+1)*step+phase);ctx.strokeStyle=j%2===0?'#ffffff':'#000000';const phaseIndex=harmonicMode?6-ring:ring;const hasPhase=!harmonicMode||!(pitchState?.confidence>=.55)||Boolean(harmonicFrequencies[phaseIndex]);ctx.globalAlpha=active&&hasPhase?1:.72;ctx.lineWidth=band;ctx.lineCap='butt';ctx.stroke();}
     }
-    const centerCount=ringCounts[6],step=TAU/centerCount,phase=phases[harmonicMode?0:6]*TAU;
+    const centerCount=ringCounts[6],step=TAU/centerCount,phase=phases[0]*TAU;
     for(let j=0;j<centerCount;j++){ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,band,-Math.PI/2+j*step+phase,-Math.PI/2+(j+1)*step+phase);ctx.closePath();ctx.fillStyle=j%2===0?'#ffffff':'#000000';const hasCenterPhase=!harmonicMode||!(pitchState?.confidence>=.55)||Boolean(harmonicFrequencies[0]);ctx.globalAlpha=active&&hasCenterPhase?1:.72;ctx.fill();}
     ctx.restore();ctx.globalAlpha=1;
     const tickOuter=face*.97;
