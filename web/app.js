@@ -185,6 +185,7 @@
       analyser=audioContext.createAnalyser();analyser.fftSize=8192;analyser.smoothingTimeConstant=0;
       source=audioContext.createMediaStreamSource(stream);source.connect(analyser);
       active=true;start.textContent='LISTENING · TAP TO STOP';$('status').textContent='Listening…';lastAnalysis=0;lastFrame=0;
+      const devices=await navigator.mediaDevices.enumerateDevices(),select=$('input-device'),chosen=select.value;select.innerHTML='<option value="">System default</option>';devices.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=chosen;
     }catch(error){$('status').textContent='Microphone unavailable: '+(error.message||error);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;}
     finally{start.disabled=false;}
   });
@@ -198,7 +199,7 @@
   $('freeze').addEventListener('click',()=>{frozen=!frozen;$('freeze').textContent=frozen?'UNFREEZE':'FREEZE';$('freeze').classList.toggle('amber',frozen);});
   $('harmonic').addEventListener('click',()=>{harmonicMode=!harmonicMode;const b=$('harmonic');b.dataset.mode=harmonicMode?'harmonic':'normal';b.innerHTML='<i></i>'+(harmonicMode?'HARMONIC':'NORMAL');});
   $('tone').addEventListener('click',()=>{stop();$('tone-panel').hidden=false;});
-  $('tone-close').addEventListener('click',()=>{$('tone-panel').hidden=true;if(!active)start.click();});
+  $('tone-close').addEventListener('click',async()=>{if(tonePlaying){$('tone-play').click();} $('tone-panel').hidden=true;if(!active)start.click();});
   function toneFrequency(){return 20*Math.pow(600,Number($('tone-frequency').value));}
   function setToneFrequency(value){const f=Math.max(20,Math.min(12000,Number(value)||440));$('tone-frequency').value=Math.log(f/20)/Math.log(600);$('tone-frequency-text').value=f.toFixed(3);$('tone-frequency-value').textContent=f.toFixed(3)+' Hz';const midi=Math.round(69+12*Math.log2(f/Number(a4.value)));$('tone-note').textContent=catalog.noteName(midi)+' · '+f.toFixed(3)+' Hz';toneOscillators.forEach(o=>{if(o.frequency)o.frequency.setTargetAtTime(f,toneContext.currentTime,.015);});refreshToneWave();}
   $('tone-frequency').addEventListener('input',()=>setToneFrequency(toneFrequency()));
