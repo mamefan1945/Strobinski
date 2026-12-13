@@ -106,9 +106,9 @@
         const hz=stable.frequencyHz,midi=69+12*Math.log2(hz/Number(a4.value)),nearest=Math.round(midi);
         const targetInfo=getTarget(hz,nearest),targetHz=targetInfo.frequency,cents=1200*Math.log2(hz/targetHz);
         pitchState={...stable,hz,display:catalog.noteName(nearest),targetHz,targetNote:targetInfo.note};lastCents=cents;historyValues.push(cents);if(historyValues.length>80)historyValues.shift();
-        updateStringGuidance(targetInfo,cents,hz);
+        updateStringGuidance(targetInfo,cents,hz,pitchState.display);
         $('status').textContent=Math.abs(cents)<=Number(tolerance.value)?'IN TUNE':'ADJUST PITCH';
-      }else{pitchState=null;lastCents=null;harmonicFrequencies=Array(7).fill(null);$('status').textContent='LISTENING · NO STABLE PITCH';updateStringGuidance(null,null,null);}
+      }else{pitchState=null;lastCents=null;harmonicFrequencies=Array(7).fill(null);$('status').textContent='LISTENING · NO STABLE PITCH';updateStringGuidance(null,null,null,null);}
     }
     drawGauge();drawHistory();
   }
@@ -131,15 +131,17 @@
     drawGauge();
   }
   function updateStringButtons(){ $('string-guidance').querySelectorAll('[data-string],[data-auto]').forEach(b=>b.classList.toggle('selected',b.hasAttribute('data-auto')?automatic:Number(b.dataset.string)===lockedStringIndex)); }
-  function updateStringGuidance(target,cents,hz){
+  function updateStringGuidance(target,cents,hz,detectedNote){
     const note=target?.note||'—',status=!target?'WAITING FOR SIGNAL':cents===null?'WAITING':(cents>0?'+':'')+cents.toFixed(1)+'¢ · '+hz.toFixed(2)+' Hz';
     $('instrument-guidance').textContent=selectedInstrument.guidanceLabel+' · '+selectedPreset.strings.join(' / ');
-    $('instrument-visual').dataset.note=target?.note||'';$('instrument-visual').dataset.status=status;
-    renderInstrumentVisual(target);
+    $('instrument-visual').dataset.note=detectedNote||'';$('instrument-visual').dataset.status=status;
+    $('instrument-name').textContent=selectedInstrument.name.toUpperCase();
+    $('instrument-panel').classList.toggle('duduk',selectedInstrument.id==='armenian_duduk');
+    renderInstrumentVisual(target,detectedNote);
     updateStringButtons();
   }
-  function renderInstrumentVisual(target){
-    const host=$('instrument-visual'),id=selectedInstrument.id,note=target?.note||null,midi=note?catalog.parseNote(note):null;
+  function renderInstrumentVisual(target,detectedNote){
+    const host=$('instrument-visual'),id=selectedInstrument.id,note=detectedNote||null,midi=note?catalog.parseNote(note):null;
     const active=target?.index??null;
     const wrap=(label,svg,height=90)=>'<div class="visual-title">'+label+' <span>'+(note||'LISTENING')+'</span></div><svg class="instrument-svg" viewBox="0 0 500 '+height+'" role="img" aria-label="'+label+'">'+svg+'</svg>';
     if(id==='bulgarian_kaval'&&selectedPreset.id==='d'){
