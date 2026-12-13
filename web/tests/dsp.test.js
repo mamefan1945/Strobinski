@@ -34,3 +34,13 @@ test('strobe density scales all seven Android marker bands',()=>{
  assert.deepEqual(global.StrobinskiDSP.strobeMarkerCounts(4),[256,128,64,32,16,8,4]);
  assert.deepEqual(global.StrobinskiDSP.strobeMarkerCounts(8),[512,256,128,64,32,16,8]);
 });
+
+test('YIN remains stable with DC offset, low amplitude, noise and phase changes',()=>{
+ const d=new YinPitchDetector(12000,25,5000);
+ for(const hz of [27.5,82.4069,110,440,1760])for(const phase of [0,1.1,2.4]){
+  let seed=0x12345678;const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
+  const x=Float32Array.from({length:2048},(_,i)=>.22*Math.sin(2*Math.PI*hz*i/12000+phase)+.07+(random()-.5)*.004);
+  const p=d.estimate(x);assert.ok(p&&p.isUsable,hz+'Hz did not lock at phase '+phase);
+  assert.ok(Math.abs(p.frequencyHz/hz-1)<.0025,hz+'Hz relative error '+p.frequencyHz);
+ }
+});
