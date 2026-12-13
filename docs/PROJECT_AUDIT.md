@@ -75,3 +75,8 @@ Automated tests were added for density scaling and temperament target-frequency 
 ## Maintenance rule
 
 Before recommending an enhancement, compare it with the Implemented and Defects sections above and with the current `main` branch. Do not re-propose implemented capabilities as new features. Treat this ledger as a snapshot and update it after subsequent commits.
+
+
+## Resolved visual issue (2026-12-13)
+
+- **Pitch-history grid frame:** the pitch-history plot now sits inside a subtle bordered panel with horizontal and vertical grid lines; its idle baseline and live trace remain visible. The fixed layout slot is slightly taller to accommodate the frame without shifting the dial after samples arrive.
