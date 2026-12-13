@@ -361,3 +361,14 @@ The web CI run and Pages deployment are still the release gate. Actual microphon
 - Rotated the browser Oud pegbox assembly by -90 degrees around its center, including the peg shafts, tuning buttons, and peg numbers.
 - Kept the six course-note labels horizontal and outside the rotated group; active-course highlighting and the documented 11-peg mapping are unchanged.
 - Added a browser regression test for the rotation and label orientation. Web-only; Android files remain untouched.
+
+
+## Installable browser app / PWA (2026-12-13)
+
+- Completed the Progressive Web App install metadata for the browser edition: stable app identity, standalone display mode, scope/start URL, theme/background colors, and 192px/512px app-icon declarations including a maskable icon.
+- Added a bundled Strobinski strobe-dial SVG launcher icon and linked it from the page.
+- Added a browser-native **INSTALL** action that appears when Chromium offers the `beforeinstallprompt` event and invokes the native install prompt; it hides after installation or dismissal.
+- Advanced the service-worker cache to v19 and precached the manifest and launcher icon so the install shell is available offline after its first successful load.
+- Added automated regression coverage for manifest metadata, icon declarations, cache assets, and install-prompt wiring.
+- This change is isolated to `web/**` and this audit file. Android app source and Android build configuration are untouched.
+- Installation requires a supported browser on the secure HTTPS GitHub Pages origin. On Android Chrome, use the page's **INSTALL** control when it appears, or Chrome's menu > **Install app** / **Add to Home screen**. The browser decides when to offer installation; the web app cannot force the prompt.
