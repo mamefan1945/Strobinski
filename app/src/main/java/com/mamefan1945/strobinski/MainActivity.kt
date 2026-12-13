@@ -15,6 +15,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
@@ -720,19 +721,32 @@ private fun TunerControls(
 
 @androidx.compose.runtime.Composable
 private fun PitchHistoryChart(history: List<Double>, compact: Boolean, landscape: Boolean = false) {
-    // Always reserve a fixed slot so the graph never shifts the tuner dial.
-    // In landscape it is deliberately a slim status strip, not a competing panel.
-    val slotHeight = when { landscape -> 22.dp; compact -> 38.dp; else -> 48.dp }
-    val graphHeight = when { landscape -> 11.dp; compact -> 24.dp; else -> 34.dp }
+    // Keep a fixed-height framed plot so the tuner dial never shifts as samples arrive.
+    val slotHeight = when { landscape -> 28.dp; compact -> 44.dp; else -> 54.dp }
+    val graphHeight = when { landscape -> 12.dp; compact -> 24.dp; else -> 34.dp }
     Column(
         Modifier.fillMaxWidth().height(slotHeight)
-            .padding(top = if (landscape) 1.dp else 5.dp, bottom = if (landscape) 1.dp else 3.dp)
+            .background(Panel, RoundedCornerShape(5.dp))
+            .then(Modifier)
+            .padding(horizontal = 4.dp, vertical = 2.dp)
+            .border(1.dp, Color(0xFF526170), RoundedCornerShape(5.dp))
+            .padding(horizontal = 4.dp, vertical = 2.dp)
     ) {
         Text("PITCH HISTORY", color = Muted, fontSize = if (landscape) 7.sp else 8.sp, letterSpacing = 1.sp)
         Canvas(Modifier.fillMaxWidth().height(graphHeight)) {
+            // Subtle rectangular grid behind the trace.
+            val gridColor = Muted.copy(alpha = 0.22f)
+            for (i in 1..3) {
+                val y = size.height * i / 4f
+                drawLine(gridColor, Offset(0f, y), Offset(size.width, y), 0.6.dp.toPx())
+            }
+            for (i in 1..7) {
+                val x = size.width * i / 8f
+                drawLine(gridColor, Offset(x, 0f), Offset(x, size.height), 0.6.dp.toPx())
+            }
             if (history.size < 2) {
                 val y = size.height / 2f
-                drawLine(Muted.copy(alpha = 0.35f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+                drawLine(Muted.copy(alpha = 0.55f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
                 return@Canvas
             }
             val low = history.minOrNull() ?: return@Canvas
@@ -743,7 +757,7 @@ private fun PitchHistoryChart(history: List<Double>, compact: Boolean, landscape
                     size.height * (1f - ((value - low) / span).toFloat()))
             }
             for (i in 0 until points.lastIndex) {
-                drawLine(Cyan.copy(alpha = 0.85f), points[i], points[i + 1], strokeWidth = 2.dp.toPx())
+                drawLine(Cyan.copy(alpha = 0.9f), points[i], points[i + 1], strokeWidth = 2.dp.toPx())
             }
         }
     }
