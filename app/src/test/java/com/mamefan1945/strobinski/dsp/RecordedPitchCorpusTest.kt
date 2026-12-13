@@ -107,7 +107,7 @@ class RecordedPitchCorpusTest {
         assertTrue("No active pitch windows in recording: $file", estimates.isNotEmpty())
         val sorted = estimates.sorted()
         val median = percentile(sorted, 0.50)
-        val spreads = sorted.map { abs(1200.0 * ln(it / median) / ln(2.0) }.sorted()
+        val spreads = sorted.map { abs(1200.0 * ln(it / median) / ln(2.0)) }.sorted()
         return TrackResult(
             file = file,
             activeWindows = activeWindows,
@@ -156,7 +156,7 @@ class RecordedPitchCorpusTest {
 
         // Linear interpolation is only the file-rate normalization step. The
         // production 4-sample box average and YIN window are applied afterward.
-        val outputSize = (mono.size * TARGET_RATE / source.sampleRate).toInt()
+        val outputSize = (mono.size.toDouble() * TARGET_RATE / source.sampleRate).toInt()
         return FloatArray(outputSize) { index ->
             val position = index.toDouble() * source.sampleRate / TARGET_RATE
             val left = position.toInt().coerceIn(0, mono.lastIndex)
