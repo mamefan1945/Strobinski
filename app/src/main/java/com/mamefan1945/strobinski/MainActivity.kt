@@ -987,23 +987,53 @@ private fun StrobeDisplay(
                 radius = faceRadius,
                 center = Offset(cx, cy)
             )
+            // Broad, unmistakable softbox reflection across the upper-left glass.
+            val reflection = androidx.compose.ui.graphics.Path().apply {
+                moveTo(cx - faceRadius * 0.82f, cy - faceRadius * 0.48f)
+                quadraticTo(
+                    cx - faceRadius * 0.70f, cy - faceRadius * 0.94f,
+                    cx - faceRadius * 0.20f, cy - faceRadius * 0.91f
+                )
+                quadraticTo(
+                    cx - faceRadius * 0.53f, cy - faceRadius * 0.72f,
+                    cx - faceRadius * 0.42f, cy - faceRadius * 0.38f
+                )
+                quadraticTo(
+                    cx - faceRadius * 0.60f, cy - faceRadius * 0.56f,
+                    cx - faceRadius * 0.82f, cy - faceRadius * 0.48f
+                )
+                close()
+            }
+            drawPath(
+                reflection,
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.34f),
+                        Color(0xFFD9F1FF).copy(alpha = 0.17f),
+                        Color.White.copy(alpha = 0.015f)
+                    ),
+                    start = Offset(cx - faceRadius, cy - faceRadius),
+                    end = Offset(cx + faceRadius * 0.10f, cy - faceRadius * 0.20f)
+                )
+            )
+            // Bright curved edge highlight, like a real convex lens catching light.
             drawArc(
-                color = Color.White.copy(alpha = 0.22f),
-                startAngle = 198f,
-                sweepAngle = 70f,
+                color = Color.White.copy(alpha = 0.58f),
+                startAngle = 225f,
+                sweepAngle = 58f,
                 useCenter = false,
                 topLeft = Offset(cx - faceRadius * 0.91f, cy - faceRadius * 0.91f),
                 size = Size(faceRadius * 1.82f, faceRadius * 1.82f),
-                style = Stroke(width = side * 0.012f)
+                style = Stroke(width = side * 0.014f)
             )
             drawArc(
-                color = Color.White.copy(alpha = 0.075f),
-                startAngle = 205f,
-                sweepAngle = 62f,
+                color = Color.White.copy(alpha = 0.16f),
+                startAngle = 225f,
+                sweepAngle = 58f,
                 useCenter = false,
                 topLeft = Offset(cx - faceRadius * 0.83f, cy - faceRadius * 0.83f),
                 size = Size(faceRadius * 1.66f, faceRadius * 1.66f),
-                style = Stroke(width = side * 0.035f)
+                style = Stroke(width = side * 0.045f)
             )
         }
         drawCircle(
