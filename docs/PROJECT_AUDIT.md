@@ -337,7 +337,7 @@ The web CI run and Pages deployment are still the release gate. Actual microphon
 ## Browser custom tuning editor (2026-12-13)
 
 - Added per-instrument user-defined tunings to the browser edition. Users can create, name, save, edit, select, and delete tunings; entries persist in browser local storage and are never uploaded.
-- The editor accepts 1–12 open-string notes, entered low-to-high with spaces or commas. Note names support sharps/flats and are validated against the MIDI pitch range; invalid names, counts, and empty/overlong names are rejected.
+- The editor accepts 1–12 open-string notes, entered in the same order as the instrument's existing tuning list, with spaces or commas. Turkish Oud is constrained to its six courses to preserve its peg/course mapping. Note names support sharps/flats and are validated against the MIDI pitch range; invalid names, counts, and empty/overlong names are rejected.
 - Custom tunings are merged into the existing tuning selector without replacing built-in presets. The selected tuning drives open-string target matching, the displayed note list, and string visuals.
 - Guitar, bass, banjo, and mandolin retain the fretboard, nut, frets, open-string highlight, and detected-note fret markers with custom string counts. Cello, viola, and violin retain their instrument string displays. Turkish oud retains its peg layout and additionally shows the custom course notes.
 - Wind-instrument fingering charts and note-reference visuals remain instrument-owned and unchanged; custom string tunings are not offered for instruments without strings.
