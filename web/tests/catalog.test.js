@@ -15,3 +15,12 @@ test('temperament targets keep A4 anchored and expose distinct interval offsets'
  for(const t of ['equal','just_c','pythagorean_c'])assert.ok(Math.abs(c.targetFrequency(442,69,t)-442)<1e-9);
  assert.notEqual(c.targetFrequency(440,60,'equal'),c.targetFrequency(440,60,'just_c'));
 });
+
+test('D-kaval chart has 38 validated register-specific patterns',()=>{
+ require('../fingerings.js');
+ const entries=global.StrobinskiFingerings.dKaval;
+ assert.equal(entries.length,38);
+ for(const row of entries){assert.equal(row.holes.length,8);assert.match(row.holes,/^[OHCS]{7}[OHC]$/);}
+ assert.equal(global.StrobinskiFingerings.find('A5').length,2);
+ assert.equal(global.StrobinskiFingerings.find('F#6').length,2);
+});
