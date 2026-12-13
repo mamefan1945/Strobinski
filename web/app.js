@@ -171,13 +171,13 @@
     if(active){await stop();return;}
     start.disabled=true;$('status').textContent='Requesting microphone access…';stabilizer=new dsp.PitchStabilizer();
     try{
-      const deviceId=$('input-device').value;stream=await navigator.mediaDevices.getUserMedia({audio:{...(deviceId?{deviceId:{exact:deviceId}}:{}),echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
-      try{audioContext=new(window.AudioContext||window.webkitAudioContext)({sampleRate:48000});}catch{audioContext=new(window.AudioContext||window.webkitAudioContext)();}await audioContext.resume();
+      const deviceId=$('input-device').value;stream=await navigator.mediaDevices.getUserMedia({audio:{...(deviceId?{deviceId:{exact:deviceId}}:{}),sampleRate:{ideal:48000},channelCount:{ideal:1},latency:{ideal:0.01},echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+      try{audioContext=new(window.AudioContext||window.webkitAudioContext)({sampleRate:48000,latencyHint:'interactive'});}catch{audioContext=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});}await audioContext.resume();
       detector=new dsp.YinPitchDetector(audioContext.sampleRate/4,selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);harmonicAnalyzer=new dsp.HarmonicAnalyzer(audioContext.sampleRate,selectedInstrument.harmonicCeilingHz);
       analyser=audioContext.createAnalyser();analyser.fftSize=8192;analyser.smoothingTimeConstant=0;
       source=audioContext.createMediaStreamSource(stream);source.connect(analyser);
       active=true;start.textContent='LISTENING · TAP TO STOP';$('status').textContent='Listening…';lastAnalysis=0;lastFrame=0;
-      try{wakeLock=await navigator.wakeLock?.request('screen');}catch{wakeLock=null;}
+      try{wakeLock=await navigator.wakeLock?.request('screen');wakeLock?.addEventListener('release',()=>{wakeLock=null;});}catch{wakeLock=null;}
       const devices=await navigator.mediaDevices.enumerateDevices().catch(()=>[]),select=$('input-device'),chosen=select.value;select.innerHTML='<option value="">System default</option>';devices.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=chosen;
     }catch(error){active=false;if(wakeLock){try{await wakeLock.release();}catch{}wakeLock=null;}$('status').textContent='Microphone unavailable: '+(error.message||error);start.textContent='TAP TO LISTEN';if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(audioContext){try{await audioContext.close();}catch{}audioContext=null;}analyser=null;}
     finally{start.disabled=false;}
@@ -217,7 +217,7 @@
   $('input-device').addEventListener('change',()=>{localStorage.setItem('input_device',$('input-device').value);if(active)stop().then(()=>start.click());});
   $('input-refresh').disabled=!navigator.mediaDevices?.enumerateDevices;
   $('input-refresh').addEventListener('click',async()=>{if(!navigator.mediaDevices?.enumerateDevices)return;const select=$('input-device'),chosen=select.value,devices=await navigator.mediaDevices.enumerateDevices().catch(()=>[]);select.innerHTML='<option value="">System default</option>';devices.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=chosen;});
-  document.addEventListener('visibilitychange',async()=>{if(active&&document.visibilityState==='visible'&&!wakeLock){try{wakeLock=await navigator.wakeLock?.request('screen');}catch{wakeLock=null;}}});
+  document.addEventListener('visibilitychange',async()=>{if(active&&document.visibilityState==='visible'&&!wakeLock){try{wakeLock=await navigator.wakeLock?.request('screen');wakeLock?.addEventListener('release',()=>{wakeLock=null;});}catch{wakeLock=null;}}});
   const harmonicButton=$('harmonic');harmonicButton.dataset.mode=harmonicMode?'harmonic':'normal';harmonicButton.innerHTML='<i></i>'+(harmonicMode?'HARMONIC':'NORMAL');
   if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
   if(!navigator.mediaDevices?.getUserMedia){start.disabled=true;$('status').textContent='Microphone input requires HTTPS and a supported browser.';}
