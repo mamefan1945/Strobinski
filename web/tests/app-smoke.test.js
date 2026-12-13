@@ -40,7 +40,9 @@ test('browser tuner boots and renders every Android instrument preset',()=>{
   for(const preset of instrument.presets){
    elements.preset.listeners.change({target:{value:preset.id}});
    assert.equal(elements.preset.value,preset.id);
-   assert.match(elements['instrument-visual'].innerHTML,/<svg /,instrument.id+'/'+preset.id+' visual');
+   const visual=elements['instrument-visual'].innerHTML;
+   if(['guitar','bass_guitar','mandolin','banjo'].includes(instrument.id))assert.match(visual,/class="string-rows"/,instrument.id+'/'+preset.id+' string rows');
+   else assert.match(visual,/<svg /,instrument.id+'/'+preset.id+' visual');
    rendered++;
   }
  }
