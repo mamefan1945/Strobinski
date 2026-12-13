@@ -62,3 +62,18 @@ footer{display:none}
 .visual-title span{color:#f3f7fa;font-size:10px}
 .settings-panel .string-guidance{margin:8px 0 12px}
 @media(max-height:760px){.instrument-panel{flex-basis:112px;min-height:100px}.instrument-panel.duduk{flex-basis:145px;min-height:135px}.instrument-svg{height:76px}.instrument-panel.duduk .instrument-svg{height:100px}#gauge{width:min(100%,calc(100svh - 315px))}}
+
+.settings-panel{max-height:calc(100svh - 90px);overflow-y:auto;overscroll-behavior:contain}
+.tone-panel{max-height:calc(100svh - 90px);overflow-y:auto;overscroll-behavior:contain}
+.reference-card,.about-card{background:#111a22;border-radius:12px;padding:12px;margin:10px 0}
+.reference-card label{color:#8493a5;letter-spacing:1.2px}
+.reference-card output{display:block;color:#f3f7fa;font:24px ui-monospace,monospace;margin:5px 0 8px}
+.reference-steps{display:flex;justify-content:space-between;gap:6px;margin:6px 0}
+.reference-steps button{flex:1;border:1px solid #43515e;background:#18232d;color:#5be7d0;border-radius:8px;padding:8px 2px;font-size:12px}
+.settings-tone{width:100%;border:1px solid #5be7d0;background:#10231f;color:#5be7d0;border-radius:9px;padding:12px;margin:12px 0;font-size:11px;font-weight:800;letter-spacing:.8px}
+.about-card{display:flex;flex-direction:column;gap:6px}
+.about-card span{color:#8493a5;font-size:10px;letter-spacing:1.3px}
+.about-card strong{color:#f3f7fa;font-size:18px;letter-spacing:2px}
+.about-card em{color:#5be7d0;font-size:11px;font-style:normal;font-weight:600}
+.about-card p{color:#8493a5;font-size:11px;line-height:1.5;margin:0}
+.about-card small{color:#8493a5;font-size:10px;text-align:right}
