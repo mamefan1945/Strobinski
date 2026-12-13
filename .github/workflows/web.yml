@@ -49,6 +49,18 @@ jobs:
           test -s web/tests/app-smoke.test.js
           test -s web/manifest.webmanifest
           test -s web/sw.js
+      - name: Generate web build metadata
+        if: github.event_name != 'pull_request'
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          BUILD_ATTEMPT: ${{ github.run_attempt }}
+          BUILD_COMMIT: ${{ github.sha }}
+        run: |
+          BUILD_DATETIME="$(date -u +'%Y-%m-%d %H:%M:%S')"
+          BUILD_SHORT="${BUILD_COMMIT:0:7}"
+          cat > web/build-info.js <<EOF
+          window.STROBINSKI_BUILD = {number: "${BUILD_NUMBER}", attempt: "${BUILD_ATTEMPT}", datetime: "${BUILD_DATETIME}", commit: "${BUILD_SHORT}"};
+          EOF
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
