@@ -183,3 +183,8 @@ footer{display:none}
 .custom-instrument-check{display:flex!important;align-items:center;gap:9px}
 .custom-instrument-check input{width:auto!important;accent-color:#5be7d0}
 .custom-instrument-dialog select,.custom-instrument-dialog input[type="number"]{width:100%;border:1px solid #43515e;border-radius:7px;background:#0b1118;color:#f3f7fa;padding:10px;font:13px ui-monospace,monospace}
+
+
+.instrument-panel.many-strings{flex-basis:180px;min-height:170px}
+.instrument-panel.many-strings .instrument-svg{height:130px}
+@media(max-height:760px){.instrument-panel.many-strings{flex-basis:150px;min-height:140px}.instrument-panel.many-strings .instrument-svg{height:108px}}
