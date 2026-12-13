@@ -37,7 +37,7 @@
           <option value="flute">FLUTE · A4</option>
           <option value="piano">PIANO · FULL 88-KEY</option>
         </select>
-        <span id="listen-state">LISTENING</span>
+        <button id="start" class="listen-toggle">TAP TO LISTEN</button>
       </div>
       <div id="instrument-guidance">Play a charted D-kaval note</div>
       <div class="fingering-legend"><span>● open</span><span>◐ half</span><span>● covered</span><span>▨ support</span></div>
@@ -66,7 +66,7 @@
       <label for="tolerance">In-tune window <output id="tolerance-value">5¢</output></label>
       <input id="tolerance" type="range" min="1" max="20" step="1" value="5">
     </section>
-    <button id="start" class="mic-fallback" hidden>Start microphone</button>
+
     <footer>Audio is processed locally in this browser. No recording is uploaded.</footer>
   </main>
   <script src="./app.js"></script>
