@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -143,5 +144,26 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawKavalDot(
             size = androidx.compose.ui.geometry.Size(innerRadius * 2f, innerRadius * 2f)
         )
         KavalHoleState.CLOSED -> drawCircle(Color(0xFF080808), innerRadius, center)
+        KavalHoleState.SUPPORT -> {
+            // Hatched covered support marker in one of the existing seven positions.
+            // This visual holding aid does not alter the detected pitch.
+            drawCircle(Color(0xFF080808), innerRadius, center)
+            val hatch = androidx.compose.ui.graphics.Path().apply {
+                addOval(androidx.compose.ui.geometry.Rect(x - innerRadius, y - innerRadius, x + innerRadius, y + innerRadius))
+            }
+            clipPath(hatch) {
+                val span = innerRadius * 2.8f
+                var offset = -span
+                while (offset <= span) {
+                    drawLine(
+                        color = Color.White,
+                        start = androidx.compose.ui.geometry.Offset(x - span, y + offset),
+                        end = androidx.compose.ui.geometry.Offset(x + span, y + offset - span),
+                        strokeWidth = 1.15.dp.toPx()
+                    )
+                    offset += 3.dp.toPx()
+                }
+            }
+        }
     }
 }
