@@ -314,4 +314,4 @@ The web CI run and Pages deployment are still the release gate. Actual microphon
 ### Follow-up correction (2026-12-13)
 
 - Guitar presets in the web catalog are explicitly stored low-to-high (E2 through E4). The guitar renderer now reverses that source order directly, guaranteeing E4 at the top and E2 at the bottom.
-- Active-string highlighting now independently resolves the detected note against the selected preset's tuning strings by catalog index when the pitch matcher does not provide an index. This avoids depending on display order and avoids the previous renderer initialization-order failure.
+- Active-string highlighting resolves the detected pitch to a playable string independently of display order. The renderer prefers the nearest string at or below the detected pitch (up to two octaves of fret distance), so fretted notes highlight their source string instead of requiring a near-open-string match. The original catalog index is retained when mapping to the reversed display order.
