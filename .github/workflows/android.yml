@@ -52,7 +52,9 @@ jobs:
             echo "STROBINSKI_TEMP_SIGNING=true" >> "$GITHUB_ENV"
           fi
 
-      - name: Run unit tests
+      - name: Run unit tests including real-instrument pitch corpus
+        env:
+          STROBINSKI_PITCH_CORPUS: ${{ github.workspace }}/tools/pitch-reference/samples
         run: gradle testDebugUnitTest --no-daemon
 
       - name: Build debug APK
