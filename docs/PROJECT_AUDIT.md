@@ -217,3 +217,13 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 - Each signal includes a DC offset, reduced input amplitude, and seeded low-level noise to exercise realistic capture variation beyond ideal full-scale sine waves.
 - The test requires a usable estimate and less than 0.25% relative frequency error.
 - This is synthetic-signal validation only; recorded reference tones, real-instrument recordings, and on-device microphone accuracy remain outstanding.
+
+## Real-instrument pitch corpus harness (2026-12-13)
+
+- Added optional JVM test `RecordedPitchCorpusTest` that reads local WAV recordings and sends them through the production `YinPitchDetector` with the same 48 kHz mono input normalization, 4:1 box-average decimation, 12 kHz analysis rate, 2,048-sample windows, and 1,024-sample hop geometry as `AudioPitchEngine`.
+- Added `tools/pitch-reference/README.md` and `manifest.csv` with five identified Freesound recordings: two duduk performances (CC BY 4.0), two Macedonian/Balkan kaval performances (CC0), and one Turkish oud performance (CC BY 4.0).
+- Recordings are deliberately not committed or bundled into the APK. Freesound requires account login for original WAV downloads; users download originals into local `samples/duduk`, `samples/kaval`, and `samples/oud` folders.
+- The test reports active-window coverage, usable-detection coverage, median frequency, and 95th-percentile within-recording pitch spread. Because these are melodic performances without independently measured per-window ground truth, the result is a real-world robustness/smoke test, not cents-accuracy certification.
+- The test skips when `STROBINSKI_PITCH_CORPUS` is unset, keeping ordinary CI self-contained. No Android runtime dependency or app asset was added.
+- **Not yet executed against the recordings:** the audio files must first be downloaded locally. CI compilation of the optional test still needs to be verified.
+
