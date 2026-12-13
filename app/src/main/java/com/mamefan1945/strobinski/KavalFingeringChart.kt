@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+
 private enum class KavalHoleState { OPEN, HALF, CLOSED }
 private data class KavalFingering(val note: String, val holes: String) {
     // Seven front holes, top to bottom, followed by the rear thumb hole.
@@ -104,14 +105,15 @@ internal fun KavalFingeringChart(instrumentId: String, presetId: String, detecte
                 Text("Play a charted D-kaval note", color = Color(0xFF8493A5), fontSize = 9.sp)
             } else {
                 Canvas(Modifier.fillMaxWidth().height(66.dp)) {
-                    val radius = 4.dp.toPx() // Keep all eight markers distinct within the compact chart.
-                    val frontX = size.width * 0.54f
-                    val top = 5.dp.toPx()
-                    val step = (size.height - 10.dp.toPx()) / 6f
+                    val radius = 7.dp.toPx()
+                    val step = minOf(30.dp.toPx(), (size.width - 48.dp.toPx()) / 6f)
+                    val firstX = size.width / 2f - step * 3f
+                    val frontY = 42.dp.toPx()
                     fingering.states.take(7).forEachIndexed { index, state ->
-                        drawKavalDot(frontX, top + step * index, radius, state)
+                        drawKavalDot(firstX + step * index, frontY, radius, state)
                     }
-                    drawKavalDot(frontX - 31.dp.toPx(), top - 1.dp.toPx(), radius, fingering.states[7])
+                    // The rear thumb hole sits above-left of the first front hole.
+                    drawKavalDot(firstX - 19.dp.toPx(), 13.dp.toPx(), radius, fingering.states[7])
                 }
             }
         }
