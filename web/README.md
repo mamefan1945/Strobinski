@@ -28,3 +28,9 @@ Audio remains in the browser; no recording or telemetry is sent to a server.
 This is an initial independent JavaScript implementation, not yet a shared Kotlin DSP core. Browser audio hardware, sample rates, operating-system processing, and scheduling differ from Android. The web tuner currently uses equal temperament and does not yet share the Android instrument catalog, temperaments, harmonic mode, or instrument visuals. Validate it against the same reference corpus before treating its readings as equivalent to Android.
 
 The web build workflow checks JavaScript syntax and required app files. GitHub Pages deployment is enabled by the separate workflow; the repository's Pages source must be set to GitHub Actions in repository settings if it is not already.
+
+## Publish with GitHub Pages
+
+1. In repository Settings → Pages, choose **GitHub Actions** as the build and deployment source.
+2. In Settings → Secrets and variables → Actions → Variables, create `STROBINSKI_PAGES_ENABLED` with value `true`.
+3. Push a change under `web/` or run the **Web Tuner CI and Deploy** workflow manually. The deploy job is gated by that variable so normal web validation can still run while Pages is disabled.
