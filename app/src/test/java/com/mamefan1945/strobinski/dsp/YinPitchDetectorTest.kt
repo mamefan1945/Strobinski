@@ -53,6 +53,33 @@ class YinPitchDetectorTest {
         }
     }
 
+
+    @Test fun remainsAccurateAcrossPhaseAndInputLevelWithDcOffsetAndLowNoise() {
+        val random = Random(7319)
+        val frequencies = listOf(27.5, 82.407, 110.0, 440.0, 1_760.0)
+        val phases = listOf(0.0, 0.73, 1.91)
+        frequencies.forEach { frequency ->
+            phases.forEach { phase ->
+                val amplitude = 0.22
+                val samples = FloatArray(4_096) { i ->
+                    val time = i.toDouble() / 12_000.0
+                    val signal = amplitude * sin(2.0 * PI * frequency * time + phase)
+                    val noise = (random.nextDouble() - 0.5) * 0.004
+                    (0.12 + signal + noise).toFloat()
+                }
+                val result = detector.estimate(samples)
+                assertNotNull("No estimate for $frequency Hz at phase $phase", result)
+                assertTrue("Unusable estimate for $frequency Hz at phase $phase: ${result!!.confidence}",
+                    result.isUsable)
+                val relativeError = kotlin.math.abs(result!!.frequencyHz - frequency) / frequency
+                assertTrue(
+                    "Frequency error at $frequency Hz, phase $phase: ${result.frequencyHz} Hz",
+                    relativeError < 0.0025
+                )
+            }
+        }
+    }
+
     @Test fun instrumentSpecificRangeRejectsNotesOutsideSelectedInstrumentRange() {
         val pianoLikeDetector = YinPitchDetector(sampleRate = 12_000)
         pianoLikeDetector.setFrequencyRange(80.0, 1_000.0)
