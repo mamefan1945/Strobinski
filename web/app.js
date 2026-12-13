@@ -285,7 +285,7 @@
     }
     const count=displayStrings.length,visualHeight=Math.max(100,count*10+28),left=35,right=475,top=14,bottom=visualHeight-14,spacing=(bottom-top)/Math.max(1,count-1);
     let svg='';
-    displayStrings.forEach((st,i)=>{const y=count===1?(top+bottom)/2:top+i*spacing;svg+='<path d="M '+left+' '+y+' H '+right+'" stroke="#d5dce3" stroke-width="1.3" stroke-linecap="round"/><text x="8" y="'+(y+3)+'" fill="#8493a5" font-size="'+(count>8?7:10)+'">'+st.n+'</text>';});
+    displayStrings.forEach((st,i)=>{const y=count===1?(top+bottom)/2:top+i*spacing,open=st.i===active;svg+='<path d="M '+left+' '+y+' H '+right+'" stroke="'+(open?'#5be7d0':'#d5dce3')+'" stroke-width="'+(open?2.5:1.3)+'" stroke-linecap="round"/><text x="8" y="'+(y+3)+'" fill="'+(open?'#5be7d0':'#8493a5')+'" font-size="'+(count>8?7:10)+'">'+st.n+'</text>';});
     svg+='<rect x="'+left+'" y="10" width="'+(right-left)+'" height="'+(visualHeight-20)+'" rx="10" fill="none" stroke="#8796a6"/>';if(midi!==null)svg+='<circle cx="'+(left+(right-left)*(((midi%12)+12)%12/11))+'" cy="'+(top+bottom)/2+'" r="5" fill="#5be7d0"/>';
     host.innerHTML=wrap(selectedInstrument.name.toUpperCase()+' · STRINGS',svg,visualHeight);
   }
