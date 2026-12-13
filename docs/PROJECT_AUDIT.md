@@ -187,3 +187,9 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 - The installed app version name now includes that number (for example, `0.1.0 (build 261)`), and the Android `versionCode` uses the same positive build number so successive CI builds have increasing package versions.
 - Local builds without the CI property display `0.1.0 (local)` and retain version code 1.
 - The Settings About panel reads the generated package version name/code, so it displays the CI build number automatically.
+
+
+## Gauge glass-lens finish (2026-12-13)
+
+- Added a subtle transparent cool tint, broad upper-left reflection, curved specular highlight, and fine inner glass edge over the complete circular gauge face. The overlay is clipped to the dial so it does not cover the metal bezel or extend outside the gauge.
+- The lens is a visual overlay only; live strobe motion, readings, and touch/layout behavior are unchanged.
