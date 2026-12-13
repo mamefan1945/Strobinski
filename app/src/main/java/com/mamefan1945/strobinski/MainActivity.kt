@@ -1044,6 +1044,51 @@ private fun SettingsScreen(
         androidx.compose.material3.OutlinedButton(onClick = onToneGenerator, modifier = Modifier.fillMaxWidth()) {
             Text("OPEN TONE GENERATOR  ♪", color = Cyan)
         }
+        Spacer(Modifier.height(14.dp))
+        AboutSection()
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+
+@androidx.compose.runtime.Composable
+private fun AboutSection() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val packageInfo = remember {
+        context.packageManager.getPackageInfo(context.packageName, 0)
+    }
+    val versionName = packageInfo.versionName?.takeIf { it.isNotBlank() } ?: "Unknown"
+    val versionCode = if (android.os.Build.VERSION.SDK_INT >= 28) {
+        packageInfo.longVersionCode
+    } else {
+        @Suppress("DEPRECATION")
+        packageInfo.versionCode.toLong()
+    }
+
+    Column(
+        Modifier.fillMaxWidth()
+            .background(Panel, RoundedCornerShape(14.dp))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        Text("ABOUT", color = Muted, fontSize = 10.sp, letterSpacing = 1.3.sp)
+        Text("STROBINSKI", color = White, fontSize = 18.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+        Text(
+            "Precision strobe tuner",
+            color = Cyan,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            "Real-time pitch detection with a stroboscopic tuning display, harmonic analysis, and instrument-specific tuning references.",
+            color = Muted,
+            fontSize = 11.sp,
+            lineHeight = 16.sp
+        )
+        Spacer(Modifier.height(2.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Version", color = Muted, fontSize = 10.sp)
+            Text("$versionName ($versionCode)", color = White, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+        }
     }
 }
