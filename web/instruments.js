@@ -33,7 +33,14 @@
     preset(instrument,id){return instrument.presets.find(x=>x.id===id)||instrument.presets[0];},
     parseNote(note){const m=/^([A-G])(#|b)?(-?\\d+)$/.exec(String(note).replace("♯","#").replace("♭","b"));if(!m)return null;const sem={C:0,D:2,E:4,F:5,G:7,A:9,B:11};return (Number(m[3])+1)*12+sem[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0);},
     targetFrequency(referenceHz,midi,temperament="equal"){const o=offsets[temperament]||offsets.equal;return referenceHz*Math.pow(2,(midi-69)/12+(o[((midi%12)+12)%12]-o[9])/1200);},
-    noteName(midi){return ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"][((midi%12)+12)%12]+(Math.floor(midi/12)-1);}
+    noteName(midi){return ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"][((midi%12)+12)%12]+(Math.floor(midi/12)-1);},
+    fretboardModel(strings,detectedMidi,activeIndex=null){
+      return strings.map((note,index)=>({note,index,midi:this.parseNote(note)}))
+        .filter(x=>x.midi!==null)
+        .sort((a,b)=>b.midi-a.midi)
+        .map(x=>({n:x.note,i:x.index,m:x.midi,open:x.index===activeIndex,
+          fret:Number.isInteger(detectedMidi)&&detectedMidi>=x.midi&&detectedMidi-x.midi<=5?detectedMidi-x.midi:null}));
+    }
   };
   window.StrobinskiCatalog=Object.freeze(api);
 })();
