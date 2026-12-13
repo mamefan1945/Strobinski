@@ -44,7 +44,7 @@
     <section class="settings-panel" id="settings-panel" hidden>
       <div class="settings-heading"><button id="settings-close" class="text-button">← BACK TO TUNER</button><strong>SETTINGS</strong></div>
       <label for="instrument">Instrument</label><select id="instrument" aria-label="Instrument"></select>
-      <label id="preset-label" for="preset">Tuning preset</label><select id="preset" aria-label="Tuning preset"></select><div id="preset-notes" class="preset-notes"></div>
+      <label id="preset-label" for="preset">Tuning preset</label><select id="preset" aria-label="Tuning preset"></select><div id="preset-notes" class="preset-notes"></div><div class="custom-tuning-actions"><button id="custom-tuning-add" type="button">＋ CREATE CUSTOM TUNING</button><button id="custom-tuning-edit" type="button" hidden>EDIT SELECTED</button><button id="custom-tuning-delete" type="button" hidden>DELETE</button></div>
       <section class="reference-card"><label for="a4">REFERENCE PITCH</label><output id="a4-value">440 Hz</output>
       <div class="reference-steps"><button data-a4="-1">−1</button><button data-a4="-0.1">−0.1</button><button data-a4="0.1">+0.1</button><button data-a4="1">+1</button></div>
       <input id="a4" type="range" min="400" max="480" step="0.1" value="440"></section>
@@ -70,6 +70,14 @@
       <label for="tone-volume">Output level <output id="tone-volume-value">18%</output></label><input id="tone-volume" type="range" min="0" max="80" value="18">
       <button id="tone-play" class="listen-toggle">PLAY TONE</button>
       <div class="tone-self-test"><strong>INTERNAL PITCH-ENGINE SELF-TEST</strong><p>Analyzes known digital signals directly, bypassing speaker and microphone.</p><button id="tone-self-test">RUN SELF-TEST</button><output id="tone-self-test-result"></output></div></section>
+    <dialog id="custom-tuning-dialog" class="custom-tuning-dialog" aria-labelledby="custom-tuning-title">
+      <div class="setting-help-heading"><strong id="custom-tuning-title">CUSTOM TUNING</strong><button id="custom-tuning-close" type="button" class="text-button">CLOSE</button></div>
+      <label for="custom-tuning-name">Tuning name</label><input id="custom-tuning-name" type="text" maxlength="32" autocomplete="off" placeholder="My custom tuning">
+      <label for="custom-tuning-notes">Open strings (low to high)</label><textarea id="custom-tuning-notes" rows="3" spellcheck="false" placeholder="E2 A2 D3 G3 B3 E4"></textarea>
+      <p class="custom-tuning-hint">Enter 1–12 notes from the lowest-pitched string to the highest. Separate notes with spaces or commas. Example: D2 A2 D3 G3 A3 D4.</p>
+      <p id="custom-tuning-error" class="custom-tuning-error" role="alert"></p>
+      <div class="custom-tuning-footer"><button id="custom-tuning-cancel" type="button" class="text-button">CANCEL</button><button id="custom-tuning-save" type="button" class="settings-tone">SAVE TUNING</button></div>
+    </dialog>
     <dialog id="setting-help-dialog" class="setting-help-dialog" aria-labelledby="setting-help-title">
       <div class="setting-help-heading"><strong id="setting-help-title">SETTING</strong><button id="setting-help-close" type="button" class="text-button" aria-label="Close explanation">CLOSE</button></div>
       <p id="setting-help-body"></p>
@@ -79,7 +87,7 @@
   <script src="./build-info.js"></script>
   <script src="./instruments.js"></script>
   <script src="./dsp.js"></script>
-  <script src="./fingerings.js"></script>
+  <script src="./fingerings.js"></script>\n  <script src="./tunings.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
