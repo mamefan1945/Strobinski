@@ -34,3 +34,5 @@ The web build workflow checks JavaScript syntax and required app files. GitHub P
 1. In repository Settings → Pages, choose **GitHub Actions** as the build and deployment source.
 2. In Settings → Secrets and variables → Actions → Variables, create `STROBINSKI_PAGES_ENABLED` with value `true`.
 3. Push a change under `web/` or run the **Web Tuner CI and Deploy** workflow manually. The deploy job is gated by that variable so normal web validation can still run while Pages is disabled.
+
+If validation succeeds but deployment is skipped, verify that the variable is under **Variables** (not Secrets), its name is exactly `STROBINSKI_PAGES_ENABLED`, and its value is lowercase `true`. Then rerun the workflow.
