@@ -163,7 +163,7 @@ footer{display:none}
 
 
 .custom-tuning-actions{display:flex;align-items:center;gap:7px;margin:2px 0 12px;flex-wrap:wrap}
-.custom-tuning-actions button{border:1px solid #43515e;background:#18232d;color:#5be7d0;border-radius:7px;padding:8px 10px;font-size:9px;font-weight:800;letter-spacing:.45px}
+.custom-tuning-actions[hidden]{display:none}.custom-tuning-actions button{border:1px solid #43515e;background:#18232d;color:#5be7d0;border-radius:7px;padding:8px 10px;font-size:9px;font-weight:800;letter-spacing:.45px}
 .custom-tuning-actions button[hidden]{display:none}
 .custom-tuning-actions #custom-tuning-delete{color:#ffbe8b}
 .custom-tuning-dialog{width:min(440px,calc(100vw - 32px));max-width:calc(100vw - 32px);padding:17px;border:1px solid #52606d;border-radius:14px;background:#111821;color:#f3f7fa;box-shadow:0 12px 40px #000c}
