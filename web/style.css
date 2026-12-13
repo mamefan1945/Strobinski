@@ -102,3 +102,6 @@ footer{display:none}
 .input-select-row{display:flex;align-items:center;gap:6px}
 .input-select-row select{flex:1;min-width:0}
 .input-select-row button{width:38px;flex:0 0 38px;border:1px solid #43515e;background:#18232d;color:#5be7d0;border-radius:7px;padding:8px;font-size:16px}
+
+.settings-panel #instrument,.settings-panel #preset{max-width:none;text-align:left}
+.fingering-legend{display:block;text-align:center;color:#8493a5;font-size:8px;white-space:nowrap;padding-top:2px}
