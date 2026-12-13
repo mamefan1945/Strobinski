@@ -354,3 +354,10 @@ The web CI run and Pages deployment are still the release gate. Actual microphon
 - Custom profiles use a broad generic pitch range. This is a configurable software range, not a calibrated physical model of the instrument.
 - Added validation and regression coverage for 1/2/3/7/8/12-string instruments, variable wind-hole counts, pattern state/count validation, local persistence, editing/deletion, and browser visual integration.
 - **Web-only:** no Android source, resources, Gradle files, or Android workflows changed.
+
+
+## Turkish Oud pegbox orientation (2026-12-13)
+
+- Rotated the browser Oud pegbox assembly by -90 degrees around its center, including the peg shafts, tuning buttons, and peg numbers.
+- Kept the six course-note labels horizontal and outside the rotated group; active-course highlighting and the documented 11-peg mapping are unchanged.
+- Added a browser regression test for the rotation and label orientation. Web-only; Android files remain untouched.

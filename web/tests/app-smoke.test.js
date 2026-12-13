@@ -128,6 +128,15 @@ test('custom tunings can be created, selected, edited, and deleted without losin
  assert.equal(elements.preset.value,'standard');
 });
 
+test('Turkish Oud pegbox is rotated -90 degrees while course labels remain horizontal',()=>{
+ const {elements}=boot();
+ elements.instrument.listeners.change({target:{value:'turkish_oud'}});
+ const visual=elements['instrument-visual'].innerHTML;
+ assert.match(visual,/<g class="oud-pegbox" transform="rotate\(-90 250 55\)">/);
+ assert.match(visual,/<\/g><text x="250" y="126"/);
+ assert.match(visual,/OUD · 11-PEG LAYOUT/);
+});
+
 test('custom Turkish Oud tuning keeps six courses aligned with the peg visual',()=>{
  const {elements}=boot();
  elements.instrument.listeners.change({target:{value:'turkish_oud'}});
