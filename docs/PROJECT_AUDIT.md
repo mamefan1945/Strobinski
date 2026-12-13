@@ -116,3 +116,8 @@ Before recommending an enhancement, compare it with the Implemented and Defects 
 ## Resolved startup configuration defect (2026-12-13)
 
 - **Saved sensitivity was not applied on startup:** the Settings slider restored its saved value, but the audio engine retained its hard-coded 65% default until the slider was moved. Added a lifecycle effect that applies the current sensitivity to the engine on initial composition and whenever it changes. This keeps the displayed/persisted setting and actual detector threshold in sync.
+
+
+## Resolved audio error-reporting defect (2026-12-13)
+
+- **Microphone errors were silently suppressed:** the capture thread posted an error callback guarded by `running.get()`, then immediately cleared that flag in `finally`. By the time the main-thread callback ran, the guard was false, so initialization and read failures never reached the UI. The callback now reports errors when the capture loop catches them while still running; intentional stops remain excluded by the catch-side guard.
