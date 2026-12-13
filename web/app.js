@@ -43,10 +43,10 @@
     const ringCounts=dsp.strobeMarkerCounts(Number($('density').value));
     for(let ring=0;ring<6;ring++){
       const radius=extent-(ring+.5)*band,phase=phases[harmonicMode?6-ring:ring]*TAU,step=TAU/ringCounts[ring];
-      for(let j=0;j<ringCounts[ring];j++){ctx.beginPath();ctx.arc(cx,cy,radius,-Math.PI/2+j*step+phase,-Math.PI/2+(j+1)*step+phase);ctx.strokeStyle=j%2===0?'#f5f7fa':'#050608';ctx.globalAlpha=pitchState?.confidence>=.55?1:.78;ctx.lineWidth=band;ctx.lineCap='butt';ctx.stroke();}
+      for(let j=0;j<ringCounts[ring];j++){ctx.beginPath();ctx.arc(cx,cy,radius,-Math.PI/2+j*step+phase,-Math.PI/2+(j+1)*step+phase);ctx.strokeStyle=j%2===0?'#f5f7fa':'#050608';ctx.globalAlpha=harmonicMode?(harmonicFrequencies[ring]&&pitchState?.confidence>=.55?1:.72):(pitchState?.confidence>=.55?1:.72);ctx.lineWidth=band;ctx.lineCap='butt';ctx.stroke();}
     }
     const centerCount=ringCounts[6],step=TAU/centerCount,phase=phases[harmonicMode?0:6]*TAU;
-    for(let j=0;j<centerCount;j++){ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,band,-Math.PI/2+j*step+phase,-Math.PI/2+(j+1)*step+phase);ctx.closePath();ctx.fillStyle=j%2===0?'#f5f7fa':'#050608';ctx.globalAlpha=pitchState?.confidence>=.55?1:.78;ctx.fill();}
+    for(let j=0;j<centerCount;j++){ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,band,-Math.PI/2+j*step+phase,-Math.PI/2+(j+1)*step+phase);ctx.closePath();ctx.fillStyle=j%2===0?'#f5f7fa':'#050608';ctx.globalAlpha=harmonicMode?(harmonicFrequencies[6]&&pitchState?.confidence>=.55?1:.72):(pitchState?.confidence>=.55?1:.72);ctx.fill();}
     ctx.restore();ctx.globalAlpha=1;
     const tickOuter=face*.97;
     for(let i=0;i<=40;i++){const a=Math.PI+Math.PI*i/40,major=i%4===0,inner=tickOuter-(major?side*.045:side*.022);ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*inner,cy+Math.sin(a)*inner);ctx.lineTo(cx+Math.cos(a)*tickOuter,cy+Math.sin(a)*tickOuter);ctx.strokeStyle='#9aa6b2';ctx.lineWidth=major?side*.0045:side*.0022;ctx.stroke();}
@@ -72,7 +72,7 @@
     const dt=lastFrame?Math.min((now-lastFrame)/1000,.05):0;lastFrame=now;
     if(dt>0&&!frozen&&active){
       if(harmonicMode&&pitchState&&pitchState.confidence>=.55){
-        phases=phases.map((phase,i)=>{const hz=harmonicFrequencies[i],target=pitchState.targetHz*(i+1);if(!hz){velocities[i]=0;return phase;}const raw=hz-target;velocities[i]+=(raw-velocities[i])*(1-Number($('damping').value)/100);return ((phase+velocities[i]*dt)%2+2)%2;});
+        phases=phases.map((phase,i)=>{const hz=harmonicFrequencies[i],target=pitchState.targetHz*(i+1);if(!hz){velocities[i]=0;return 0;}const raw=hz-target;velocities[i]+=(raw-velocities[i])*(1-Number($('damping').value)/100);return ((phase+velocities[i]*dt)%2+2)%2;});
       }else if(harmonicMode){
         const idle=[48,-62,81,-55,72,-88,61];phases=phases.map((phase,i)=>((phase+idle[i]*dt)%2+2)%2);velocities=Array(7).fill(0);
       }else if(pitchState&&pitchState.confidence>=.55){
@@ -107,7 +107,7 @@
   function populateSelectors(){
     instrumentSelect.innerHTML='';catalog.instruments.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;instrumentSelect.append(o);});instrumentSelect.value=selectedInstrument.id;
     selectedPreset=catalog.preset(selectedInstrument,selectedPresetId);selectedPresetId=selectedPreset.id;presetSelect.innerHTML='';selectedInstrument.presets.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;presetSelect.append(o);});presetSelect.value=selectedPreset.id;
-    $('instrument-guidance').textContent=selectedInstrument.guidanceLabel+' · '+selectedPreset.strings.join(' / ');
+    $('instrument-guidance').textContent=selectedInstrument.guidanceLabel+' · '+(selectedPreset.strings.length>8?selectedPreset.name:selectedPreset.strings.join(' / '));
     $('instrument-name').textContent=selectedInstrument.name.toUpperCase();$('instrument-panel').classList.toggle('duduk',selectedInstrument.id==='armenian_duduk');renderInstrumentVisual(null,null);
     localStorage.setItem('instrument',selectedInstrument.id);localStorage.setItem('preset',selectedPreset.id);
     detector.setFrequencyRange(selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);harmonicAnalyzer.maxHz=selectedInstrument.harmonicCeilingHz;
