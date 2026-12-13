@@ -55,5 +55,6 @@
     }
     fft(re,im){const n=re.length;let j=0;for(let i=1;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}}for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,cr=Math.cos(a),ci=Math.sin(a);for(let s=0;s<n;s+=len){let wr=1,wi=0;for(let o=0;o<len/2;o++){const e=s+o,k=e+len/2,tr=wr*re[k]-wi*im[k],ti=wr*im[k]+wi*re[k];re[k]=re[e]-tr;im[k]=im[e]-ti;re[e]+=tr;im[e]+=ti;const nr=wr*cr-wi*ci;wi=wr*ci+wi*cr;wr=nr;}}}}
   }
-  window.StrobinskiDSP={YinPitchDetector,PitchStabilizer,HarmonicAnalyzer};
+  function strobeMarkerCounts(density=4){const scale=Math.max(2,Math.min(8,density))/4;return [256,128,64,32,16,8,4].map(n=>Math.max(2,Math.round(n*scale)));}
+  window.StrobinskiDSP={YinPitchDetector,PitchStabilizer,HarmonicAnalyzer,strobeMarkerCounts};
 })();
