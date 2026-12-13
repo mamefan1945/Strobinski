@@ -160,3 +160,19 @@ footer{display:none}
 .setting-help-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;color:#5be7d0;font-size:13px;letter-spacing:1px}
 .setting-help-heading .text-button{font-size:10px;padding:6px 9px}
 .setting-help-dialog p{margin:14px 0 2px;color:#d5dce2;font-size:14px;line-height:1.55}
+
+
+.custom-tuning-actions{display:flex;align-items:center;gap:7px;margin:2px 0 12px;flex-wrap:wrap}
+.custom-tuning-actions button{border:1px solid #43515e;background:#18232d;color:#5be7d0;border-radius:7px;padding:8px 10px;font-size:9px;font-weight:800;letter-spacing:.45px}
+.custom-tuning-actions button[hidden]{display:none}
+.custom-tuning-actions #custom-tuning-delete{color:#ffbe8b}
+.custom-tuning-dialog{width:min(440px,calc(100vw - 32px));max-width:calc(100vw - 32px);padding:17px;border:1px solid #52606d;border-radius:14px;background:#111821;color:#f3f7fa;box-shadow:0 12px 40px #000c}
+.custom-tuning-dialog::backdrop{background:#000b;backdrop-filter:blur(2px)}
+.custom-tuning-dialog .setting-help-heading{margin-bottom:15px}
+.custom-tuning-dialog label{display:block;font-size:12px;color:#d5dce2;margin:10px 0 5px}
+.custom-tuning-dialog input,.custom-tuning-dialog textarea{width:100%;border:1px solid #43515e;border-radius:7px;background:#0b1118;color:#f3f7fa;padding:10px;font:13px ui-monospace,monospace}
+.custom-tuning-dialog textarea{resize:vertical;min-height:68px;line-height:1.6}
+.custom-tuning-hint{font-size:10px;line-height:1.5;color:#8493a5;margin:8px 0}
+.custom-tuning-error{min-height:15px;color:#ffbe8b;font-size:11px;margin:5px 0}
+.custom-tuning-footer{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:10px}
+.custom-tuning-footer .settings-tone{width:auto;margin:0;padding:10px 14px}
