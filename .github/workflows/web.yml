@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check web/app.js && node --check web/dsp.js && node --check web/instruments.js && node --check web/fingerings.js && node --check web/sw.js
+        run: node --check web/app.js && node --check web/dsp.js && node --check web/instruments.js && node --check web/fingerings.js && node --check web/tunings.js && node --check web/sw.js
       - name: Run browser DSP and catalog regression tests
         run: node --test web/tests/*.test.js
       - name: Verify required web assets
