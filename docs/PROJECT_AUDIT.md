@@ -280,3 +280,13 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 - Added landscape split-screen layout, with instrument/history on the left and the strobe gauge on the right. Updated the PWA cache to include all browser DSP/catalog/fingering modules.
 - **Validation status:** Node syntax checks and DSP/catalog/fingering regression tests are configured in web CI. They must pass, and the deployment job must complete, before this port is called validated. Real microphone accuracy, physical device routing, and visual comparison on the target phone still require hands-on browser testing.
 - **Remaining parity review:** compare actual browser and Android screenshots at the same viewport dimensions; check narrow/short screens; verify browser input selection after permission grant; validate harmonic mode and tone generator by listening; verify all visual note mappings and the D-kaval chart after the live app is exercised.
+
+
+## Final browser-port validation additions (2026-12-13)
+
+- Added `web/tests/app-smoke.test.js`: boots the browser application in a mocked browser/canvas environment, switches through all 13 instruments and all 50 presets, and verifies each selection renders its instrument SVG. The web workflow runs it with the DSP/catalog tests.
+- Runtime verification during implementation: all seven JavaScript files pass syntax compilation; catalog/temperament, 38 D-kaval fingering patterns, eight common YIN frequencies, noisy phase stability, seven independent partials, inharmonic partials, high-frequency ceiling, stabilizer behavior, and marker-density checks all passed (11/11). The browser app smoke harness rendered all 50 presets successfully, including note-driven examples for kaval, duduk, oud, piano, guitar, violin, ney, and flute.
+- The service-worker cache is advanced to v9 so existing installations fetch the current tuner code, catalog, DSP, and fingering chart.
+- **Still required before declaring the port complete:** GitHub web CI and Pages deployment must succeed; then test on the Pixel browser with microphone permission, each audio input, live pitch response, harmonic mode, Freeze, tone output, and actual portrait/landscape screenshot comparison against Android. Browser microphone permission requires a user gesture, so the web tuner presents a listen control rather than silently opening the microphone.
+
+**Do not change Android.** The entire port remains confined to `web/**`, `.github/workflows/web.yml`, and this audit document. Android Kotlin/Java, resources, Gradle files, and Android CI workflow are unchanged.
