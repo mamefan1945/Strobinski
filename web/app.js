@@ -108,8 +108,8 @@
         const targetInfo=getTarget(hz,nearest),targetHz=targetInfo.frequency,cents=1200*Math.log2(hz/targetHz);
         pitchState={...stable,hz,display:catalog.noteName(nearest),targetHz,targetNote:targetInfo.note};lastCents=cents;historyValues.push(hz);if(historyValues.length>80)historyValues.shift();
         updateStringGuidance(targetInfo,cents,hz,pitchState.display);
-        $('status').textContent=Math.abs(cents)<=Number(tolerance.value)?'IN TUNE':'ADJUST PITCH';
-      }else{pitchState=null;lastCents=null;harmonicFrequencies=Array(7).fill(null);$('status').textContent='LISTENING · NO STABLE PITCH';updateStringGuidance(null,null,null,null);}
+        $('status').textContent='CONFIDENCE '+Math.round(stable.confidence*100)+'% · '+(Math.abs(cents)<=Number(tolerance.value)?'IN TUNE':'ADJUST PITCH');
+      }else{pitchState=null;lastCents=null;harmonicFrequencies=Array(7).fill(null);$('status').textContent=active?'NO LOCK':'WAITING FOR SIGNAL';updateStringGuidance(null,null,null,null);}
     }
     drawGauge();drawHistory();
   }
