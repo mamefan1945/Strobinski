@@ -127,15 +127,13 @@
     detector.setFrequencyRange(selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);harmonicAnalyzer.maxHz=selectedInstrument.harmonicCeilingHz;
     drawGauge();
   }
-  function updateStringButtons(){ $('string-guidance').querySelectorAll('[data-string],[data-auto]').forEach(b=>b.classList.toggle('selected',b.hasAttribute('data-auto')?automatic:Number(b.dataset.string)===lockedStringIndex)); }
   function updateStringGuidance(target,cents,hz,detectedNote){
-    const note=target?.note||'—',status=!target?'WAITING FOR SIGNAL':cents===null?'WAITING':(cents>0?'+':'')+cents.toFixed(1)+'¢ · '+hz.toFixed(2)+' Hz';
+    const status=!target?'WAITING FOR SIGNAL':cents===null?'WAITING':(cents>0?'+':'')+cents.toFixed(1)+'¢ · '+hz.toFixed(2)+' Hz';
     $('instrument-guidance').textContent=selectedInstrument.guidanceLabel+' · '+selectedPreset.strings.join(' / ');
     $('instrument-visual').dataset.note=detectedNote||'';$('instrument-visual').dataset.status=status;
     $('instrument-name').textContent=selectedInstrument.name.toUpperCase();
     $('instrument-panel').classList.toggle('duduk',selectedInstrument.id==='armenian_duduk');
     renderInstrumentVisual(target,detectedNote);
-    updateStringButtons();
   }
   function renderInstrumentVisual(target,detectedNote){
     const host=$('instrument-visual'),id=selectedInstrument.id,note=detectedNote||null,midi=note?catalog.parseNote(note):null;
