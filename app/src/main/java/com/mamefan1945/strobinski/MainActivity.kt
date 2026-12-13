@@ -371,16 +371,6 @@ private fun StrobinskiApp() {
                                 cents = cents, toleranceCents = inTuneTolerance
                             )
                             Text(if (usable) "CONFIDENCE ${(estimate!!.confidence * 100).roundToInt()}%" else "NO LOCK", color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
-                            if (selectedPreset.strings.size <= 6) {
-                                Spacer(Modifier.height(6.dp))
-                                StringGuidance(
-                                    instrumentId = selectedInstrument.id, strings = selectedPreset.strings,
-                                    targetIndex = activeStringIndex, guidanceLabel = selectedInstrument.guidanceLabel,
-                                    detectedHz = measured, targetHz = tuningTargetHz, cents = cents,
-                                    automatic = lockedStringIndex == null, compact = true,
-                                    onSelect = { lockedStringIndex = it }, onAuto = { lockedStringIndex = null }
-                                )
-                            }
                             Spacer(Modifier.height(8.dp))
                             Text("STROBE MOTION IS PROPORTIONAL TO PITCH ERROR", color = Muted, fontSize = 8.sp, letterSpacing = 0.7.sp)
                         }
