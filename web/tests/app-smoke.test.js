@@ -30,6 +30,17 @@ function boot(){
  for(const file of ['instruments.js','dsp.js','fingerings.js','tunings.js','custom-instruments.js','app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context,{filename:file});
  return {window,elements,localStorage};
 }
+test('web entrypoint loads all tuner dependencies before app startup',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+ const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
+ const required=['instruments.js','dsp.js','fingerings.js','tunings.js','custom-instruments.js'];
+ const positions=required.map(file=>html.indexOf('./'+file));
+ assert.ok(positions.every(x=>x>=0),'index.html must load every tuner dependency');
+ assert.ok(positions.every((x,i)=>i===0||x>positions[i-1]),'dependencies must load in order');
+ assert.ok(html.indexOf('./app.js')>positions[positions.length-1],'app.js must load after dependencies');
+ for(const file of required)assert.ok(sw.includes('./'+file),'service worker must precache '+file);
+});
+
 test('browser tuner boots and renders every Android instrument preset',()=>{
  const {window,elements}=boot(),catalog=window.StrobinskiCatalog;
  assert.equal(elements.instrument.options.length,13);
