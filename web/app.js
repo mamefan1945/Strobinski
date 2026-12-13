@@ -35,10 +35,10 @@
     const extent=face*.86,band=extent/7;
     ctx.save();ctx.beginPath();ctx.rect(cx-face,cy-face*1.01,face*2,face*1.01);ctx.clip();
     for(let ring=0;ring<6;ring++){
-      const radius=extent-(ring+.5)*band,phase=phases[ring]*Math.PI,step=TAU/counts[ring];
+      const radius=extent-(ring+.5)*band,phase=phases[ring]*TAU,step=TAU/counts[ring];
       for(let j=0;j<counts[ring];j++){ctx.beginPath();ctx.arc(cx,cy,radius,-Math.PI/2+j*step+phase,-Math.PI/2+(j+1)*step+phase);ctx.strokeStyle=j%2===0?'#f5f7fa':'#050608';ctx.globalAlpha=pitchState?.confidence>=.55?1:.78;ctx.lineWidth=band;ctx.lineCap='butt';ctx.stroke();}
     }
-    const step=TAU/4,phase=phases[6]*Math.PI;
+    const step=TAU/4,phase=phases[6]*TAU;
     for(let j=0;j<4;j++){ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,band,-Math.PI/2+j*step+phase,-Math.PI/2+(j+1)*step+phase);ctx.closePath();ctx.fillStyle=j%2===0?'#f5f7fa':'#050608';ctx.globalAlpha=pitchState?.confidence>=.55?1:.78;ctx.fill();}
     ctx.restore();ctx.globalAlpha=1;
     const tickOuter=face*.97;
