@@ -10,6 +10,6 @@
  ["A5","High-mid","CCCCCCCC"],["A#5","High-mid","CCCCCC HC"],["B5","High-mid","CCCCCCOC"],["C6","High-mid","CCCCCOOC"],["C#6","High-mid","CCCCOOOC"],["D6","High-mid","CCCOOOSC"],["D#6","High-mid","CCOOOOSC"],["E6","High-mid","COOOOOSC"],["F6","High-mid","OSOOOOSC"],["F#6","High-mid","COOOOOSO"],
  ["F#6","High","CCCCOOCC"],["G6","High","CCCOOOCC"],["G#6","High","CCOOO OCC"],["A6","High","COOOOOCC"],["A#6","High","COCCOOCC"],["B6","High","OCCOOOCC"],["C7","High","CCCCCCOC"],["C#7","High","CCOCCOOC"]
  ];
- const entries=rows.map(([note,register,raw])=>({note,register,holes:raw.replace(/\\s/g,"")})).map(x=>{if(x.holes.length!==8||!/^[OHCS]{7}[OHC]$/.test(x.holes))throw Error("Invalid D-kaval fingering "+x.note+" "+x.register+" "+x.holes);return x;});
+ const entries=rows.map(([note,register,raw])=>({note,register,holes:raw.split(" ").join("")})).map(x=>{if(x.holes.length!==8||!/^[OHCS]{7}[OHC]$/.test(x.holes))throw Error("Invalid D-kaval fingering "+x.note+" "+x.register+" "+x.holes);return x;});
  window.StrobinskiFingerings={dKaval:entries,find(note){return entries.filter(x=>x.note===String(note).replace("♯","#").replace("♭","b"));}};
 })();
