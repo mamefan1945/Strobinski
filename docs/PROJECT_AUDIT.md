@@ -251,5 +251,6 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 ## Browser gauge parity correction (2026-12-13)
 
 - Replaced the browser's three full circular CSS rings and separate readout layout with a canvas rendering modeled on Android's seven-zone gauge: four-sector center, six annuli (256 through 8 sectors), upper-half strobe mask, calibration ticks, cents meter, lower dial readout, and brushed-brass machined bezel.
-- Corrected phase motion to use the same frequency-error-in-hertz integration and 360-degree phase scale as Android. When no stable pitch is detected, the browser dial uses the Android-style fast asynchronous idle animation; when a stable pitch is present, motion is proportional to measured frequency error and settles at the target.
-- Browser and Android DSP/catalog parity is still incomplete; this change addresses the specific dial appearance and strobe-motion mismatch only.
+- Follow-up browser parity fix: normal mode now drives all seven zones from the same phase channel, matching Android's normal-mode behavior. Idle motion is synchronized across zones (the asynchronous idle pattern is used only in Android harmonic mode, which the browser UI does not expose). Negative phase wrapping is normalized to the same 0–2 range as Kotlin.
+- Fixed a browser animation lifecycle defect that started additional requestAnimationFrame loops when starting/stopping microphone capture. The render loop now starts once and continues through microphone state changes.
+- Browser and Android DSP/catalog parity is still incomplete; these fixes address normal-mode strobe phase behavior and the animation lifecycle, not full application parity.
