@@ -254,3 +254,16 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 - Follow-up browser parity fix: normal mode now drives all seven zones from the same phase channel, matching Android's normal-mode behavior. Idle motion is synchronized across zones (the asynchronous idle pattern is used only in Android harmonic mode, which the browser UI does not expose). Negative phase wrapping is normalized to the same 0–2 range as Kotlin.
 - Fixed a browser animation lifecycle defect that started additional requestAnimationFrame loops when starting/stopping microphone capture. The render loop now starts once and continues through microphone state changes.
 - Browser and Android DSP/catalog parity is still incomplete; these fixes address normal-mode strobe phase behavior and the animation lifecycle, not full application parity.
+
+
+## Browser port parity work (2026-12-13)
+
+- Added `web/instruments.js`, a browser-side data mirror of Android `InstrumentCatalog` and `TuningTemperament`: all 13 instruments, all currently defined presets, their fundamental/harmonic ranges, and the three temperament offset tables. Preset order and note spellings follow the Android catalog.
+- Added `web/dsp.js`, a browser implementation of Android's YIN CMND estimator, three-sample pitch stabilizer with 700 ms dropout hold and octave-spike rejection, and seven independently measured spectral partials.
+- Integrated the catalog and DSP into the browser tuner: dynamic instrument/preset selectors, nearest-string/reference-note targeting, temperament-aware target frequency, frequency-range changes, sensitivity threshold, and harmonic tracking. Browser capture requests 48 kHz and uses the Android 4:1 box-average reduction for YIN analysis.
+- Added browser settings equivalents for sensitivity, in-tune tolerance, stripe density, strobe damping, temperament, and microphone input selection, with local persistence for tuner preferences.
+- Added a browser tone generator with frequency adjustment, A4/A3/A5/C4/E4 presets, sine/square/triangle/sawtooth Fourier synthesis, harmonic-count control, and output-level control.
+- Added Node regression tests for common pitch frequencies, silence/range rejection, pitch stabilizer dropout/octave handling, seven independent partials, instrument count/presets, piano 88-key range, and temperament anchoring. The web workflow runs these tests in addition to syntax checks.
+- Service-worker cache advanced to v4 and now precaches the catalog and DSP modules.
+- **Not complete:** the web app is not yet feature-equivalent to Android. Instrument-specific illustrations (including duduk geometry, oud peg mapping, piano key tracking, string/fret visuals, and the fully verified D-kaval fingering chart), complete Settings presentation, tone-generator self-test, input-device lifecycle behavior, visual parity, and real browser microphone/audio validation remain to be implemented or tested. Do not describe the browser port as complete until these are finished.
+- **Isolation constraint:** all application changes for this port are restricted to `web/**`, with CI changes restricted to `.github/workflows/web.yml`. Android source, resources, Gradle configuration, and Android workflow are read-only and must remain unchanged.
