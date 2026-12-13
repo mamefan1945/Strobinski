@@ -41,10 +41,30 @@ test('browser tuner boots and renders every Android instrument preset',()=>{
    elements.preset.listeners.change({target:{value:preset.id}});
    assert.equal(elements.preset.value,preset.id);
    const visual=elements['instrument-visual'].innerHTML;
-   if(['guitar','bass_guitar','mandolin','banjo'].includes(instrument.id))assert.match(visual,/class="string-rows"/,instrument.id+'/'+preset.id+' string rows');
+   if(['guitar','bass_guitar','mandolin','banjo'].includes(instrument.id)){
+    assert.match(visual,/<svg /,instrument.id+'/'+preset.id+' fretboard svg');
+    assert.match(visual,/<rect x="48" y="5"/,instrument.id+'/'+preset.id+' headstock');
+    assert.match(visual,/stroke="#e2c58e" stroke-width="5"/,instrument.id+'/'+preset.id+' nut');
+    assert.equal((visual.match(/stroke-width="2"/g)||[]).length>=5,true,instrument.id+'/'+preset.id+' fret wires');
+   }
    else assert.match(visual,/<svg /,instrument.id+'/'+preset.id+' visual');
    rendered++;
   }
  }
  assert.equal(rendered,catalog.instruments.reduce((n,x)=>n+x.presets.length,0));
+});
+
+test('fretboard model matches Android open-string and fretted-note behavior',()=>{
+ const catalog=boot().window.StrobinskiCatalog;
+ const guitar=catalog.instrument('guitar').presets[0].strings;
+ const open=catalog.fretboardModel(guitar,64,4);
+ assert.deepEqual(Array.from(open,x=>x.n),['E4','B3','G3','D3','A2','E2']);
+ assert.equal(open.find(x=>x.i===4).open,true);
+ assert.equal(open.find(x=>x.i===4).fret,0);
+ const fretted=catalog.fretboardModel(guitar,65,null);
+ assert.equal(fretted.find(x=>x.n==='E4').fret,1);
+ assert.equal(fretted.find(x=>x.n==='B3').fret,6===0?0:null);
+ assert.equal(fretted.find(x=>x.n==='A2').fret,5);
+ assert.equal(fretted.find(x=>x.n==='E2').fret,null);
+ assert.equal(fretted.every(x=>!x.open),true);
 });
