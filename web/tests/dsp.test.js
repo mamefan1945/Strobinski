@@ -44,3 +44,19 @@ test('YIN remains stable with DC offset, low amplitude, noise and phase changes'
   assert.ok(Math.abs(p.frequencyHz/hz-1)<.0025,hz+'Hz relative error '+p.frequencyHz);
  }
 });
+
+test('harmonic analyzer preserves inharmonic partial frequencies',()=>{
+ const rate=12000,n=4096,f=[110,220,331.5],amp=[.8,.45,.3];
+ const samples=Float32Array.from({length:n},(_,i)=>f.reduce((v,h,k)=>v+amp[k]*Math.sin(2*Math.PI*h*i/rate),0));
+ const measured=new HarmonicAnalyzer(rate).estimate(samples,110);
+ f.forEach((hz,i)=>{assert.ok(measured[i]);assert.ok(Math.abs(measured[i]-hz)<1.2);});
+ assert.ok(Math.abs(measured[2]-measured[0]*3)>.5);
+});
+test('harmonic analyzer honors its ceiling above 6 kHz',()=>{
+ const rate=48000,n=8192,base=2400;
+ const samples=Float32Array.from({length:n},(_,i)=>.8*Math.sin(2*Math.PI*base*i/rate)+.45*Math.sin(4*Math.PI*base*i/rate)+.3*Math.sin(6*Math.PI*base*i/rate));
+ const full=new HarmonicAnalyzer(rate,12000).estimate(samples,base);
+ assert.ok(full[2]);assert.ok(Math.abs(full[2]-7200)<8);
+ const limited=new HarmonicAnalyzer(rate,6000).estimate(samples,base);
+ assert.equal(limited[2],null);
+});
