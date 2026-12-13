@@ -81,3 +81,23 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify deployed build is publicly served
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_BUILD: ${{ github.run_number }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+          VERIFY_NONCE: ${{ github.run_id }}
+        run: |
+          expected_short="${EXPECTED_COMMIT:0:7}"
+          for attempt in $(seq 1 18); do
+            url="${PAGE_URL}build-info.js?verify=${VERIFY_NONCE}-${attempt}"
+            body="$(curl --fail --silent --show-error --location --header 'Cache-Control: no-cache' "$url" || true)"
+            if grep -Fq "number: \"${EXPECTED_BUILD}\"" <<< "$body" && grep -Fq "commit: \"${expected_short}\"" <<< "$body"; then
+              echo "Verified public Pages response: build ${EXPECTED_BUILD}, commit ${expected_short}"
+              exit 0
+            fi
+            echo "Waiting for Pages/CDN to serve build ${EXPECTED_BUILD}; attempt ${attempt}/18"
+            sleep 10
+          done
+          echo "::error::GitHub Pages did not serve the expected build after 180 seconds."
+          exit 1
