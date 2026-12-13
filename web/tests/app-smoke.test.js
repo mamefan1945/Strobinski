@@ -157,8 +157,9 @@ test('custom wind instrument displays its defined hole count and stores fingerin
  elements['custom-instrument-kind'].value='wind';
  elements['custom-instrument-kind'].listeners.change();
  elements['custom-instrument-hole-count'].value='10';
- elements['custom-instrument-patterns'].value='C4: CCCCCCOOHH\\nD4: CCCCCOOHHH';
+ elements['custom-instrument-patterns'].value='C4: CCCCCCOOHH\nD4: CCCCCOOHHH';
  elements['custom-instrument-save'].listeners.click();
+ assert.equal(elements['custom-instrument-error'].textContent,'');
  const visual=elements['instrument-visual'].innerHTML;
  assert.match(visual,/TEN-HOLE FLUTE · 10 HOLES/);
  assert.equal((visual.match(/<circle /g)||[]).length,10);
