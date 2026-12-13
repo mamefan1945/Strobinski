@@ -147,3 +147,16 @@ footer{display:none}
 /* Fretted instrument neck mirrors the Android canvas drawing. */
 .instrument-panel .instrument-svg{display:block;width:100%;height:84px;max-height:84px;overflow:visible;flex:1;min-height:0}
 .instrument-panel .visual-title{flex:0 0 12px}
+
+/* Superscript information controls beside setting labels. */
+.settings-panel label,.tone-panel label{align-items:center;gap:6px}
+.setting-label-text{min-width:0}
+.setting-info{display:inline-flex;align-items:center;justify-content:center;flex:0 0 13px;width:13px;height:13px;min-width:13px;padding:0;margin:0 0 4px 1px;border:1px solid #8b9aa8;border-radius:50%;background:transparent;color:#aebbc7;font:700 9px/1 system-ui,sans-serif;vertical-align:super;cursor:pointer}
+.setting-info:focus-visible{outline:2px solid #5be7d0;outline-offset:2px}
+.setting-info:active{background:#203a42;color:#5be7d0}
+.settings-panel label output,.tone-panel label output{margin-left:auto;white-space:nowrap}
+.setting-help-dialog{width:min( min( calc(100vw - 40px), 380px));padding:18px 18px 16px;border:1px solid #52606d;border-radius:14px;background:#111821;color:#e7edf2;box-shadow:0 18px 55px #000c}
+.setting-help-dialog::backdrop{background:#02060bcc;backdrop-filter:blur(2px)}
+.setting-help-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;color:#5be7d0;font-size:13px;letter-spacing:1px}
+.setting-help-heading .text-button{font-size:10px;padding:6px 9px}
+.setting-help-dialog p{margin:14px 0 2px;color:#d5dce2;font-size:14px;line-height:1.55}
