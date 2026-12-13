@@ -222,8 +222,8 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 
 - Added optional JVM test `RecordedPitchCorpusTest` that reads local WAV recordings and sends them through the production `YinPitchDetector` with the same 48 kHz mono input normalization, 4:1 box-average decimation, 12 kHz analysis rate, 2,048-sample windows, and 1,024-sample hop geometry as `AudioPitchEngine`.
 - Added `tools/pitch-reference/README.md` and `manifest.csv` with five identified Freesound recordings: two duduk performances (CC BY 4.0), two Macedonian/Balkan kaval performances (CC0), and one Turkish oud performance (CC BY 4.0).
-- Recordings are deliberately not committed or bundled into the APK. Freesound requires account login for original WAV downloads; users download originals into local `samples/duduk`, `samples/kaval`, and `samples/oud` folders.
+- Four original WAV recordings are checked into `tools/pitch-reference/samples` (two duduk, one kaval, one oud); the fifth suggested Balkan kaval recording remains optional. These are test data only and are not bundled into the APK. The Android CI workflow supplies `STROBINSKI_PITCH_CORPUS` so the corpus test runs on every normal CI test invocation.
 - The test reports active-window coverage, usable-detection coverage, median frequency, and 95th-percentile within-recording pitch spread. Because these are melodic performances without independently measured per-window ground truth, the result is a real-world robustness/smoke test, not cents-accuracy certification.
-- The test skips when `STROBINSKI_PITCH_CORPUS` is unset, keeping ordinary CI self-contained. No Android runtime dependency or app asset was added.
-- **Not yet executed against the recordings:** the audio files must first be downloaded locally. CI compilation of the optional test still needs to be verified.
+- The test still skips when `STROBINSKI_PITCH_CORPUS` is unset, but Android CI now sets it to the checked-in sample directory, making the real-recording test part of the normal workflow. No Android runtime dependency or app asset was added.
+- **CI execution pending:** the workflow has now been configured to execute the corpus test against the four checked-in recordings; inspect the next Actions run for compilation and detector results.
 
