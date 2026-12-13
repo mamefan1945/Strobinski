@@ -1,4 +1,4 @@
-const CACHE='strobinski-v14';
+const CACHE='strobinski-v15';
 const FILES=['./','./index.html','./style.css','./app.js','./dsp.js','./instruments.js','./fingerings.js','./manifest.webmanifest','./build-info.js'];
 
 self.addEventListener('install',event=>event.waitUntil((async()=>{
