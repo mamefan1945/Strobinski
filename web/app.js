@@ -87,7 +87,8 @@
       detector.setFrequencyRange(selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);
       detector.setThreshold(.10+(Number($('sensitivity').value)/100)*.14);
       const candidate=detector.estimate(decimated),stable=stabilizer.update(candidate,now);
-      harmonicFrequencies=harmonicAnalyzer.estimate(buffer,stable?.frequencyHz||0);
+      if(candidate?.isUsable&&stable)harmonicFrequencies=harmonicAnalyzer.estimate(buffer,candidate.frequencyHz);
+      else if(!stable)harmonicFrequencies=Array(7).fill(null);
       if(stable){
         const hz=stable.frequencyHz,midi=69+12*Math.log2(hz/Number(a4.value)),nearest=Math.round(midi);
         const targetInfo=getTarget(hz,nearest),targetHz=targetInfo.frequency,cents=1200*Math.log2(hz/targetHz);
