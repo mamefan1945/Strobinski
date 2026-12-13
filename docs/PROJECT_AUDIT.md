@@ -236,3 +236,13 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 - Event boundaries use silence/detection gaps or a pitch jump greater than 75 cents. This tolerates ordinary vibrato but remains heuristic: wide vibrato may split a note, adjacent close notes may merge, and durations include analysis-window timing. It is not note-annotated ground truth.
 - Replaced Java Sound WAV decoding with a test-local RIFF/WAVE 16-bit PCM mono/stereo reader. Android's unit-test compile classpath does not expose `javax.sound.sampled`; the previous corpus test failed to compile before executing.
 - GitHub Actions run #287 exposed that compile failure. The revised test must be validated by the next CI run; do not mark the real-recording corpus as passing until that run completes.
+
+
+## Web tuner foundation (2026-12-13)
+
+- Added a separate `web/` browser tuner without changing the Android application module or its DSP implementation.
+- Initial browser client includes Web Audio microphone capture, a JavaScript YIN estimator, chromatic note/frequency/cents display, adjustable A4 and in-tune tolerance, and a three-band strobe gauge.
+- Added a PWA manifest and service worker for an offline-capable shell.
+- Added `.github/workflows/web.yml` to syntax-check JavaScript, verify required assets, and deploy the `web/` directory to GitHub Pages on qualifying pushes to `main`.
+- **Known limitation:** the web DSP is currently a separate JavaScript implementation. It does not yet share Kotlin DSP, instrument catalog, tuning presets, temperaments, harmonic analyzer, or instrument visuals with Android. Browser audio capture and tuning accuracy require separate validation against the recorded corpus and real instruments. The first version supports equal temperament and a 40–1000 Hz pitch range.
+- **Deployment prerequisite:** repository Settings → Pages → Build and deployment → Source must be set to GitHub Actions. The workflow cannot change repository Pages settings itself.
