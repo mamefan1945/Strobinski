@@ -153,7 +153,10 @@ class AudioPitchEngine(
         } catch (t: Throwable) {
             if (running.get()) {
                 val message = t.message ?: "Audio capture failed."
-                mainHandler.post { if (running.get()) onError(message) }
+                // The capture loop clears running in finally before this main-thread
+                // callback is normally dispatched. Do not re-check running here:
+                // that suppressed every real startup/read error.
+                mainHandler.post { onError(message) }
             }
         } finally {
             running.set(false)
