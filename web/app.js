@@ -17,6 +17,40 @@
   const canvas=$('gauge'),ctx=canvas.getContext('2d');
   const historyCanvas=$('history'),historyCtx=historyCanvas.getContext('2d');
   const settingsPanel=$('settings-panel'),settingsToggle=$('settings-toggle');
+  const settingHelp={
+    instrument:['Instrument','Select the instrument you are tuning. Strobinski uses its pitch range and instrument-specific guidance to interpret the sound.'],
+    preset:['Tuning preset','Choose the tuning for this instrument. The displayed open-string targets and string guidance update to match this preset.'],
+    a4:['Reference pitch','Sets the tuning reference for A4. The standard is 440 Hz; changing it shifts every note target by the same reference adjustment.'],
+    tolerance:['In-tune window','Sets how close the measured pitch must be to its target, in cents, to count as in tune. A smaller window is stricter; a larger window is more forgiving.'],
+    sensitivity:['Sensitivity','Adjusts how readily the pitch detector accepts quieter or weaker signals. Increase it for a quiet instrument; reduce it if background noise causes unstable readings.'],
+    density:['Stripe density','Changes the number of moving markers in each of the seven strobe zones. Higher density gives a finer visual pattern; lower density makes the marks more widely spaced.'],
+    damping:['Strobe damping','Controls smoothing of strobe movement. More damping steadies the display but makes it respond more slowly; less damping responds faster but may look more lively.'],
+    temperament:['Temperament','Chooses how note targets are spaced. Equal temperament uses evenly spaced semitones; Just intonation and Pythagorean use their respective C-based interval ratios.'],
+    'input-device':['Microphone input','Select which microphone or audio input the tuner listens to. System default lets the browser choose. Changing the input restarts listening when the tuner is active.'],
+    'tone-frequency-text':['Tone frequency','Enter the exact frequency, in hertz, for the built-in reference tone. The value is limited to the generator’s supported range.'],
+    'tone-frequency':['Frequency adjust','Fine-adjust the generated tone across its full frequency range. The note name and numeric frequency update together.'],
+    'tone-waveform':['Waveform','Choose the tone’s basic shape. Sine is the cleanest reference; square, triangle, and sawtooth add different harmonic content.'],
+    'tone-harmonics':['Harmonic content','Sets how many harmonics are included in the generated tone. This changes its timbre, not its fundamental frequency.'],
+    'tone-volume':['Output level','Sets the generated tone’s output level. Start low, especially when using headphones or external speakers.']
+  };
+  const helpDialog=$('setting-help-dialog'),helpTitle=$('setting-help-title'),helpBody=$('setting-help-body');
+  document.querySelectorAll('#settings-panel label, #tone-panel label').forEach(label=>{
+    const key=label.htmlFor,help=settingHelp[key];
+    if(!help||label.querySelector('.setting-info'))return;
+    const textNode=Array.from(label.childNodes).find(node=>node.nodeType===3&&node.textContent.trim());
+    if(textNode){const span=document.createElement('span');span.className='setting-label-text';span.textContent=textNode.textContent.trim();label.replaceChild(span,textNode);}
+    const info=document.createElement('button');info.type='button';info.className='setting-info';info.textContent='i';
+    info.setAttribute('aria-label','Explain '+help[0]);info.title='About '+help[0];
+    const output=label.querySelector('output');
+    if(output)label.insertBefore(info,output);else label.append(info);
+    info.addEventListener('click',event=>{
+      event.preventDefault();event.stopPropagation();
+      helpTitle.textContent=help[0];helpBody.textContent=help[1];helpDialog.showModal();
+    });
+  });
+  $('setting-help-close').addEventListener('click',()=>helpDialog.close());
+  helpDialog.addEventListener('click',event=>{if(event.target===helpDialog)helpDialog.close();});
+  window.StrobinskiSettingHelp=Object.freeze(settingHelp);
   let frozen=false,harmonicMode=localStorage.getItem('harmonic_mode')==='true',historyValues=[],harmonicFrequencies=Array(7).fill(null),wakeLock=null;
   const a4=$('a4'),tolerance=$('tolerance'),start=$('start');
   let audioContext,analyser,source,stream,active=false,raf=0,lastAnalysis=0,lastFrame=0;
