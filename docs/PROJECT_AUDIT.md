@@ -198,3 +198,9 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 ## Gauge lens visibility adjustment (2026-12-13)
 
 - Increased the glass effect's visibility with a defined softbox reflection in the upper-left quadrant and a brighter curved edge highlight. The first pass was too subtle to read clearly on-device.
+
+
+## Brushed-brass gauge bezel (2026-12-13)
+
+- Replaced the flat beige/gray bezel strokes with a warm multi-tone brass sweep gradient, subtle radial brushed grain, a dark outer bevel, and a bright inner machined lip.
+- The finish is drawn as part of the gauge canvas and scales with the dial.
