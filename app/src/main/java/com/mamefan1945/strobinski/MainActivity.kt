@@ -150,6 +150,12 @@ private fun StrobinskiApp() {
         preferences.edit().putBoolean("harmonic_mode", harmonicMode).apply()
     }
 
+    // Apply the saved sensitivity as soon as the engine is created, not only
+    // after the user moves the slider in Settings.
+    androidx.compose.runtime.LaunchedEffect(sensitivity) {
+        engine.setSensitivity(sensitivity)
+    }
+
     androidx.compose.runtime.LaunchedEffect(selectedInstrumentId, selectedPresetId, referenceHz, temperament, sensitivity, inTuneTolerance, stripeDensity, strobeDamping) {
         preferences.edit()
             .putString("instrument_id", selectedInstrumentId)
