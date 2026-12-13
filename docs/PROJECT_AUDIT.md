@@ -309,3 +309,9 @@ The web CI run and Pages deployment are still the release gate. Actual microphon
 - **Fretted-string order:** web guitar, bass, mandolin, and banjo visuals now sort strings by descending MIDI pitch, matching Android: highest-pitched string at the top and lowest at the bottom. Catalog indices remain unchanged so fret positions and active highlighting still reference the correct tuning string.
 - **Detected-string highlighting:** removed a fallback that attempted to infer a string from the note in the visual renderer. It referenced the block-scoped string list before initialization (a temporal-dead-zone error), which could abort rendering. The web visual now uses the selected tuning-target index supplied by the pitch-matching logic, matching Android's behavior; notes that do not match a tuning string do not falsely highlight one.
 - Web-only change; Android source and Android build configuration were not modified.
+
+
+### Follow-up correction (2026-12-13)
+
+- Guitar presets in the web catalog are explicitly stored low-to-high (E2 through E4). The guitar renderer now reverses that source order directly, guaranteeing E4 at the top and E2 at the bottom.
+- Active-string highlighting now independently resolves the detected note against the selected preset's tuning strings by catalog index when the pitch matcher does not provide an index. This avoids depending on display order and avoids the previous renderer initialization-order failure.
