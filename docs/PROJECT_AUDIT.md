@@ -290,3 +290,15 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 - **Still required before declaring the port complete:** GitHub web CI and Pages deployment must succeed; then test on the Pixel browser with microphone permission, each audio input, live pitch response, harmonic mode, Freeze, tone output, and actual portrait/landscape screenshot comparison against Android. Browser microphone permission requires a user gesture, so the web tuner presents a listen control rather than silently opening the microphone.
 
 **Do not change Android.** The entire port remains confined to `web/**`, `.github/workflows/web.yml`, and this audit document. Android Kotlin/Java, resources, Gradle files, and Android CI workflow are unchanged.
+
+
+## Browser integration hardening (2026-12-13)
+
+- Added low-latency mono capture preferences (48 kHz ideal, 1 channel, interactive AudioContext), with actual sample-rate-aware YIN and harmonic analysis if the browser negotiates another rate.
+- Microphone device enumeration failures are now non-fatal; capture errors release the screen wake lock and audio resources. The wake lock is reacquired after the browser tab becomes visible again when supported.
+- Tone-generator shutdown is serialized before microphone restart. Opening it from Settings returns to Settings when closed; opening it from the tuner returns to the tuner.
+- Refined instrument visuals against Android source: fretted instruments sort strings high-to-low while orchestral strings retain catalog order; non-fretted note markers, duduk body/reed proportions, and the D-kaval chart's single/ambiguous register layouts, labels, hole spacing, half holes, and support hatching follow the Android implementation.
+- A runtime smoke pass after these changes successfully booted the web application, rendered all 50 instrument/preset combinations, and rendered eight note-driven instrument cases. The JavaScript source and all three test files passed syntax compilation.
+- Service-worker cache advanced to v10 to force existing browser installs onto this code.
+
+The web CI run and Pages deployment are still the release gate. Actual microphone routing, acoustic pitch accuracy on the Pixel, tone output, and final side-by-side Android/browser visual comparison remain device tests, not claims made by the static regression suite.
