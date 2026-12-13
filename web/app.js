@@ -1,5 +1,12 @@
 (() => {
   const $ = id => document.getElementById(id);
+  const buildInfo = $('build-info');
+  if (buildInfo) {
+    const build = window.STROBINSKI_BUILD;
+    buildInfo.textContent = build
+      ? `BUILD ${build.number}.${build.attempt} · ${build.datetime} UTC · ${build.commit}`
+      : 'BUILD DEV · LOCAL';
+  }
     const catalog=window.StrobinskiCatalog,dsp=window.StrobinskiDSP,fingerings=window.StrobinskiFingerings;
   const instrumentSelect=$('instrument'),presetSelect=$('preset'),temperament=$('temperament');
   let selectedInstrument=catalog.instrument(localStorage.getItem('instrument')||catalog.instruments[0].id);
