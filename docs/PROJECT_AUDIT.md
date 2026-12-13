@@ -87,3 +87,9 @@ Before recommending an enhancement, compare it with the Implemented and Defects 
 - Replaced the cropped source-chart image in the compact D-kaval instrument visual with the approved dot-only arrangement: seven front-hole dots in a vertical line and a same-size thumb dot above-left.
 - The visual reads hole positions and fill states from the existing Zhivko Vasilev PDF reference already used by the app. Display semantics: white=open, grey=half-covered, black=covered.
 - The kaval body and fipple are not drawn. The reference PDF remains the source of fingering data; if its download or marker extraction fails, the visual reports that state rather than inventing a fingering.
+
+
+## Kaval fingering display correction (2026-12-13)
+
+- Fixed sharp/flat Unicode normalization before matching the detected note to the D-kaval chart's note list.
+- Reworked vertical-hole alignment detection to cluster marker centers with a tolerance for PDF rasterization/antialiasing; the prior exact-coordinate grouping could reject all eight markers and display no fingering.
