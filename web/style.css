@@ -107,3 +107,6 @@ footer{display:none}
 .mode-button[data-mode="harmonic"] i{background:#42f58d;box-shadow:0 0 8px #42f58d88}
 
 .preset-notes{color:#8493a5;font:10px/1.7 ui-monospace,monospace;overflow-wrap:anywhere;max-height:130px;overflow:auto;margin:4px 0 12px}
+
+#settings-panel .settings-heading{font-size:18px;letter-spacing:1.5px}
+#settings-panel .settings-heading button{font-size:10px;letter-spacing:.5px}
