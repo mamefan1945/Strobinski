@@ -7,7 +7,7 @@ test('custom tunings validate note names and support one to twelve strings',()=>
  const valid=window.StrobinskiTunings.validNotes;
  assert.deepEqual(valid('E2, A2 D3 G3 B3 E4'),['E2','A2','D3','G3','B3','E4']);
  assert.deepEqual(valid('C♯3 F♭3'),['C#3','Fb3']);
- assert.equal(valid(''),null);assert.equal(valid('H2'),null);assert.equal(valid('E2 '.repeat(13)),null);
+ assert.equal(valid(''),null);assert.equal(valid('H2'),null);assert.equal(valid('C10'),null);assert.equal(valid('C-2'),null);assert.equal(valid('E2 '.repeat(13)),null);
 });
 test('custom tunings are saved per instrument, editable, and deletable',()=>{
  const store=window.StrobinskiTunings.createStore(memoryStorage());
