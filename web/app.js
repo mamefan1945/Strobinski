@@ -115,7 +115,7 @@
   }
   function updateStringGuidance(target,cents,hz,detectedNote){
     const status=!target?'WAITING FOR SIGNAL':cents===null?'WAITING':(cents>0?'+':'')+cents.toFixed(1)+'¢ · '+hz.toFixed(2)+' Hz';
-    $('instrument-guidance').textContent=selectedInstrument.guidanceLabel+' · '+selectedPreset.strings.join(' / ');
+    $('instrument-guidance').textContent=selectedInstrument.guidanceLabel+' · '+(selectedPreset.strings.length>8?selectedPreset.name:selectedPreset.strings.join(' / '));
     $('instrument-visual').dataset.note=detectedNote||'';$('instrument-visual').dataset.status=status;
     $('instrument-name').textContent=selectedInstrument.name.toUpperCase();
     $('instrument-panel').classList.toggle('duduk',selectedInstrument.id==='armenian_duduk');
