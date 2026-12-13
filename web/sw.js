@@ -1,4 +1,4 @@
-const CACHE='strobinski-web-v5';
+const CACHE='strobinski-web-v6';
 const FILES=['./','./index.html','./style.css','./app.js','./dsp.js','./instruments.js','./fingerings.js','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key))))));
