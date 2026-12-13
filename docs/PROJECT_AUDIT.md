@@ -315,3 +315,12 @@ The web CI run and Pages deployment are still the release gate. Actual microphon
 
 - Guitar presets in the web catalog are explicitly stored low-to-high (E2 through E4). The guitar renderer now reverses that source order directly, guaranteeing E4 at the top and E2 at the bottom.
 - Active-string highlighting resolves the detected pitch to a playable string independently of display order. The renderer prefers the nearest string at or below the detected pitch (up to two octaves of fret distance), so fretted notes highlight their source string instead of requiring a near-open-string match. The original catalog index is retained when mapping to the reversed display order.
+
+
+## Web fretboard parity correction (2026-12-13)
+
+- Restored the browser fretboard for guitar, bass guitar, mandolin, and banjo using the Android neck geometry: wooden headstock/neck, distinct nut, five fret wires, and pitch-ordered strings.
+- Matched Android note behavior: only a measured open-string match highlights that string; the detected note is independently marked with a colored dot at each playable matching fret position (frets 0–5).
+- Fixed the browser catalog's octave parser, which had an over-escaped digit expression and therefore failed to parse note names into MIDI pitches. This was preventing fretboard note placement.
+- Added regression coverage for neck geometry, string ordering, open-string selection, and fretted-note positions. Web CI and public Pages deployment passed in build #143.
+- Android source and build configuration were not changed.
