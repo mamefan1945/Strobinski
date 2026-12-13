@@ -12,7 +12,7 @@
 <body>
   <main class="app">
     <header class="topbar">
-      <div class="brand"><h1>STROBINSKI</h1><p>PRECISION STROBE TUNER</p></div>
+      <div class="brand"><h1>STROBINSKI</h1><p>PRECISION STROBE TUNER</p><small id="build-info" class="build-info">BUILD — · — UTC</small></div>
       <div class="top-actions">
         <output id="a4-header">A4&nbsp; 440 Hz</output>
         <button id="settings-toggle" class="icon-button" aria-label="Settings" title="Settings">⚙</button>
@@ -71,6 +71,7 @@
       <div class="tone-self-test"><strong>INTERNAL PITCH-ENGINE SELF-TEST</strong><p>Analyzes known digital signals directly, bypassing speaker and microphone.</p><button id="tone-self-test">RUN SELF-TEST</button><output id="tone-self-test-result"></output></div></section>
     <footer>Audio is processed locally in this browser. No recording is uploaded.</footer>
   </main>
+  <script src="./build-info.js"></script>
   <script src="./instruments.js"></script>
   <script src="./dsp.js"></script>
   <script src="./fingerings.js"></script>
