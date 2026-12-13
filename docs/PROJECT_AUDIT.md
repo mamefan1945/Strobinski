@@ -343,3 +343,14 @@ The web CI run and Pages deployment are still the release gate. Actual microphon
 - Wind-instrument fingering charts and note-reference visuals remain instrument-owned and unchanged; custom string tunings are not offered for instruments without strings.
 - Added unit and browser-smoke tests for local persistence, editing/deletion, validation, selector integration, and preservation of the fretboard.
 - **Web-only:** no Android source, resources, Gradle files, or Android workflows changed. Release remains gated on the web CI and public Pages build verification.
+
+
+## Browser custom instrument profiles (2026-12-13)
+
+- Added a browser-only Custom Instrument editor. Profiles can be named, saved, edited, selected, and deleted; data persists in local storage on the device.
+- String instruments accept 1–12 open strings, each with its own note. A fretted option controls whether the visual shows a neck, nut, five fret wires, and detected-note fret markers. Custom tunings remain separately editable for each custom string profile.
+- Wind instruments accept 0–24 finger holes and user-entered note/fingering pairs. Each line uses `NOTE: STATES`, with exactly one state per hole: O=open, C=covered, H=half-covered. The pitch target list is drawn from the entered note patterns; the visual displays the matching hole states.
+- Custom wind visuals use the configured hole count and display the stored open/covered/half-covered pattern for the detected note. They do not claim to calculate acoustically correct fingerings from hole geometry; users define the note-to-fingering mapping themselves.
+- Custom profiles use a broad generic pitch range. This is a configurable software range, not a calibrated physical model of the instrument.
+- Added validation and regression coverage for 1/2/3/7/8/12-string instruments, variable wind-hole counts, pattern state/count validation, local persistence, editing/deletion, and browser visual integration.
+- **Web-only:** no Android source, resources, Gradle files, or Android workflows changed.
