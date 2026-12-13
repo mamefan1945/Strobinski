@@ -80,3 +80,10 @@ Before recommending an enhancement, compare it with the Implemented and Defects 
 ## Resolved visual issue (2026-12-13)
 
 - **Pitch-history grid frame:** the pitch-history plot now sits inside a subtle bordered panel with horizontal and vertical grid lines; its idle baseline and live trace remain visible. The fixed layout slot is slightly taller to accommodate the frame without shifting the dial after samples arrive.
+
+
+## Kaval fingering visual update (2026-12-13)
+
+- Replaced the cropped source-chart image in the compact D-kaval instrument visual with the approved dot-only arrangement: seven front-hole dots in a vertical line and a same-size thumb dot above-left.
+- The visual reads hole positions and fill states from the existing Zhivko Vasilev PDF reference already used by the app. Display semantics: white=open, grey=half-covered, black=covered.
+- The kaval body and fipple are not drawn. The reference PDF remains the source of fingering data; if its download or marker extraction fails, the visual reports that state rather than inventing a fingering.
