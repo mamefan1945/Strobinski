@@ -143,15 +143,7 @@ footer{display:none}
   #gauge{display:block;width:min(100vw,calc(100svh - 325px));height:auto;max-width:100vw;max-height:100%;aspect-ratio:1/1;object-fit:contain;flex:0 1 auto}
 }
 
-/* Explicit HTML string rows: make detected-string feedback unmistakable on phones. */
-.instrument-panel .string-rows{display:flex;flex:1;min-height:0;flex-direction:column;justify-content:space-evenly;gap:1px;padding:1px 0;overflow:hidden}
-.instrument-panel .string-row{display:grid;grid-template-columns:34px minmax(0,1fr) 52px;align-items:center;gap:7px;min-height:10px;flex:1;border-radius:5px;padding:0 5px;color:#aab5c0}
-.instrument-panel .string-note{font:600 10px ui-monospace,monospace;text-align:left;color:#c1cbd4}
-.instrument-panel .string-track{position:relative;display:flex;align-items:center;height:100%;min-width:0}
-.instrument-panel .string-wire{display:block;width:100%;height:2px;border-radius:3px;background:#cbd3da;box-shadow:0 0 1px #fff8}
-.instrument-panel .string-state{font:800 8px ui-monospace,monospace;text-align:right;color:transparent;white-space:nowrap}
-.instrument-panel .string-row.active{background:#00a98f!important;outline:1px solid #7affed;box-shadow:0 0 9px #00e6c455}
-.instrument-panel .string-row.active .string-note{color:#fff!important;font-size:12px;font-weight:900}
-.instrument-panel .string-row.active .string-wire{height:5px;background:#fff!important;box-shadow:0 0 5px #fff,0 0 10px #00ffe0}
-.instrument-panel .string-row.active .string-state{color:#fff!important}
-.instrument-panel .string-fret{position:absolute;left:0;top:50%;transform:translateY(-50%);padding:1px 4px;border-radius:3px;background:#071b24;color:#fff;font:900 8px ui-monospace,monospace;box-shadow:0 0 0 1px #fff}
+
+/* Fretted instrument neck mirrors the Android canvas drawing. */
+.instrument-panel .instrument-svg{display:block;width:100%;height:84px;max-height:84px;overflow:visible;flex:1;min-height:0}
+.instrument-panel .visual-title{flex:0 0 12px}
