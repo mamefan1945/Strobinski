@@ -68,6 +68,10 @@ Automated tests were added for density scaling and temperament target-frequency 
 
 - **Landscape pitch-history sizing:** the graph is a slim 22dp strip with an 11dp trace, distinct from the large dial; portrait retains its fixed 38dp history slot.
 
+## Resolved layout issue (2026-12-13)
+
+- **Landscape pitch-history placement:** the slim 22dp pitch-history strip sits in the left column beneath the instrument visual, not above the strobe dial.
+
 ## Maintenance rule
 
 Before recommending an enhancement, compare it with the Implemented and Defects sections above and with the current `main` branch. Do not re-propose implemented capabilities as new features. Treat this ledger as a snapshot and update it after subsequent commits.
