@@ -1,0 +1,9 @@
+{
+  "name": "Strobinski Web Tuner",
+  "short_name": "Strobinski",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111318",
+  "theme_color": "#111318",
+  "description": "A browser-based stroboscopic instrument tuner."
+}
