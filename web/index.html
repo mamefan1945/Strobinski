@@ -22,10 +22,9 @@
 
     <section class="instrument-panel" id="instrument-panel" aria-label="Instrument guidance">
       <div class="instrument-top">
-        <span id="instrument-name" class="instrument-name">BULGARIAN KAVAL</span>
+        
         <button id="start" class="listen-toggle">TAP TO LISTEN</button>
       </div>
-      <div id="instrument-guidance">Select an instrument and play a note</div>
       <div id="instrument-visual" class="instrument-visual" aria-live="polite"></div>
     </section>
 
@@ -48,7 +47,7 @@
     <section class="settings-panel" id="settings-panel" hidden>
       <div class="settings-heading"><strong>SETTINGS</strong><button id="settings-close" class="text-button">DONE</button></div>
       <label for="instrument">Instrument</label><select id="instrument" aria-label="Instrument"></select>
-      <label for="preset">Tuning preset</label><select id="preset" aria-label="Tuning preset"></select>
+      <label id="preset-label" for="preset">Tuning preset</label><select id="preset" aria-label="Tuning preset"></select><div id="preset-notes" class="preset-notes"></div>
       <section class="reference-card"><label for="a4">REFERENCE PITCH</label><output id="a4-value">440 Hz</output>
       <div class="reference-steps"><button data-a4="-1">−1</button><button data-a4="-0.1">−0.1</button><button data-a4="0.1">+0.1</button><button data-a4="1">+1</button></div>
       <input id="a4" type="range" min="400" max="480" step="0.1" value="440"></section>
