@@ -815,15 +815,57 @@ private fun StrobeDisplay(
         val rim = side * 0.035f
         val faceRadius = side * 0.465f
         val darkFace = Color(0xFF263746)
-        val metalOuter = Color(0xFFD5C9A8)
-        val metalMid = Color(0xFF827B6D)
-        val metalInner = Color(0xFFE9E0C9)
+        val brassDark = Color(0xFF604018)
+        val brassMid = Color(0xFFB8873E)
+        val brassLight = Color(0xFFE8C77C)
 
-        // Circular instrument housing and recessed dial face.
-        drawCircle(Color(0xFF302D29), faceRadius + rim * 1.9f, Offset(cx, cy))
-        drawCircle(metalOuter, faceRadius + rim * 1.45f, Offset(cx, cy), style = Stroke(rim * 1.7f))
-        drawCircle(metalMid, faceRadius + rim * 0.55f, Offset(cx, cy), style = Stroke(rim * 0.8f))
-        drawCircle(metalInner, faceRadius, Offset(cx, cy), style = Stroke(rim * 0.32f))
+        // Machined housing with a substantial brushed-brass bezel.
+        drawCircle(Color(0xFF17130E), faceRadius + rim * 1.9f, Offset(cx, cy))
+        drawCircle(
+            brush = Brush.sweepGradient(
+                colors = listOf(
+                    Color(0xFF68451F), Color(0xFFE1BC70), Color(0xFF9A682E),
+                    Color(0xFFF0D18B), Color(0xFF795027), Color(0xFFD5A95D),
+                    Color(0xFF68451F)
+                ),
+                center = Offset(cx, cy)
+            ),
+            radius = faceRadius + rim * 1.45f,
+            center = Offset(cx, cy),
+            style = Stroke(rim * 1.7f)
+        )
+        // Fine radial grain catches light like directional brushed metal.
+        val bezelOuter = faceRadius + rim * 2.30f
+        val bezelInner = faceRadius + rim * 0.60f
+        for (i in 0 until 240) {
+            val angle = Math.PI * 2.0 * i / 240.0
+            val x1 = cx + kotlin.math.cos(angle).toFloat() * bezelInner
+            val y1 = cy + kotlin.math.sin(angle).toFloat() * bezelInner
+            val x2 = cx + kotlin.math.cos(angle).toFloat() * bezelOuter
+            val y2 = cy + kotlin.math.sin(angle).toFloat() * bezelOuter
+            val grain = if (i % 3 == 0) Color(0xFFFFE5A3).copy(alpha = 0.23f)
+                else brassDark.copy(alpha = 0.16f)
+            drawLine(grain, Offset(x1, y1), Offset(x2, y2), side * 0.0011f)
+        }
+        // Dark outer bevel and bright inner machined lip define the brass ring.
+        drawCircle(
+            Color(0xFF4A3018).copy(alpha = 0.9f),
+            faceRadius + rim * 1.45f,
+            Offset(cx, cy),
+            style = Stroke(rim * 0.12f)
+        )
+        drawCircle(
+            brassLight.copy(alpha = 0.9f),
+            faceRadius + rim * 0.55f,
+            Offset(cx, cy),
+            style = Stroke(rim * 0.22f)
+        )
+        drawCircle(
+            Color(0xFF6C4A24),
+            faceRadius,
+            Offset(cx, cy),
+            style = Stroke(rim * 0.32f)
+        )
         drawCircle(darkFace, faceRadius - rim * 0.15f, Offset(cx, cy))
 
         // Seven equal-width radial zones, matching the reference strobe:
