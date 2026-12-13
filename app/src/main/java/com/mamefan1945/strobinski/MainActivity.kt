@@ -356,7 +356,7 @@ private fun StrobinskiApp() {
                             }
                             Text("A4  ${referenceHz.roundToInt()} Hz", color = Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                             Spacer(Modifier.height(8.dp))
-                            PitchHistoryChart(history = pitchHistory, compact = true)
+                            PitchHistoryChart(history = pitchHistory, compact = true, landscape = true)
                             Spacer(Modifier.height(8.dp))
                             StrobeDisplay(
                                 phases = if (harmonicMode) phases.reversed() else List(7) { phases.firstOrNull() },
@@ -718,15 +718,17 @@ private fun TunerControls(
 }
 
 @androidx.compose.runtime.Composable
-private fun PitchHistoryChart(history: List<Double>, compact: Boolean) {
-    // Always reserve the same chart slot. When the first pitch samples arrive,
-    // the graph appears inside this space instead of shifting the tuner dial.
+private fun PitchHistoryChart(history: List<Double>, compact: Boolean, landscape: Boolean = false) {
+    // Always reserve a fixed slot so the graph never shifts the tuner dial.
+    // In landscape it is deliberately a slim status strip, not a competing panel.
+    val slotHeight = when { landscape -> 22.dp; compact -> 38.dp; else -> 48.dp }
+    val graphHeight = when { landscape -> 11.dp; compact -> 24.dp; else -> 34.dp }
     Column(
-        Modifier.fillMaxWidth().height(if (compact) 38.dp else 48.dp)
-            .padding(top = 5.dp, bottom = 3.dp)
+        Modifier.fillMaxWidth().height(slotHeight)
+            .padding(top = if (landscape) 1.dp else 5.dp, bottom = if (landscape) 1.dp else 3.dp)
     ) {
-        Text("PITCH HISTORY", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
-        Canvas(Modifier.fillMaxWidth().height(if (compact) 24.dp else 34.dp)) {
+        Text("PITCH HISTORY", color = Muted, fontSize = if (landscape) 7.sp else 8.sp, letterSpacing = 1.sp)
+        Canvas(Modifier.fillMaxWidth().height(graphHeight)) {
             if (history.size < 2) {
                 val y = size.height / 2f
                 drawLine(Muted.copy(alpha = 0.35f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
