@@ -19,7 +19,7 @@ function boot(){
   set(target,key,value){target[key]=value;return true;}
  });
  const elements={};
- const ids=['instrument','preset','preset-label','preset-notes','temperament','a4','a4-value','a4-header','tolerance','tolerance-value','sensitivity','sensitivity-value','density','density-value','damping','damping-value','input-device','input-refresh','settings-panel','settings-toggle','settings-close','settings-tone','tone','tone-panel','tone-close','tone-frequency','tone-frequency-text','tone-frequency-value','tone-note','tone-waveform','tone-harmonics','tone-harmonics-value','tone-volume','tone-volume-value','tone-play','tone-self-test','tone-self-test-result','start','status','freeze','harmonic','instrument-panel','instrument-visual','gauge','history','setting-help-dialog','setting-help-title','setting-help-body','setting-help-close','custom-tuning-actions','custom-tuning-add','custom-tuning-edit','custom-tuning-delete','custom-tuning-dialog','custom-tuning-title','custom-tuning-name','custom-tuning-notes','custom-tuning-error','custom-tuning-save','custom-tuning-close','custom-tuning-cancel'];
+ const ids=['instrument','preset','preset-label','preset-notes','temperament','a4','a4-value','a4-header','tolerance','tolerance-value','sensitivity','sensitivity-value','density','density-value','damping','damping-value','input-device','input-refresh','settings-panel','settings-toggle','settings-close','settings-tone','tone','tone-panel','tone-close','tone-frequency','tone-frequency-text','tone-frequency-value','tone-note','tone-waveform','tone-harmonics','tone-harmonics-value','tone-volume','tone-volume-value','tone-play','tone-self-test','tone-self-test-result','start','status','freeze','harmonic','instrument-panel','instrument-visual','gauge','history','setting-help-dialog','setting-help-title','setting-help-body','setting-help-close','custom-tuning-actions','custom-tuning-add','custom-tuning-edit','custom-tuning-delete','custom-tuning-dialog','custom-tuning-title','custom-tuning-name','custom-tuning-notes','custom-tuning-error','custom-tuning-save','custom-tuning-close','custom-tuning-cancel','custom-instrument-add','custom-instrument-edit','custom-instrument-delete','custom-instrument-dialog','custom-instrument-title','custom-instrument-name','custom-instrument-kind','custom-instrument-strings','custom-instrument-notes','custom-instrument-fretted','custom-instrument-wind','custom-instrument-hole-count','custom-instrument-patterns','custom-instrument-error','custom-instrument-save','custom-instrument-close','custom-instrument-cancel'];
  const defaults={a4:'440',tolerance:'5',sensitivity:'65',density:'4',damping:'25',temperament:'equal','tone-frequency':'0.5','tone-frequency-text':'440','tone-harmonics':'8','tone-volume':'18'};
  for(const id of ids)elements[id]=makeElement(id,ctx),elements[id].value=defaults[id]||'';
  const document={visibilityState:'visible',getElementById:id=>elements[id]||null,createElement:()=>makeElement('option',ctx),querySelectorAll:()=>[],addEventListener(){}};
@@ -27,7 +27,7 @@ function boot(){
  const storage=new Map(),localStorage={getItem(k){return storage.has(k)?storage.get(k):null;},setItem(k,v){storage.set(k,String(v));}};
  const context={window,document,navigator:{},location:{protocol:'file:'},localStorage,performance:{now:()=>100},requestAnimationFrame:()=>1};
  vm.createContext(context);
- for(const file of ['instruments.js','dsp.js','fingerings.js','tunings.js','app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context,{filename:file});
+ for(const file of ['instruments.js','dsp.js','fingerings.js','tunings.js','custom-instruments.js','app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context,{filename:file});
  return {window,elements,localStorage};
 }
 test('browser tuner boots and renders every Android instrument preset',()=>{
@@ -124,4 +124,45 @@ test('custom Turkish Oud tuning keeps six courses aligned with the peg visual',(
  assert.equal(elements['custom-tuning-dialog'].open,false);
  assert.match(elements['preset-notes'].textContent,/D4/);
  assert.match(elements['instrument-visual'].innerHTML,/OUD · 11-PEG LAYOUT/);
+});
+
+test('custom instrument editor creates, edits, and deletes a 1–8 string fretboard',()=>{
+ const {window,elements}=boot();
+ elements['custom-instrument-add'].listeners.click();
+ elements['custom-instrument-name'].value='Eight string guitar';
+ elements['custom-instrument-kind'].value='strings';
+ elements['custom-instrument-kind'].listeners.change();
+ elements['custom-instrument-notes'].value='F#1 B1 E2 A2 D3 G3 B3 E4';
+ elements['custom-instrument-fretted'].checked=true;
+ elements['custom-instrument-save'].listeners.click();
+ assert.equal(elements['custom-instrument-dialog'].open,false);
+ assert.equal(elements.instrument.value.startsWith('custom-instrument-'),true);
+ let visual=elements['instrument-visual'].innerHTML;
+ assert.match(visual,/EIGHT STRING GUITAR · NECK/);
+ assert.equal((visual.match(/stroke-linecap="round"/g)||[]).length,8);
+ elements['custom-instrument-edit'].listeners.click();
+ elements['custom-instrument-name'].value='One string instrument';
+ elements['custom-instrument-notes'].value='A3';
+ elements['custom-instrument-save'].listeners.click();
+ visual=elements['instrument-visual'].innerHTML;
+ assert.match(visual,/ONE STRING INSTRUMENT · NECK/);
+ assert.equal((visual.match(/stroke-linecap="round"/g)||[]).length,1);
+ elements['custom-instrument-delete'].listeners.click();
+ assert.equal(elements['custom-instrument-edit'].hidden,true);
+});
+test('custom wind instrument displays its defined hole count and stores fingering patterns',()=>{
+ const {window,elements,localStorage}=boot();
+ elements['custom-instrument-add'].listeners.click();
+ elements['custom-instrument-name'].value='Ten-hole flute';
+ elements['custom-instrument-kind'].value='wind';
+ elements['custom-instrument-kind'].listeners.change();
+ elements['custom-instrument-hole-count'].value='10';
+ elements['custom-instrument-patterns'].value='C4: CCCCCCOOHH\\nD4: CCCCCOOHHH';
+ elements['custom-instrument-save'].listeners.click();
+ const visual=elements['instrument-visual'].innerHTML;
+ assert.match(visual,/TEN-HOLE FLUTE · 10 HOLES/);
+ assert.equal((visual.match(/<circle /g)||[]).length,10);
+ const records=JSON.parse(localStorage.getItem('strobinski_custom_instruments'));
+ assert.deepEqual(records[0].patterns.map(x=>x.note),['C4','D4']);
+ assert.equal(records[0].patterns[0].holes,'CCCCCCOOHH');
 });
