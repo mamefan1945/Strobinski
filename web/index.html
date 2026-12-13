@@ -70,6 +70,10 @@
       <label for="tone-volume">Output level <output id="tone-volume-value">18%</output></label><input id="tone-volume" type="range" min="0" max="80" value="18">
       <button id="tone-play" class="listen-toggle">PLAY TONE</button>
       <div class="tone-self-test"><strong>INTERNAL PITCH-ENGINE SELF-TEST</strong><p>Analyzes known digital signals directly, bypassing speaker and microphone.</p><button id="tone-self-test">RUN SELF-TEST</button><output id="tone-self-test-result"></output></div></section>
+    <dialog id="setting-help-dialog" class="setting-help-dialog" aria-labelledby="setting-help-title">
+      <div class="setting-help-heading"><strong id="setting-help-title">SETTING</strong><button id="setting-help-close" type="button" class="text-button" aria-label="Close explanation">CLOSE</button></div>
+      <p id="setting-help-body"></p>
+    </dialog>
     <footer>Audio is processed locally in this browser. No recording is uploaded.</footer>
   </main>
   <script src="./build-info.js"></script>
