@@ -159,6 +159,35 @@
   $('custom-tuning-close').addEventListener('click',()=>customDialog.close());$('custom-tuning-cancel').addEventListener('click',()=>customDialog.close());
   $('custom-tuning-save').addEventListener('click',()=>{try{const notes=$('custom-tuning-notes').value;if(selectedInstrument.id==='turkish_oud'&&notes.trim().replace(/,/g,' ').split(/\s+/).filter(Boolean).length!==6)throw new Error('Turkish Oud has six courses. Enter exactly six course notes in the displayed order.');const record=tuningStore.save(selectedInstrument.id,{id:editingCustomId,name:$('custom-tuning-name').value,strings:notes});selectedPresetId=record.id;customDialog.close();populateSelectors();}catch(error){$('custom-tuning-error').textContent=error.message||'Could not save this tuning.';}});
   $('custom-tuning-delete').addEventListener('click',()=>{if(!selectedPreset.custom)return;tuningStore.remove(selectedInstrument.id,selectedPreset.id);selectedPresetId=selectedInstrument.presets[0].id;populateSelectors();});
+  const customInstrumentDialog=$('custom-instrument-dialog');let editingInstrumentId=null;
+  function updateCustomInstrumentEditorKind(){const wind=$('custom-instrument-kind').value==='wind';$('custom-instrument-strings').hidden=wind;$('custom-instrument-wind').hidden=!wind;}
+  function openCustomInstrumentEditor(record=null){
+    editingInstrumentId=record?.id||null;$('custom-instrument-title').textContent=record?'EDIT CUSTOM INSTRUMENT':'CREATE CUSTOM INSTRUMENT';
+    $('custom-instrument-name').value=record?.name||'';
+    $('custom-instrument-kind').value=record?.kind||'strings';
+    $('custom-instrument-notes').value=record?.kind==='strings'?record.strings.join(' '):(selectedInstrument.kind==='strings'?selectedPreset.strings.join(' '):'E2 A2 D3 G3 B3 E4');
+    $('custom-instrument-fretted').checked=record?Boolean(record.fretted):true;
+    $('custom-instrument-hole-count').value=record?.holeCount??6;
+    $('custom-instrument-patterns').value=record?.patterns?.map(x=>x.note+': '+x.holes).join('\\n')||'C4: CCCCCO\\nD4: CCCCOO\\nE4: CCCOOO';
+    $('custom-instrument-error').textContent='';updateCustomInstrumentEditorKind();customInstrumentDialog.showModal();$('custom-instrument-name').focus();
+  }
+  $('custom-instrument-add').addEventListener('click',()=>openCustomInstrumentEditor());
+  $('custom-instrument-edit').addEventListener('click',()=>{if(selectedInstrument.customInstrument)openCustomInstrumentEditor(selectedInstrument);});
+  $('custom-instrument-close').addEventListener('click',()=>customInstrumentDialog.close());
+  $('custom-instrument-cancel').addEventListener('click',()=>customInstrumentDialog.close());
+  $('custom-instrument-kind').addEventListener('change',updateCustomInstrumentEditorKind);
+  $('custom-instrument-save').addEventListener('click',()=>{
+    try{
+      const kind=$('custom-instrument-kind').value;
+      const record=customInstrumentStore.save({id:editingInstrumentId,name:$('custom-instrument-name').value,kind,strings:$('custom-instrument-notes').value,fretted:$('custom-instrument-fretted').checked,holeCount:$('custom-instrument-hole-count').value,patterns:$('custom-instrument-patterns').value});
+      selectedInstrument=record;selectedPresetId=record.presets[0].id;customInstrumentDialog.close();populateSelectors();
+    }catch(error){$('custom-instrument-error').textContent=error.message||'Could not save this instrument.';}
+  });
+  $('custom-instrument-delete').addEventListener('click',()=>{
+    if(!selectedInstrument.customInstrument)return;
+    customInstrumentStore.remove(selectedInstrument.id);selectedInstrument=catalog.instruments[0];selectedPresetId=selectedInstrument.presets[0].id;populateSelectors();
+  });
+
   function populateSelectors(){
     instrumentSelect.innerHTML='';allInstruments().forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.customInstrument?'★ '+x.name:x.name;instrumentSelect.append(o);});instrumentSelect.value=selectedInstrument.id;
     selectedPreset=getPresetById(selectedInstrument,selectedPresetId);selectedPresetId=selectedPreset.id;presetSelect.innerHTML='';[...selectedInstrument.presets,...tuningStore.list(selectedInstrument.id)].forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.custom?'★ '+x.name:x.name;presetSelect.append(o);});presetSelect.value=selectedPreset.id;
