@@ -10,7 +10,8 @@
     const catalog=window.StrobinskiCatalog,dsp=window.StrobinskiDSP,fingerings=window.StrobinskiFingerings,tuningStore=window.StrobinskiTunings.createStore(localStorage),customInstrumentStore=window.StrobinskiCustomInstruments.createStore(localStorage);
   const instrumentSelect=$('instrument'),presetSelect=$('preset'),temperament=$('temperament');
   const getInstrumentById=id=>customInstrumentStore.list().find(x=>x.id===id)||catalog.instrument(id);
-  const allInstruments=()=>[...catalog.instruments,...customInstrumentStore.list()];\n  let selectedInstrument=getInstrumentById(localStorage.getItem('instrument')||catalog.instruments[0].id);
+  const allInstruments=()=>[...catalog.instruments,...customInstrumentStore.list()];
+  let selectedInstrument=getInstrumentById(localStorage.getItem('instrument')||catalog.instruments[0].id);
   let selectedPresetId=localStorage.getItem('preset')||selectedInstrument.presets[0].id;
   const customTuningInstruments=new Set(['guitar','bass_guitar','banjo','mandolin','turkish_oud','cello','viola','violin']);
   const settingsIds=['a4','tolerance','sensitivity','density','damping'];
