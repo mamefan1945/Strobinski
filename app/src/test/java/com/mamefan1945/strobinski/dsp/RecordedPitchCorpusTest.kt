@@ -181,6 +181,7 @@ class RecordedPitchCorpusTest {
         var sampleRate = 0
         var bitsPerSample = 0
         var format = 0
+        var blockAlign = 0
         var dataOffset = -1
         var dataSize = 0
         while (offset + 8 <= bytes.size) {
@@ -196,7 +197,14 @@ class RecordedPitchCorpusTest {
                     format = readUInt16(bytes, body)
                     channels = readUInt16(bytes, body + 2)
                     sampleRate = readUInt32(bytes, body + 4).toInt()
+                    blockAlign = readUInt16(bytes, body + 12)
                     bitsPerSample = readUInt16(bytes, body + 14)
+                    // WAVE_FORMAT_EXTENSIBLE stores the real encoding in its SubFormat GUID.
+                    if (format == 0xfffe && chunkSize >= 40) {
+                        format = readUInt16(bytes, body + 24)
+                        val validBits = readUInt16(bytes, body + 18)
+                        if (validBits in 1..bitsPerSample) bitsPerSample = validBits
+                    }
                 }
                 "data" -> {
                     dataOffset = body
@@ -205,22 +213,48 @@ class RecordedPitchCorpusTest {
             }
             offset = body + chunkSize + (chunkSize and 1)
         }
-        require(format == 1 && bitsPerSample == 16 && channels in 1..2) {
-            "Unsupported WAV encoding (format=$format, bits=$bitsPerSample, channels=$channels) in $file; expected 16-bit PCM mono/stereo"
+        val bytesPerSample = (bitsPerSample + 7) / 8
+        val supportedPcm = format == 1 && bitsPerSample in listOf(8, 16, 24, 32)
+        val supportedFloat = format == 3 && bitsPerSample == 32
+        require((supportedPcm || supportedFloat) && channels in 1..8) {
+            "Unsupported WAV encoding (format=$format, bits=$bitsPerSample, channels=$channels) in $file; supported: PCM 8/16/24/32-bit or IEEE float 32-bit"
         }
         require(sampleRate > 0 && dataOffset >= 0) { "Missing WAV format/data chunk in $file" }
-        val frameSize = channels * 2
+        val frameSize = blockAlign.takeIf { it >= channels * bytesPerSample }
+            ?: (channels * bytesPerSample)
         val frameCount = dataSize / frameSize
         require(frameCount > 1) { "Empty WAV data in $file" }
         val mono = FloatArray(frameCount)
         for (frame in 0 until frameCount) {
-            var sum = 0f
+            var sum = 0.0
             for (channel in 0 until channels) {
-                val p = dataOffset + frame * frameSize + channel * 2
-                val value = (bytes[p].toInt() and 0xff) or (bytes[p + 1].toInt() shl 8)
-                sum += value.toShort() / 32768f
+                val p = dataOffset + frame * frameSize + channel * bytesPerSample
+                val value = if (supportedFloat) {
+                    Float.fromBits(readUInt32(bytes, p).toInt()).toDouble()
+                } else {
+                    when (bitsPerSample) {
+                        8 -> ((bytes[p].toInt() and 0xff) - 128) / 128.0
+                        16 -> {
+                            val raw = (bytes[p].toInt() and 0xff) or
+                                ((bytes[p + 1].toInt() and 0xff) shl 8)
+                            raw.toShort() / 32768.0
+                        }
+                        24 -> {
+                            var raw = (bytes[p].toInt() and 0xff) or
+                                ((bytes[p + 1].toInt() and 0xff) shl 8) or
+                                ((bytes[p + 2].toInt() and 0xff) shl 16)
+                            if ((raw and 0x800000) != 0) raw = raw or -0x1000000
+                            raw / 8388608.0
+                        }
+                        else -> {
+                            val raw = readUInt32(bytes, p).toInt()
+                            raw / 2147483648.0
+                        }
+                    }
+                }
+                sum += if (value.isFinite()) value else 0.0
             }
-            mono[frame] = sum / channels
+            mono[frame] = (sum / channels).toFloat()
         }
         if (sampleRate == TARGET_RATE) return mono
         val outputSize = (mono.size.toDouble() * TARGET_RATE / sampleRate).toInt()
