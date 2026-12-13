@@ -193,3 +193,8 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 
 - Added a subtle transparent cool tint, broad upper-left reflection, curved specular highlight, and fine inner glass edge over the complete circular gauge face. The overlay is clipped to the dial so it does not cover the metal bezel or extend outside the gauge.
 - The lens is a visual overlay only; live strobe motion, readings, and touch/layout behavior are unchanged.
+
+
+## Gauge lens visibility adjustment (2026-12-13)
+
+- Increased the glass effect's visibility with a defined softbox reflection in the upper-left quadrant and a brighter curved edge highlight. The first pass was too subtle to read clearly on-device.
