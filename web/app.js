@@ -1,7 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const noteNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
-  const catalog=window.StrobinskiCatalog,dsp=window.StrobinskiDSP;
+  const catalog=window.StrobinskiCatalog,dsp=window.StrobinskiDSP,fingerings=window.StrobinskiFingerings;
   const instrumentSelect=$('instrument'),presetSelect=$('preset'),temperament=$('temperament');
   let selectedInstrument=catalog.instrument(localStorage.getItem('instrument')||'bulgarian_kaval');
   let selectedPresetId=localStorage.getItem('preset')||selectedInstrument.presets[0].id,lockedStringIndex=null,automatic=true;
@@ -133,10 +133,43 @@
   function updateStringButtons(){ $('string-guidance').querySelectorAll('[data-string],[data-auto]').forEach(b=>b.classList.toggle('selected',b.hasAttribute('data-auto')?automatic:Number(b.dataset.string)===lockedStringIndex)); }
   function updateStringGuidance(target,cents,hz){
     const note=target?.note||'—',status=!target?'WAITING FOR SIGNAL':cents===null?'WAITING':(cents>0?'+':'')+cents.toFixed(1)+'¢ · '+hz.toFixed(2)+' Hz';
-    $('instrument-visual').textContent=selectedInstrument.name.toUpperCase()+'  ·  '+note;
     $('instrument-guidance').textContent=selectedInstrument.guidanceLabel+' · '+selectedPreset.strings.join(' / ');
     $('instrument-visual').dataset.note=target?.note||'';$('instrument-visual').dataset.status=status;
+    renderInstrumentVisual(target);
     updateStringButtons();
+  }
+  function renderInstrumentVisual(target){
+    const host=$('instrument-visual'),id=selectedInstrument.id,note=target?.note||null,midi=note?catalog.parseNote(note):null;
+    const active=target?.index??null;
+    const wrap=(label,svg,height=90)=>'<div class="visual-title">'+label+' <span>'+(note||'LISTENING')+'</span></div><svg class="instrument-svg" viewBox="0 0 500 '+height+'" role="img" aria-label="'+label+'">'+svg+'</svg>';
+    if(id==='bulgarian_kaval'&&selectedPreset.id==='d'){
+      const matches=note?fingerings.find(note):[];
+      const renderPattern=(entry,index)=>{const y=matches.length>1?28+index*40:54,holes=entry.holes.split(''),dots=holes.slice(0,7).map((state,i)=>{const cx=125+i*42,cy=y;let shape='<circle cx="'+cx+'" cy="'+cy+'" r="8" fill="'+(state==='O'?'#fff':'#080808')+'" stroke="#8796a6" stroke-width="2"/>';if(state==='H')shape='<circle cx="'+cx+'" cy="'+cy+'" r="8" fill="#fff" stroke="#8796a6" stroke-width="2"/><path d="M '+cx+' '+(cy-8)+' A 8 8 0 0 1 '+cx+' '+(cy+8)+' Z" fill="#080808"/>';if(state==='S')shape='<circle cx="'+cx+'" cy="'+cy+'" r="8" fill="#080808" stroke="#fff" stroke-width="1.5"/><path d="M '+(cx-7)+' '+(cy+5)+' l 12 -12 M '+(cx-7)+' '+(cy-1)+' l 6 -6 M '+(cx-1)+' '+(cy+7)+' l 6 -6" stroke="#fff" stroke-width="1.3"/>';return shape;}).join('');const t=holes[7],thumb='<circle cx="91" cy="'+(y-20)+'" r="8" fill="'+(t==='O'?'#fff':'#080808')+'" stroke="#8796a6" stroke-width="2"/>'+(t==='H'?'<path d="M 91 '+(y-28)+' A 8 8 0 0 1 91 '+(y-12)+' Z" fill="#080808"/>':'');return (matches.length>1?'<text x="250" y="'+(y-14)+'" fill="#5be7d0" text-anchor="middle" font-size="10">'+entry.register+'</text>':'')+thumb+dots;};
+      host.innerHTML=wrap('BULGARIAN KAVAL · D',matches.length?matches.map(renderPattern).join(''):'<text x="250" y="58" fill="#8493a5" text-anchor="middle" font-size="14">Play a charted D-kaval note</text>',matches.length>1?112:90);
+      return;
+    }
+    if(id==='armenian_duduk'){
+      const root=catalog.parseNote(selectedPreset.strings[0])??57,intervals=[-4,-2,0,2,4,5,7,9,11,12],fi=midi===null?-1:intervals.indexOf(midi-root),closed=fi<0?-1:fi<=4?8-fi:fi<=7?8-fi:0,thumb=fi>=0&&fi<=7;
+      let holes='';for(let i=0;i<8;i++){const y=36+i*10,covered=closed>=0&&i<closed;holes+='<circle cx="250" cy="'+y+'" r="4" fill="'+(covered?'#080808':'#fff')+'" stroke="#b99a73" stroke-width="1.5"/>';}
+      host.innerHTML=wrap('DUDUK · NOTE REFERENCE','<path d="M 238 5 H 262 L 254 27 H 246 Z" fill="#6d5540"/><rect x="244" y="27" width="12" height="82" fill="#9a7954" stroke="#6d5540"/>'+holes+'<circle cx="272" cy="36" r="3.5" fill="'+(thumb?'#080808':'#fff')+'" stroke="#b99a73"/><text x="282" y="39" fill="#b99a73" font-size="8">THUMB</text>',120);return;
+    }
+    if(id==='piano'){
+      const white=[0,2,4,5,7,9,11];let svg='',kw=500/14;
+      for(let i=0;i<14;i++){const m=48+Math.floor(i/7)*12+white[i%7];svg+='<rect x="'+(i*kw)+'" y="5" width="'+(kw-1)+'" height="76" fill="'+(midi===m?'#5be7d0':'#e5e9ed')+'" stroke="#202a35"/>';}
+      [1,3,6,8,10].forEach((n,ix)=>{for(let oct=0;oct<2;oct++){const m=48+oct*12+n,x=(oct*7+[0,1,3,4,5][ix]+1)*kw-kw*.28;svg+='<rect x="'+x+'" y="5" width="'+(kw*.56)+'" height="44" rx="2" fill="'+(midi===m?'#5be7d0':'#080b10')+'"/>';}});host.innerHTML=wrap('PIANO · DETECTED KEY',svg);return;
+    }
+    if(id==='turkish_oud'){
+      const mapping=[[10,-1,0],[11,1,0],[9,-1,1],[8,1,1],[6,-1,2],[7,1,2],[5,-1,3],[2,1,3],[4,-1,4],[1,1,4],[3,-1,5]],courses=[[11],[9,10],[7,8],[5,6],[3,4],[1,2]],pegs=active===null?[]:courses[active]||[];
+      let svg='<rect x="240" y="3" width="20" height="104" rx="8" fill="#5b4636"/>';mapping.forEach(([num,side,row])=>{const y=12+row*17,x=250+side*45,on=pegs.includes(num);svg+='<path d="M '+(250+side*10)+' '+y+' L '+x+' '+y+'" stroke="#8796a6" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="'+(on?'#5be7d0':'#b5a18a')+'"/><circle cx="'+x+'" cy="'+y+'" r="2" fill="#202a35"/><text x="'+(x+side*12)+'" y="'+(y+3)+'" fill="#fff" font-size="9" text-anchor="middle">'+num+'</text>';});host.innerHTML=wrap(active===null?'OUD · 11-PEG LAYOUT':'OUD · COURSE '+(6-active)+' · PEGS '+pegs.join(' & '),svg,120);return;
+    }
+    if(id==='flute'||id==='turkish_ney'){
+      let svg='<rect x="235" y="5" width="30" height="100" rx="14" fill="#9a7954"/>';for(let i=0;i<6;i++)svg+='<circle cx="250" cy="'+(16+i*17)+'" r="5" fill="'+(midi!==null&&i===((midi%6+6)%6)?'#5be7d0':'#26313b')+'"/>';host.innerHTML=wrap((id==='flute'?'FLUTE':'NEY')+' · NOTE REFERENCE',svg);return;
+    }
+    const fretted=['guitar','bass_guitar','mandolin','banjo'].includes(id),strings=selectedPreset.strings.map((n,i)=>({n,i,m:catalog.parseNote(n)})).sort((a,b)=>b.m-a.m),left=fretted?65:35,right=475,top=18,bottom=82,count=strings.length,spacing=(bottom-top)/Math.max(1,count-1);
+    let svg='';if(fretted){svg+='<rect x="'+(left-14)+'" y="9" width="24" height="82" rx="5" fill="#76583d"/><rect x="'+left+'" y="14" width="'+(right-left)+'" height="72" fill="#5b4636"/>';for(let f=0;f<=5;f++){const xx=left+(right-left)*(f/6);svg+='<path d="M '+xx+' 14 V 86" stroke="#8796a6" stroke-width="'+(f===0?3:1.5)+'"/>';}}
+    strings.forEach((st,i)=>{const y= count===1?50:top+i*spacing,on=active===st.i;svg+='<path d="M '+left+' '+y+' H '+right+'" stroke="'+(on?'#5be7d0':'#d5dce3')+'" stroke-width="'+(on?3:1.3)+'"/><text x="8" y="'+(y+3)+'" fill="'+(on?'#5be7d0':'#8493a5')+'" font-size="10">'+st.n+'</text>';if(fretted&&midi!==null){const fret=midi-st.m;if(fret>=0&&fret<=5){const xx=fret===0?left:left+(right-left)*((fret-.5)/6);svg+='<circle cx="'+xx+'" cy="'+y+'" r="5" fill="#5be7d0"/>';}}});
+    if(!fretted)svg+='<rect x="'+left+'" y="10" width="'+(right-left)+'" height="80" rx="10" fill="none" stroke="#8796a6"/>';
+    host.innerHTML=wrap(selectedInstrument.name.toUpperCase()+(fretted?' · NECK / FIRST FIVE FRETS':' · STRINGS'),svg);
   }
   async function stop(){
     active=false;
