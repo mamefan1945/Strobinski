@@ -3,38 +3,47 @@ package com.mamefan1945.strobinski.dsp
 import org.junit.Assume.assumeTrue
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.ByteArrayOutputStream
 import java.io.File
-import javax.sound.sampled.AudioFormat
-import javax.sound.sampled.AudioSystem
 import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.sqrt
 
 /**
- * Optional real-recording smoke/robustness corpus.
- *
- * Set STROBINSKI_PITCH_CORPUS to tools/pitch-reference/samples. Files are decoded,
- * converted to mono 48 kHz PCM, box-averaged 4:1, then passed to the same YIN
- * implementation and 2048-sample/1024-hop analysis geometry used by AudioPitchEngine.
+ * Real-performance corpus test. Each overlapping production-sized YIN window
+ * becomes a pitch frame; neighboring frames are grouped into note-like events.
+ * These are automatically segmented estimates, not annotated ground truth.
  */
 class RecordedPitchCorpusTest {
+    private data class PitchFrame(val timeSeconds: Double, val frequencyHz: Double?)
+    private data class NoteEvent(
+        val startSeconds: Double,
+        val endSeconds: Double,
+        val frequenciesHz: List<Double>
+    ) {
+        val durationSeconds: Double get() = endSeconds - startSeconds
+        val medianHz: Double get() = percentile(frequenciesHz.sorted(), 0.5)
+        val p95SpreadCents: Double
+            get() {
+                val spread = frequenciesHz.map {
+                    abs(1200.0 * ln(it / medianHz) / ln(2.0))
+                }.sorted()
+                return percentile(spread, 0.95)
+            }
+    }
     private data class TrackResult(
         val file: File,
         val activeWindows: Int,
         val detectedWindows: Int,
-        val medianHz: Double,
-        val p95SpreadCents: Double
+        val frames: List<PitchFrame>,
+        val events: List<NoteEvent>
     )
 
     @Test
-    fun tracksRealDudukKavalAndOudRecordingsThroughProductionYinWindow() {
+    fun tracksIndividualNotesInRealDudukKavalAndOudRecordings() {
         val configuredRoot = System.getenv("STROBINSKI_PITCH_CORPUS")
             ?: System.getProperty("strobinski.pitch.corpus")
-        assumeTrue(
-            "Optional corpus not installed. See tools/pitch-reference/README.md",
-            !configuredRoot.isNullOrBlank()
-        )
+        assumeTrue("Optional corpus not installed. See tools/pitch-reference/README.md",
+            !configuredRoot.isNullOrBlank())
         val root = File(configuredRoot!!)
         assumeTrue("Corpus directory does not exist: $root", root.isDirectory)
         val files = root.walkTopDown()
@@ -45,16 +54,31 @@ class RecordedPitchCorpusTest {
 
         val results = files.map { analyze(it) }
         results.forEach { result ->
+            val coverage = 100.0 * result.detectedWindows / result.activeWindows
             println(
-                "PITCH_CORPUS ${result.file.relativeTo(root).invariantSeparatorsPath}: " +
-                    "${result.detectedWindows}/${result.activeWindows} active windows detected; " +
-                    "median=${"%.2f".format(java.util.Locale.US, result.medianHz)} Hz; " +
-                    "p95 spread=${"%.1f".format(java.util.Locale.US, result.p95SpreadCents)} cents"
+                "PITCH_TRACK ${result.file.relativeTo(root).invariantSeparatorsPath}: " +
+                    "${result.detectedWindows}/${result.activeWindows} active windows " +
+                    "(${"%.1f".format(java.util.Locale.US, coverage)}%); " +
+                    "${result.events.size} note-like events"
             )
-            assertTrue(
-                "YIN produced no usable pitch windows for ${result.file.name}",
-                result.detectedWindows > 0
-            )
+            result.events.forEachIndexed { index, event ->
+                val kind = when {
+                    event.durationSeconds < 0.25 -> "short"
+                    event.durationSeconds < 0.8 -> "medium"
+                    else -> "sustained"
+                }
+                println(
+                    "  NOTE ${index + 1}: ${formatTime(event.startSeconds)}–" +
+                        "${formatTime(event.endSeconds)}s; ${kind}; " +
+                        "${"%.2f".format(java.util.Locale.US, event.durationSeconds)}s; " +
+                        "median=${"%.2f".format(java.util.Locale.US, event.medianHz)} Hz; " +
+                        "p95 spread=${"%.1f".format(java.util.Locale.US, event.p95SpreadCents)} cents"
+                )
+            }
+            assertTrue("YIN produced no usable pitch windows for ${result.file.name}",
+                result.detectedWindows > 0)
+            assertTrue("No note-like pitch events found for ${result.file.name}",
+                result.events.isNotEmpty())
         }
         val instruments = files.mapNotNull { it.parentFile?.name?.lowercase() }.toSet()
         assertTrue("Add at least one duduk WAV under samples/duduk", "duduk" in instruments)
@@ -63,7 +87,7 @@ class RecordedPitchCorpusTest {
     }
 
     private fun analyze(file: File): TrackResult {
-        val mono48k = readMono48k(file)
+        val mono48k = readMono48kPcmWav(file)
         val analysis = FloatArray(mono48k.size / DECIMATION)
         var out = 0
         var i = 0
@@ -80,7 +104,7 @@ class RecordedPitchCorpusTest {
             maxFrequencyHz = 5_000.0,
             threshold = 0.191
         )
-        val estimates = mutableListOf<Double>()
+        val frames = mutableListOf<PitchFrame>()
         var activeWindows = 0
         var start = 0
         while (start + WINDOW_SIZE <= analysis.size) {
@@ -92,79 +116,136 @@ class RecordedPitchCorpusTest {
                 energy += centered * centered
             }
             val rms = sqrt(energy / window.size)
+            var frequency: Double? = null
             if (rms >= 0.0004) {
                 activeWindows++
                 val estimate = detector.estimate(window)
-                if (estimate != null && estimate.isUsable) {
-                    estimates += estimate.frequencyHz
-                }
+                if (estimate != null && estimate.isUsable) frequency = estimate.frequencyHz
             }
+            frames += PitchFrame(start.toDouble() / ANALYSIS_RATE, frequency)
             start += HOP_SIZE
         }
-
         assertTrue("Recording is too short for a production-sized analysis window: $file",
             activeWindows > 0)
-        assertTrue("No active pitch windows in recording: $file", estimates.isNotEmpty())
-        val sorted = estimates.sorted()
-        val median = percentile(sorted, 0.50)
-        val spreads = sorted.map { abs(1200.0 * ln(it / median) / ln(2.0)) }.sorted()
-        return TrackResult(
-            file = file,
-            activeWindows = activeWindows,
-            detectedWindows = estimates.size,
-            medianHz = median,
-            p95SpreadCents = percentile(spreads, 0.95)
-        )
+        val events = segmentNoteEvents(frames)
+        return TrackResult(file, activeWindows, frames.count { it.frequencyHz != null }, frames, events)
     }
 
-    private fun readMono48k(file: File): FloatArray {
-        val input = AudioSystem.getAudioInputStream(file)
-        val source = input.format
-        require(source.sampleRate > 0 && source.channels > 0) {
-            "Unsupported WAV format in $file: $source"
-        }
-        val pcm16 = AudioFormat(
-            AudioFormat.Encoding.PCM_SIGNED,
-            source.sampleRate,
-            16,
-            source.channels,
-            source.channels * 2,
-            source.sampleRate,
-            false
-        )
-        val converted = AudioSystem.getAudioInputStream(pcm16, input)
-        val bytes = ByteArrayOutputStream().use { output ->
-            converted.use { it.transferTo(output) }
-            output.toByteArray()
-        }
-        val frameSize = pcm16.frameSize
-        val frames = bytes.size / frameSize
-        val mono = FloatArray(frames)
-        for (frame in 0 until frames) {
-            var sum = 0f
-            val base = frame * frameSize
-            for (channel in 0 until pcm16.channels) {
-                val offset = base + channel * 2
-                val low = bytes[offset].toInt() and 0xff
-                val high = bytes[offset + 1].toInt()
-                val sample = (high shl 8) or low
-                sum += sample / 32768f
+    /**
+     * Split on silence/dropouts or a sustained pitch jump. The 75-cent boundary
+     * tolerates ordinary vibrato while separating clearly different notes.
+     * Events shorter than 250 ms are retained and reported, not discarded.
+     */
+    private fun segmentNoteEvents(frames: List<PitchFrame>): List<NoteEvent> {
+        val events = mutableListOf<NoteEvent>()
+        var current = mutableListOf<PitchFrame>()
+        fun finish() {
+            if (current.isNotEmpty()) {
+                val values = current.mapNotNull { it.frequencyHz }
+                if (values.isNotEmpty()) {
+                    val first = current.first()
+                    val last = current.last()
+                    events += NoteEvent(
+                        first.timeSeconds,
+                        last.timeSeconds + HOP_SIZE.toDouble() / ANALYSIS_RATE,
+                        values
+                    )
+                }
+                current = mutableListOf()
             }
-            mono[frame] = sum / pcm16.channels
         }
-        if (source.sampleRate.toInt() == TARGET_RATE) return mono
+        for (frame in frames) {
+            val hz = frame.frequencyHz
+            if (hz == null) {
+                finish()
+                continue
+            }
+            val currentMedian = if (current.isEmpty()) null else
+                percentile(current.mapNotNull { it.frequencyHz }.sorted(), 0.5)
+            val jumpCents = if (currentMedian == null) 0.0 else
+                abs(1200.0 * ln(hz / currentMedian) / ln(2.0))
+            if (current.isNotEmpty() && jumpCents > NOTE_SPLIT_CENTS) finish()
+            current += frame
+        }
+        finish()
+        return events
+    }
 
-        // Linear interpolation is only the file-rate normalization step. The
-        // production 4-sample box average and YIN window are applied afterward.
-        val outputSize = (mono.size.toDouble() * TARGET_RATE / source.sampleRate).toInt()
+    /** Minimal PCM WAV decoder: supports integer PCM, 16-bit little-endian mono/stereo. */
+    private fun readMono48kPcmWav(file: File): FloatArray {
+        val bytes = file.readBytes()
+        require(bytes.size >= 44 && ascii(bytes, 0, 4) == "RIFF" &&
+            ascii(bytes, 8, 4) == "WAVE") { "Not a RIFF/WAVE file: $file" }
+        var offset = 12
+        var channels = 0
+        var sampleRate = 0
+        var bitsPerSample = 0
+        var format = 0
+        var dataOffset = -1
+        var dataSize = 0
+        while (offset + 8 <= bytes.size) {
+            val chunkId = ascii(bytes, offset, 4)
+            val chunkSize = readUInt32(bytes, offset + 4).toInt()
+            val body = offset + 8
+            require(chunkSize >= 0 && body.toLong() + chunkSize <= bytes.size) {
+                "Invalid WAV chunk in $file"
+            }
+            when (chunkId) {
+                "fmt " -> {
+                    require(chunkSize >= 16) { "Invalid WAV fmt chunk in $file" }
+                    format = readUInt16(bytes, body)
+                    channels = readUInt16(bytes, body + 2)
+                    sampleRate = readUInt32(bytes, body + 4).toInt()
+                    bitsPerSample = readUInt16(bytes, body + 14)
+                }
+                "data" -> {
+                    dataOffset = body
+                    dataSize = chunkSize
+                }
+            }
+            offset = body + chunkSize + (chunkSize and 1)
+        }
+        require(format == 1 && bitsPerSample == 16 && channels in 1..2) {
+            "Unsupported WAV encoding (format=$format, bits=$bitsPerSample, channels=$channels) in $file; expected 16-bit PCM mono/stereo"
+        }
+        require(sampleRate > 0 && dataOffset >= 0) { "Missing WAV format/data chunk in $file" }
+        val frameSize = channels * 2
+        val frameCount = dataSize / frameSize
+        require(frameCount > 1) { "Empty WAV data in $file" }
+        val mono = FloatArray(frameCount)
+        for (frame in 0 until frameCount) {
+            var sum = 0f
+            for (channel in 0 until channels) {
+                val p = dataOffset + frame * frameSize + channel * 2
+                val value = (bytes[p].toInt() and 0xff) or (bytes[p + 1].toInt() shl 8)
+                sum += value.toShort() / 32768f
+            }
+            mono[frame] = sum / channels
+        }
+        if (sampleRate == TARGET_RATE) return mono
+        val outputSize = (mono.size.toDouble() * TARGET_RATE / sampleRate).toInt()
         return FloatArray(outputSize) { index ->
-            val position = index.toDouble() * source.sampleRate / TARGET_RATE
+            val position = index.toDouble() * sampleRate / TARGET_RATE
             val left = position.toInt().coerceIn(0, mono.lastIndex)
             val right = (left + 1).coerceAtMost(mono.lastIndex)
             val fraction = (position - left).toFloat()
             mono[left] * (1f - fraction) + mono[right] * fraction
         }
     }
+
+    private fun ascii(bytes: ByteArray, offset: Int, length: Int) =
+        String(bytes, offset, length, Charsets.US_ASCII)
+
+    private fun readUInt16(bytes: ByteArray, offset: Int): Int =
+        (bytes[offset].toInt() and 0xff) or ((bytes[offset + 1].toInt() and 0xff) shl 8)
+
+    private fun readUInt32(bytes: ByteArray, offset: Int): Long =
+        (bytes[offset].toLong() and 0xff) or
+            ((bytes[offset + 1].toLong() and 0xff) shl 8) or
+            ((bytes[offset + 2].toLong() and 0xff) shl 16) or
+            ((bytes[offset + 3].toLong() and 0xff) shl 24)
+
+    private fun formatTime(seconds: Double) = "%.2f".format(java.util.Locale.US, seconds)
 
     private fun percentile(sorted: List<Double>, fraction: Double): Double {
         val index = ((sorted.size - 1) * fraction).toInt().coerceIn(0, sorted.lastIndex)
@@ -177,5 +258,6 @@ class RecordedPitchCorpusTest {
         const val ANALYSIS_RATE = TARGET_RATE / DECIMATION
         const val WINDOW_SIZE = 2_048
         const val HOP_SIZE = 1_024
+        const val NOTE_SPLIT_CENTS = 75.0
     }
 }
