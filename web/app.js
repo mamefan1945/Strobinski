@@ -161,7 +161,7 @@
     if(source){try{source.disconnect()}catch{}source=null;}
     if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
     if(audioContext){await audioContext.close();audioContext=null;}
-    analyser=null;pitchState=null;lastCents=null;start.textContent='TAP TO LISTEN';start.disabled=false;$('status').textContent='Microphone stopped.';
+    analyser=null;pitchState=null;lastCents=null;harmonicFrequencies=Array(7).fill(null);start.textContent='TAP TO LISTEN';start.disabled=false;$('status').textContent='Microphone stopped.';updateStringGuidance(null,null,null,null);drawGauge();
     lastFrame=0;
   }
   start.addEventListener('click',async()=>{
@@ -176,7 +176,7 @@
       active=true;start.textContent='LISTENING · TAP TO STOP';$('status').textContent='Listening…';lastAnalysis=0;lastFrame=0;
       try{wakeLock=await navigator.wakeLock?.request('screen');}catch{wakeLock=null;}
       const devices=await navigator.mediaDevices.enumerateDevices(),select=$('input-device'),chosen=select.value;select.innerHTML='<option value="">System default</option>';devices.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=chosen;
-    }catch(error){$('status').textContent='Microphone unavailable: '+(error.message||error);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;}
+    }catch(error){$('status').textContent='Microphone unavailable: '+(error.message||error);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(audioContext){try{await audioContext.close();}catch{}audioContext=null;}analyser=null;}
     finally{start.disabled=false;}
   });
   a4.addEventListener('input',()=>{$('a4-value').textContent=Number(a4.value).toFixed(1)+' Hz';$('a4-header').textContent='A4  '+Math.round(Number(a4.value))+' Hz';localStorage.setItem('a4',a4.value);});
