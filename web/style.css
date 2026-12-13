@@ -12,11 +12,10 @@ button,select{font:inherit}
 .icon-button,.text-button{border:0;background:transparent;color:#5be7d0;padding:6px 5px;cursor:pointer;font-size:10px;font-weight:700;letter-spacing:.7px}
 .icon-button{font-size:25px;line-height:1;padding:3px}
  .instrument-panel{flex:0 0 150px;min-height:130px;margin-top:7px;padding:17px 18px 12px;border-radius:16px;background:#111a22;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 8px #0004}
-.instrument-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.instrument-top{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 #instrument{min-width:0;max-width:72%;border:0;outline:0;background:transparent;color:#5be7d0;font-size:11px;font-weight:800;letter-spacing:.6px;text-overflow:ellipsis}
 #instrument option{background:#111821;color:#f3f7fa}
 #listen-state,.listen-toggle{font-size:11px;font-weight:700;white-space:nowrap;color:#f3f7fa;background:transparent;border:0;padding:5px 0;cursor:pointer;letter-spacing:.3px}
-#instrument-guidance{text-align:center;color:#8493a5;font-size:14px;letter-spacing:.6px;padding:8px 0}
 .fingering-legend{display:flex;justify-content:center;gap:12px;color:#8493a5;font-size:11px;white-space:nowrap}
 .history-panel{height:44px;flex:0 0 44px;margin-top:5px;border:1px solid #52606d;border-radius:7px;padding:6px 7px 3px;display:flex;flex-direction:column;color:#8493a5;font-size:11px;letter-spacing:1px;overflow:hidden}
 #history{width:100%;height:34px;display:block;flex:1}
@@ -42,7 +41,6 @@ footer{display:none}
 .string-chip{border:1px solid #43515e;border-radius:7px;background:#0b1118;color:#9aa8b5;padding:4px 8px;font-size:10px;font-family:ui-monospace,monospace}
 .string-chip.selected{border-color:#5be7d0;color:#5be7d0;background:#10231f}
 .instrument-visual{min-height:24px;text-align:center;color:#d5dce3;font-size:10px;letter-spacing:.8px;font-weight:700}
-.instrument-visual:after{content:attr(data-status);display:block;margin-top:3px;color:#8493a5;font-size:9px;font-weight:400;letter-spacing:.2px}
 #preset{min-width:0;max-width:46%;border:0;background:transparent;color:#d5dce3;font-size:10px;font-weight:700;text-align:right}
 .settings-panel select,.tone-panel select{width:100%;background:#0b1118;color:#f3f7fa;border:1px solid #43515e;border-radius:7px;padding:8px;font-size:12px;margin:2px 0 10px}
 .tone-panel{position:absolute;z-index:6;left:16px;right:16px;top:60px;max-width:600px;margin:auto;padding:16px;border:1px solid #52606d;border-radius:14px;background:#111821;box-shadow:0 12px 40px #000c;text-align:left}
@@ -53,7 +51,6 @@ footer{display:none}
 .tone-presets button{flex:1;border:1px solid #43515e;background:#0b1118;color:#5be7d0;border-radius:7px;padding:7px 2px;font-size:10px}
 #tone-play{display:block;width:100%;border:1px solid #5be7d0;border-radius:8px;padding:12px;margin-top:12px}
 
-.instrument-name{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#5be7d0;font-size:11px;font-weight:800;letter-spacing:.8px}
 .instrument-panel.duduk{flex-basis:180px;min-height:170px}
 .instrument-svg{display:block;width:100%;height:88px;max-height:100%;overflow:visible}
 .instrument-panel.duduk .instrument-svg{height:118px}
@@ -108,3 +105,5 @@ footer{display:none}
 
 .mode-button[data-mode="harmonic"]{border-color:#42f58d;background:#10251e;color:#8fffb9}
 .mode-button[data-mode="harmonic"] i{background:#42f58d;box-shadow:0 0 8px #42f58d88}
+
+.preset-notes{color:#8493a5;font:10px/1.7 ui-monospace,monospace;overflow-wrap:anywhere;max-height:130px;overflow:auto;margin:4px 0 12px}
