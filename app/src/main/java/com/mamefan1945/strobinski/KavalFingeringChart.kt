@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 
 
 private enum class KavalHoleState { OPEN, HALF, CLOSED, SUPPORT }
-private data class KavalFingering(val note: String, val holes: String) {
+private data class KavalFingering(val note: String, val register: String, val holes: String) {
     // Seven front holes, top to bottom, followed by the rear thumb hole.
     // Support is a holding annotation on a front hole, never an extra hole or thumb state.
     init {
@@ -43,52 +43,55 @@ private data class KavalFingering(val note: String, val holes: String) {
 
 /**
  * Transcribed once from Zhivko Vasilev's D-kaval fingering chart.
- * O=open, H=half-covered, C=covered. The app uses only this bundled data;
+ * Seven front holes (top-to-bottom) followed by the thumb hole.\n * O=open, H=half-covered, C=covered, S=covered support. The app uses only this bundled data;
  * the reference PDF is not downloaded, rendered, or required at runtime.
  */
 private val dKavalFingerings = listOf(
-    // Low register
-    KavalFingering("D4",   "CCCCCCCC"),
-    KavalFingering("D#4",  "CCCCCCCH"),
-    KavalFingering("E4",   "CCCCCOOO"),
-    KavalFingering("F4",   "CCCCOOOO"),
-    KavalFingering("F#4",  "CCCCOOOO"),
-    KavalFingering("G4",   "CCCOOOOH"),
-    KavalFingering("G#4",  "CCCOOOOH"),
-    KavalFingering("A4",   "CCOOOOOH"),
-    KavalFingering("A#4",  "OOHOOOOH"),
-    KavalFingering("B4",   "OCCCC CCH".replace(" ", "")),
-    KavalFingering("C5",   "OOHOOOH O".replace(" ", "")),
-    // Low-middle register
-    KavalFingering("D5",   "CCCCCCCC"),
-    KavalFingering("D#5",  "CCCCCCCH"),
-    KavalFingering("E5",   "CCCCCOOO"),
-    KavalFingering("F5",   "CCCCOOOO"),
-    KavalFingering("F#5",  "CCCCOOOO"),
-    KavalFingering("G5",   "CCCOOOOH"),
-    KavalFingering("G#5",  "CCCOOOOH"),
-    KavalFingering("A5",   "CCOOOOOH"),
-    KavalFingering("A#5",  "OOHCOOOH"),
-    // High-middle register
-    KavalFingering("A5",   "CCCCCCCC"),
-    KavalFingering("A#5",  "CCCCCCCH"),
-    KavalFingering("B5",   "CCCCCOOO"),
-    KavalFingering("C6",   "CCCCOOOO"),
-    KavalFingering("C#6",  "CCCCOOOO"),
-    KavalFingering("D6",   "CCCOOOOH"),
-    KavalFingering("D#6",  "CCCOOOOH"),
-    KavalFingering("E6",   "CCOOOOOH"),
-    KavalFingering("F6",   "OOHOOOOH"),
-    KavalFingering("F#6",  "OCCCCOOH"),
-    // High register
-    KavalFingering("F#6",  "CCCCCCCC"),
-    KavalFingering("G6",   "CCCCCCCH"),
-    KavalFingering("G#6",  "CCCCCOOO"),
-    KavalFingering("A6",   "CCCCOOOO"),
-    KavalFingering("A#6",  "CCCCOOOO"),
-    KavalFingering("B6",   "CCCOOOOH"),
-    KavalFingering("C7",   "CCOOOOOH"),
-    KavalFingering("C#7",  "OOHOOOOH")
+    // Low register — transcribed from page 1, left to right.
+    KavalFingering("D4", "Low", "CCCCCCCC"),
+    KavalFingering("D#4", "Low", "CCCCCC HC".replace(" ", "")),
+    KavalFingering("E4", "Low", "CCCCCCOC"),
+    KavalFingering("F4", "Low", "CCCCCOOC"),
+    KavalFingering("F#4", "Low", "CCCCOOOC"),
+    KavalFingering("G4", "Low", "CCCOOOSC"),
+    KavalFingering("G#4", "Low", "CCOOOOSC"),
+    KavalFingering("A4", "Low", "COOOOOSC"),
+    KavalFingering("A#4", "Low", "OSOOOOSC"),
+    KavalFingering("B4", "Low", "CCCCCCSO"),
+    KavalFingering("C5", "Low", "OOSOOOSO"),
+
+    // Low-middle register.
+    KavalFingering("D5", "Low-mid", "CCCCCCCC"),
+    KavalFingering("D#5", "Low-mid", "CCCCCC HC".replace(" ", "")),
+    KavalFingering("E5", "Low-mid", "CCCCCCOC"),
+    KavalFingering("F5", "Low-mid", "CCCCCOOC"),
+    KavalFingering("F#5", "Low-mid", "CCCCOOOC"),
+    KavalFingering("G5", "Low-mid", "CCCOOOSC"),
+    KavalFingering("G#5", "Low-mid", "CCOOOOSC"),
+    KavalFingering("A5", "Low-mid", "COOOOOSC"),
+    KavalFingering("A#5", "Low-mid", "OCOOOOSC"),
+
+    // High-middle register.
+    KavalFingering("A5", "High-mid", "CCCCCCCC"),
+    KavalFingering("A#5", "High-mid", "CCCCCC HC".replace(" ", "")),
+    KavalFingering("B5", "High-mid", "CCCCCCOC"),
+    KavalFingering("C6", "High-mid", "CCCCCOOC"),
+    KavalFingering("C#6", "High-mid", "CCCCOOOC"),
+    KavalFingering("D6", "High-mid", "CCOOOOSC"),
+    KavalFingering("D#6", "High-mid", "COOOOOSC"),
+    KavalFingering("E6", "High-mid", "COOOOOSC"),
+    KavalFingering("F6", "High-mid", "OSOOOOSC"),
+    KavalFingering("F#6", "High-mid", "COOOOOSO"),
+
+    // High register.
+    KavalFingering("F#6", "High", "CCCCOOCC"),
+    KavalFingering("G6", "High", "CCCOOOCC"),
+    KavalFingering("G#6", "High", "CCOOO OCC".replace(" ", "")),
+    KavalFingering("A6", "High", "COOOOOCC"),
+    KavalFingering("A#6", "High", "COCCOOCC"),
+    KavalFingering("B6", "High", "OCCOOOCC"),
+    KavalFingering("C7", "High", "CCCCCCOC"),
+    KavalFingering("C#7", "High", "CCOCCOOC")
 )
 
 private fun normalizeKavalNote(note: String): String =
@@ -120,14 +123,14 @@ internal fun KavalFingeringChart(instrumentId: String, presetId: String, detecte
                     "Play a charted D-kaval note",
                     color = Color(0xFF8493A5), fontSize = 9.sp
                 )
-                matchingFingerings.size == 1 -> KavalPatternRow(matchingFingerings.single(), null, compact = false)
+                matchingFingerings.size == 1 -> KavalPatternRow(matchingFingerings.single(), matchingFingerings.single().register, compact = false)
                 else -> Column(
                     Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(0.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     matchingFingerings.forEachIndexed { index, pattern ->
-                        KavalPatternRow(pattern, "Pattern ${index + 1}", compact = true)
+                        KavalPatternRow(pattern, pattern.register, compact = true)
                     }
                 }
             }
