@@ -136,3 +136,11 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 ## Kaval half-hole visual correction (2026-12-13)
 
 - Half-covered front and thumb holes are drawn as an exact 50/50 white-and-black split; the previous grey fill has been removed.
+
+
+## Kaval support-hole representation (2026-12-13)
+
+- Added an explicit `S` state to the bundled eight-marker fingering encoding: seven front-hole positions plus the rear thumb position.
+- `S` renders as a diagonally hatched covered support marker. It is not an additional hole and is a display/holding annotation only; detected pitch remains the audio detector's result.
+- Added the support symbol to the on-screen legend.
+- **Still outstanding:** the source chart's individual support annotations have not yet been mapped into the note table, and the existing note transcription/duplicate-note ambiguity remains unverified. Do not treat the table as authoritative until that source-to-data pass is completed.
