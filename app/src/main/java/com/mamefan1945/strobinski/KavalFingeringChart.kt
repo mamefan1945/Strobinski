@@ -104,7 +104,7 @@ internal fun KavalFingeringChart(instrumentId: String, presetId: String, detecte
                 Text("Play a charted D-kaval note", color = Color(0xFF8493A5), fontSize = 9.sp)
             } else {
                 Canvas(Modifier.fillMaxWidth().height(66.dp)) {
-                    val radius = 7.dp.toPx()
+                    val radius = 4.dp.toPx() // Keep all eight markers distinct within the compact chart.
                     val frontX = size.width * 0.54f
                     val top = 5.dp.toPx()
                     val step = (size.height - 10.dp.toPx()) / 6f
