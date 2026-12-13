@@ -133,19 +133,16 @@
     const host=$('instrument-visual'),id=selectedInstrument.id,note=detectedNote||null,midi=note?catalog.parseNote(note):null;
     // Match Android's measured-string selection independently of the display order.
     // Do not infer the active line from a display-sorted array: retain catalog indices.
-    const active=Number.isInteger(target?.index)?target.index:(midi===null?null:(()=>{
-      const candidates=selectedPreset.strings.map((n,index)=>({index,m:catalog.parseNote(n)})).filter(x=>x.m!==null);
-      if(!candidates.length)return null;
-      // A fretted note is normally several semitones above its open string.
-      // Always identify the nearest playable string instead of requiring the
-      // detected pitch to be within one semitone of an open-string target.
-      const playable=candidates.filter(x=>midi>=x.m&&midi-x.m<=24);
-      const best=(playable.length?playable:candidates).sort((a,b)=>
-        playable.length?(midi-a.m)-(midi-b.m):Math.abs(a.m-midi)-Math.abs(b.m-midi)
-      )[0];
-      return best.index;
-    })());
-    const wrap=(label,svg,height=90)=>'<div class="visual-title">'+label+' <span>'+(note||'LISTENING')+'</span></div><svg class="instrument-svg" viewBox="0 0 500 '+height+'" role="img" aria-label="'+label+'">'+svg+'</svg>';
+    const fretted=['guitar','bass_guitar','mandolin','banjo'].includes(id);
+    const candidates=selectedPreset.strings.map((n,index)=>({index,n,m:catalog.parseNote(n)})).filter(x=>x.m!==null);
+    // For fretted instruments derive the physical string from the detected pitch,
+    // not the open-string target matcher (which intentionally returns null for
+    // most fretted notes). The closest playable open string is the string used.
+    const playable=midi===null?[]:candidates.filter(x=>midi>=x.m&&midi-x.m<=24);
+    const inferred=playable.length?playable.reduce((a,b)=>midi-a.m<=midi-b.m?a:b):null;
+    const active=fretted?(inferred?.index??null):(Number.isInteger(target?.index)?target.index:null);
+    const activeName=active===null?null:selectedPreset.strings[active];
+    const wrap=(label,svg,height=90)=>'<div class="visual-title">'+label+' <span>'+(activeName?'STRING '+activeName:(note||'LISTENING'))+'</span></div><svg class="instrument-svg" viewBox="0 0 500 '+height+'" role="img" aria-label="'+label+(activeName?' active string '+activeName:'')+'">'+svg+'</svg>';
     if(id==='bulgarian_kaval'&&selectedPreset.id==='d'){
       const matches=note?fingerings.find(note):[];
       const renderPattern=(entry,index)=>{
@@ -175,7 +172,7 @@
     if(id==='flute'||id==='turkish_ney'){
       let svg='<rect x="235" y="5" width="30" height="100" rx="14" fill="#9a7954"/>';for(let i=0;i<6;i++)svg+='<circle cx="250" cy="'+(16+i*17)+'" r="5" fill="'+(midi!==null&&i===((midi%6+6)%6)?'#5be7d0':'#26313b')+'"/>';host.innerHTML=wrap((id==='flute'?'FLUTE':'NEY')+' · NOTE REFERENCE',svg);return;
     }
-    const fretted=['guitar','bass_guitar','mandolin','banjo'].includes(id),strings=selectedPreset.strings.map((n,i)=>({n,i,m:catalog.parseNote(n)})),displayStrings=fretted?(id==='guitar'?strings.slice().reverse():strings.slice().sort((a,b)=>Number(b.m)-Number(a.m))):strings,left=fretted?65:35,right=475,top=18,bottom=82,count=displayStrings.length,spacing=(bottom-top)/Math.max(1,count-1);
+    const strings=selectedPreset.strings.map((n,i)=>({n,i,m:catalog.parseNote(n)})),displayStrings=fretted?(id==='guitar'?strings.slice().reverse():strings.slice().sort((a,b)=>Number(b.m)-Number(a.m))):strings,left=fretted?65:35,right=475,top=18,bottom=82,count=displayStrings.length,spacing=(bottom-top)/Math.max(1,count-1);
     let svg='';if(fretted){svg+='<rect x="'+(left-14)+'" y="9" width="24" height="82" rx="5" fill="#76583d"/><rect x="'+left+'" y="14" width="'+(right-left)+'" height="72" fill="#5b4636"/>';for(let f=0;f<=5;f++){const xx=left+(right-left)*(f/6);svg+='<path d="M '+xx+' 14 V 86" stroke="#8796a6" stroke-width="'+(f===0?3:1.5)+'"/>';}}
     displayStrings.forEach((st,i)=>{const y=count===1?50:top+i*spacing,on=active===st.i;
       if(on)svg+='<rect x="0" y="'+(y-7)+'" width="500" height="14" rx="7" fill="rgba(91,231,208,.16)"/>';
