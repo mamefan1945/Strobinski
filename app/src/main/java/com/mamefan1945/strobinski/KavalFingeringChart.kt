@@ -115,24 +115,20 @@ internal fun KavalFingeringChart(instrumentId: String, presetId: String, detecte
                 color = Color(0xFFF3F7FA), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
         }
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            if (fingering == null) {
-                val message = if (matchingFingerings.size > 1) {
-                    "Multiple chart patterns for ${note ?: detectedNote}"
-                } else {
-                    "Play a charted D-kaval note"
-                }
-                Text(message, color = Color(0xFF8493A5), fontSize = 9.sp)
-            } else {
-                Canvas(Modifier.fillMaxWidth().height(66.dp)) {
-                    val radius = 7.dp.toPx()
-                    val step = minOf(30.dp.toPx(), (size.width - 48.dp.toPx()) / 6f)
-                    val firstX = size.width / 2f - step * 3f
-                    val frontY = 42.dp.toPx()
-                    fingering.states.take(7).forEachIndexed { index, state ->
-                        drawKavalDot(firstX + step * index, frontY, radius, state)
+            when {
+                matchingFingerings.isEmpty() -> Text(
+                    "Play a charted D-kaval note",
+                    color = Color(0xFF8493A5), fontSize = 9.sp
+                )
+                matchingFingerings.size == 1 -> KavalPatternRow(matchingFingerings.single(), null, compact = false)
+                else -> Column(
+                    Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    matchingFingerings.forEachIndexed { index, pattern ->
+                        KavalPatternRow(pattern, "Pattern ${index + 1}", compact = true)
                     }
-                    // The rear thumb hole sits above-left of the first front hole.
-                    drawKavalDot(firstX - 19.dp.toPx(), 13.dp.toPx(), radius, fingering.states[7])
                 }
             }
         }
@@ -141,6 +137,29 @@ internal fun KavalFingeringChart(instrumentId: String, presetId: String, detecte
             Text("◐", color = Color.White, fontSize = 9.sp); Text(" half  ", color = Color(0xFF8493A5), fontSize = 8.sp)
             Text("●", color = Color(0xFF080808), fontSize = 9.sp); Text(" covered  ", color = Color(0xFF8493A5), fontSize = 8.sp)
             Text("▨", color = Color.White, fontSize = 9.sp); Text(" support", color = Color(0xFF8493A5), fontSize = 8.sp)
+        }
+    }
+}
+
+@Composable
+private fun KavalPatternRow(fingering: KavalFingering, label: String?, compact: Boolean) {
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(0.dp)
+    ) {
+        if (label != null) {
+            Text(label, color = Color(0xFF5BE7D0), fontSize = 7.sp, lineHeight = 8.sp)
+        }
+        Canvas(Modifier.fillMaxWidth().height(if (compact) 31.dp else 66.dp)) {
+            val radius = (if (compact) 4.5f else 7f).dp.toPx()
+            val step = minOf((if (compact) 22f else 30f).dp.toPx(), (size.width - 48.dp.toPx()) / 6f)
+            val firstX = size.width / 2f - step * 3f
+            val frontY = if (compact) 22.dp.toPx() else 42.dp.toPx()
+            fingering.states.take(7).forEachIndexed { index, state ->
+                drawKavalDot(firstX + step * index, frontY, radius, state)
+            }
+            drawKavalDot(firstX - 19.dp.toPx(), if (compact) 6.dp.toPx() else 13.dp.toPx(), radius, fingering.states[7])
         }
     }
 }
