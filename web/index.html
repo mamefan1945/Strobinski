@@ -65,12 +65,16 @@
     </section>
 
     <section class="tone-panel" id="tone-panel" hidden><div class="settings-heading"><strong>TONE GENERATOR</strong><button id="tone-close" class="text-button">CLOSE</button></div>
-      <label for="tone-frequency">Frequency <output id="tone-frequency-value">440.000 Hz</output></label><input id="tone-frequency" type="range" min="20" max="12000" step="0.01" value="440">
+      <label for="tone-frequency-text">Frequency</label><input id="tone-frequency-text" type="number" min="20" max="12000" step="0.001" value="440.000">
+      <label for="tone-frequency">FREQUENCY ADJUST <output id="tone-frequency-value">440.000 Hz</output></label><input id="tone-frequency" type="range" min="0" max="1" step="0.001" value="0.565">
+      <div class="tone-presets"><button data-tone-step="-1">−1 Hz</button><button data-tone-step="-0.1">−0.1</button><button data-tone-step="0.1">+0.1</button><button data-tone-step="1">+1 Hz</button></div>
+      <div id="tone-note" class="tone-note">A4 · 440.000 Hz</div>
       <div class="tone-presets"><button data-tone="440">A4</button><button data-tone="220">A3</button><button data-tone="880">A5</button><button data-tone="261.626">C4</button><button data-tone="329.628">E4</button></div>
       <label for="tone-waveform">Waveform</label><select id="tone-waveform"><option value="sine">Sine</option><option value="square">Square</option><option value="triangle">Triangle</option><option value="sawtooth">Sawtooth</option></select>
       <label for="tone-harmonics">Harmonic content <output id="tone-harmonics-value">8</output></label><input id="tone-harmonics" type="range" min="1" max="31" value="8">
       <label for="tone-volume">Output level <output id="tone-volume-value">18%</output></label><input id="tone-volume" type="range" min="0" max="80" value="18">
-      <button id="tone-play" class="listen-toggle">PLAY TONE</button></section>
+      <button id="tone-play" class="listen-toggle">PLAY TONE</button>
+      <div class="tone-self-test"><strong>INTERNAL PITCH-ENGINE SELF-TEST</strong><p>Analyzes known digital signals directly, bypassing speaker and microphone.</p><button id="tone-self-test">RUN SELF-TEST</button><output id="tone-self-test-result"></output></div></section>
     <footer>Audio is processed locally in this browser. No recording is uploaded.</footer>
   </main>
   <script src="./instruments.js"></script>
