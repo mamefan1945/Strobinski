@@ -31,8 +31,8 @@
     if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(w*dpr))canvas.width=canvas.height=Math.round(w*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,w);
     const cx=300,cy=306,side=600,rim=side*.035,face=side*.465;
-    const brass=ctx.createRadialGradient(cx-100,cy-150,20,cx,cy,face+rim*2);
-    brass.addColorStop(0,'#f0d18b');brass.addColorStop(.22,'#b8873e');brass.addColorStop(.43,'#604018');brass.addColorStop(.62,'#e1bc70');brass.addColorStop(.82,'#795027');brass.addColorStop(1,'#d5a95d');
+    const brass=ctx.createConicGradient(0,cx,cy);
+    ['#68451f','#e1bc70','#9a682e','#f0d18b','#795027','#d5a95d','#68451f'].forEach((color,i)=>brass.addColorStop(i/6,color));
     ctx.beginPath();ctx.arc(cx,cy,face+rim*1.9,0,TAU);ctx.fillStyle='#17130e';ctx.fill();
     ctx.beginPath();ctx.arc(cx,cy,face+rim*1.45,0,TAU);ctx.strokeStyle=brass;ctx.lineWidth=rim*1.7;ctx.stroke();
     for(let i=0;i<240;i++){const a=TAU*i/240,ri=face+rim*.60,ro=face+rim*2.30;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*ri,cy+Math.sin(a)*ri);ctx.lineTo(cx+Math.cos(a)*ro,cy+Math.sin(a)*ro);ctx.strokeStyle=i%3===0?'rgba(255,229,163,.23)':'rgba(96,64,24,.16)';ctx.lineWidth=side*.0011;ctx.stroke();}
@@ -164,9 +164,15 @@
     if(source){try{source.disconnect()}catch{}source=null;}
     if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
     if(audioContext){await audioContext.close();audioContext=null;}
-    analyser=null;pitchState=null;lastCents=null;harmonicFrequencies=Array(7).fill(null);start.textContent='TAP TO LISTEN';start.disabled=false;$('status').textContent='Microphone stopped.';updateInstrumentVisual(null,null);drawGauge();
+    analyser=null;pitchState=null;lastCents=null;harmonicFrequencies=Array(7).fill(null);start.textContent='TAP TO LISTEN';start.disabled=false;$('status').textContent='TAP THE SCREEN TO ENABLE THE MICROPHONE';updateInstrumentVisual(null,null);drawGauge();
     lastFrame=0;
   }
+  // Browsers require a user gesture for microphone permission. Keep the tuner face clean
+  // like Android; the first tap on the instrument or dial starts listening.
+  document.querySelector('.app').addEventListener('pointerdown',event=>{
+    if(active||event.target.closest('button,select,input,textarea,a,[role="button"]'))return;
+    start.click();
+  });
   start.addEventListener('click',async()=>{
     if(active){await stop();return;}
     start.disabled=true;$('status').textContent='Requesting microphone access…';stabilizer=new dsp.PitchStabilizer();
@@ -176,7 +182,7 @@
       detector=new dsp.YinPitchDetector(audioContext.sampleRate/4,selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);harmonicAnalyzer=new dsp.HarmonicAnalyzer(audioContext.sampleRate,selectedInstrument.harmonicCeilingHz);
       analyser=audioContext.createAnalyser();analyser.fftSize=8192;analyser.smoothingTimeConstant=0;
       source=audioContext.createMediaStreamSource(stream);source.connect(analyser);
-      active=true;start.textContent='LISTENING · TAP TO STOP';$('status').textContent='Listening…';lastAnalysis=0;lastFrame=0;
+      active=true;start.textContent='LISTENING';$('status').textContent='LISTENING';lastAnalysis=0;lastFrame=0;
       try{wakeLock=await navigator.wakeLock?.request('screen');wakeLock?.addEventListener('release',()=>{wakeLock=null;});}catch{wakeLock=null;}
       const devices=await navigator.mediaDevices.enumerateDevices().catch(()=>[]),select=$('input-device'),chosen=select.value;select.innerHTML='<option value="">System default</option>';devices.filter(d=>d.kind==='audioinput').forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Microphone';select.append(o);});select.value=chosen;
     }catch(error){active=false;if(wakeLock){try{await wakeLock.release();}catch{}wakeLock=null;}$('status').textContent='Microphone unavailable: '+(error.message||error);start.textContent='TAP TO LISTEN';if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(audioContext){try{await audioContext.close();}catch{}audioContext=null;}analyser=null;}
