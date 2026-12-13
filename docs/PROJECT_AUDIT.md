@@ -64,6 +64,10 @@ Automated tests were added for density scaling and temperament target-frequency 
 
 - **Pitch-history layout stability:** the chart now reserves a fixed-height slot from first composition and shows an idle baseline until samples arrive, so the portrait dial does not jump when history becomes available.
 
+## Resolved layout issue (2026-12-13)
+
+- **Landscape pitch-history sizing:** the graph is a slim 22dp strip with an 11dp trace, distinct from the large dial; portrait retains its fixed 38dp history slot.
+
 ## Maintenance rule
 
 Before recommending an enhancement, compare it with the Implemented and Defects sections above and with the current `main` branch. Do not re-propose implemented capabilities as new features. Treat this ledger as a snapshot and update it after subsequent commits.
