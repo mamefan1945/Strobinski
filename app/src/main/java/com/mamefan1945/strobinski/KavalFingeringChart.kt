@@ -22,12 +22,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 
-private enum class KavalHoleState { OPEN, HALF, CLOSED }
+private enum class KavalHoleState { OPEN, HALF, CLOSED, SUPPORT }
 private data class KavalFingering(val note: String, val holes: String) {
     // Seven front holes, top to bottom, followed by the rear thumb hole.
-    init { require(holes.length == 8 && holes.all { it in "OHC" }) }
+    // Support is a holding annotation on a front hole, never an extra hole or thumb state.
+    init {
+        require(holes.length == 8) { "A kaval fingering must contain seven front holes and one thumb hole" }
+        require(holes.take(7).all { it in "OHCS" }) { "Front-hole states must be O, H, C, or S" }
+        require(holes[7] in "OHC") { "The thumb hole cannot be a support hole" }
+    }
     val states: List<KavalHoleState> get() = holes.map {
-        when (it) { 'O' -> KavalHoleState.OPEN; 'H' -> KavalHoleState.HALF; else -> KavalHoleState.CLOSED }
+        when (it) {
+            'O' -> KavalHoleState.OPEN
+            'H' -> KavalHoleState.HALF
+            'S' -> KavalHoleState.SUPPORT
+            else -> KavalHoleState.CLOSED
+        }
     }
 }
 
