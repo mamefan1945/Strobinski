@@ -133,3 +133,5 @@ footer{display:none}
 @media(min-width:700px){.app{max-width:760px;padding-left:24px;padding-right:24px}}
 }
 
+
+.brand .build-info{display:block;margin:2px 0 0;color:#647487;font:8px/1.2 ui-monospace,monospace;letter-spacing:.15px;white-space:nowrap}
