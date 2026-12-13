@@ -173,3 +173,9 @@ These are tracked as unresolved correctness/visual issues, not as completed work
 - Corrected the fingering states to match the chart's seven front holes (top-to-bottom) followed by the thumb state. Covered support markings are encoded as `S` in one of the seven existing front-hole positions; the thumb remains independently covered/open as shown.
 - Retained separate register labels so repeated pitches can show both source-chart alternatives (notably A5 and F#6) rather than collapsing them.
 - This is a source transcription, not a claim that every fingering has been independently acoustically tested. The PDF remains documentation only and is not an app runtime dependency.
+
+
+## Settings About section (2026-12-13)
+
+- Added an About panel at the bottom of Settings with the Strobinski name, “Precision strobe tuner” descriptor, a concise feature summary, and installed app version name/code.
+- Version details are read from Android package metadata, so they follow the installed build rather than a hard-coded display string.
