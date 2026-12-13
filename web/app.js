@@ -7,9 +7,9 @@
       ? `BUILD ${build.number}.${build.attempt} · ${build.datetime} UTC · ${build.commit}`
       : 'BUILD DEV · LOCAL';
   }
-    const catalog=window.StrobinskiCatalog,dsp=window.StrobinskiDSP,fingerings=window.StrobinskiFingerings,tuningStore=window.StrobinskiTunings.createStore(localStorage);
+    const catalog=window.StrobinskiCatalog,dsp=window.StrobinskiDSP,fingerings=window.StrobinskiFingerings,tuningStore=window.StrobinskiTunings.createStore(localStorage),customInstrumentStore=window.StrobinskiCustomInstruments.createStore(localStorage);
   const instrumentSelect=$('instrument'),presetSelect=$('preset'),temperament=$('temperament');
-  let selectedInstrument=catalog.instrument(localStorage.getItem('instrument')||catalog.instruments[0].id);
+  const getInstrumentById=id=>customInstrumentStore.list().find(x=>x.id===id)||catalog.instrument(id);\n  const allInstruments=()=>[...catalog.instruments,...customInstrumentStore.list()];\n  let selectedInstrument=getInstrumentById(localStorage.getItem('instrument')||catalog.instruments[0].id);
   let selectedPresetId=localStorage.getItem('preset')||selectedInstrument.presets[0].id;
   const customTuningInstruments=new Set(['guitar','bass_guitar','banjo','mandolin','turkish_oud','cello','viola','violin']);
   const settingsIds=['a4','tolerance','sensitivity','density','damping'];
@@ -153,14 +153,14 @@
   let selectedPreset=getPresetById(selectedInstrument,selectedPresetId);
   const customDialog=$('custom-tuning-dialog');let editingCustomId=null;
   function openCustomEditor(record=null){editingCustomId=record?.id||null;$('custom-tuning-title').textContent=record?'EDIT CUSTOM TUNING':'CREATE CUSTOM TUNING';$('custom-tuning-name').value=record?.name||'';$('custom-tuning-notes').value=(record?.strings||selectedPreset.strings).join(' ');$('custom-tuning-error').textContent='';$('custom-tuning-save').textContent=record?'SAVE CHANGES':'SAVE TUNING';customDialog.showModal();$('custom-tuning-name').focus();}
-  function refreshCustomTuningControls(){const supported=customTuningInstruments.has(selectedInstrument.id);$('custom-tuning-actions').hidden=!supported;const custom=Boolean(selectedPreset.custom);$('custom-tuning-edit').hidden=!custom;$('custom-tuning-delete').hidden=!custom;}
+  function refreshCustomTuningControls(){const supported=customTuningInstruments.has(selectedInstrument.id)||(selectedInstrument.customInstrument&&selectedInstrument.kind==='strings');$('custom-tuning-actions').hidden=!supported;const custom=Boolean(selectedPreset.custom);$('custom-tuning-edit').hidden=!custom;$('custom-tuning-delete').hidden=!custom;const customProfile=Boolean(selectedInstrument.customInstrument);$('custom-instrument-edit').hidden=!customProfile;$('custom-instrument-delete').hidden=!customProfile;}
   $('custom-tuning-add').addEventListener('click',()=>openCustomEditor());
   $('custom-tuning-edit').addEventListener('click',()=>{if(selectedPreset.custom)openCustomEditor(selectedPreset);});
   $('custom-tuning-close').addEventListener('click',()=>customDialog.close());$('custom-tuning-cancel').addEventListener('click',()=>customDialog.close());
   $('custom-tuning-save').addEventListener('click',()=>{try{const notes=$('custom-tuning-notes').value;if(selectedInstrument.id==='turkish_oud'&&notes.trim().replace(/,/g,' ').split(/\s+/).filter(Boolean).length!==6)throw new Error('Turkish Oud has six courses. Enter exactly six course notes in the displayed order.');const record=tuningStore.save(selectedInstrument.id,{id:editingCustomId,name:$('custom-tuning-name').value,strings:notes});selectedPresetId=record.id;customDialog.close();populateSelectors();}catch(error){$('custom-tuning-error').textContent=error.message||'Could not save this tuning.';}});
   $('custom-tuning-delete').addEventListener('click',()=>{if(!selectedPreset.custom)return;tuningStore.remove(selectedInstrument.id,selectedPreset.id);selectedPresetId=selectedInstrument.presets[0].id;populateSelectors();});
   function populateSelectors(){
-    instrumentSelect.innerHTML='';catalog.instruments.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;instrumentSelect.append(o);});instrumentSelect.value=selectedInstrument.id;
+    instrumentSelect.innerHTML='';allInstruments().forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.customInstrument?'★ '+x.name:x.name;instrumentSelect.append(o);});instrumentSelect.value=selectedInstrument.id;
     selectedPreset=getPresetById(selectedInstrument,selectedPresetId);selectedPresetId=selectedPreset.id;presetSelect.innerHTML='';[...selectedInstrument.presets,...tuningStore.list(selectedInstrument.id)].forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.custom?'★ '+x.name:x.name;presetSelect.append(o);});presetSelect.value=selectedPreset.id;
     $('preset-label').textContent=selectedInstrument.subOptionLabel;$('preset-notes').textContent=selectedPreset.strings.join('   ');refreshCustomTuningControls();
     $('instrument-panel').classList.toggle('duduk',selectedInstrument.id==='armenian_duduk');renderInstrumentVisual(null,null);
@@ -177,7 +177,7 @@
     const host=$('instrument-visual'),id=selectedInstrument.id,note=detectedNote||null,midi=note?catalog.parseNote(note):null;
     // Android highlights only a measured open-string match. Fretted notes are
     // shown independently as position markers on every playable string.
-    const fretted=['guitar','bass_guitar','mandolin','banjo'].includes(id);
+    const fretted=selectedInstrument.customInstrument?selectedInstrument.kind==='strings'&&selectedInstrument.fretted:['guitar','bass_guitar','mandolin','banjo'].includes(id);
     const active=Number.isInteger(target?.index)?target.index:null;
     const activeName=active===null?null:selectedPreset.strings[active];
     const wrap=(label,svg,height=90)=>'<div class="visual-title">'+label+' <span>'+(activeName?'STRING '+activeName:(note||'LISTENING'))+'</span></div><svg class="instrument-svg" viewBox="0 0 500 '+height+'" role="img" aria-label="'+label+(activeName?' active string '+activeName:'')+'">'+svg+'</svg>';
@@ -192,6 +192,14 @@
       };
       host.innerHTML=wrap('BULGARIAN KAVAL · D',matches.length?matches.map(renderPattern).join(''):'<text x="250" y="58" fill="#8493a5" text-anchor="middle" font-size="14">Play a charted D-kaval note</text>',matches.length>1?112:90)+'<div class="fingering-legend">○ open&nbsp;&nbsp; ◐ half&nbsp;&nbsp; ● covered&nbsp;&nbsp; ▨ support</div>';
       return;
+    }
+    if(selectedInstrument.customInstrument&&selectedInstrument.kind==='wind'){
+      const entry=selectedInstrument.patterns.find(x=>x.note===note),states=entry?.holes||'';
+      const count=selectedInstrument.holeCount,height=Math.max(110,count*15+28),top=14,bottom=height-14;
+      let svg='<rect x="235" y="5" width="30" height="'+(height-10)+'" rx="14" fill="#9a7954" stroke="#6d5540"/>';
+      for(let i=0;i<count;i++){const y=count===1?(top+bottom)/2:top+i*(bottom-top)/(count-1),state=states[i]||'O',x=i%2===0?226:274,rad=count>16?4:5;svg+='<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+(state==='C'?'#080808':'#fff')+'" stroke="#b99a73" stroke-width="1.5"/>';if(state==='H')svg+='<path d="M '+x+' '+(y-rad)+' A '+rad+' '+rad+' 0 0 1 '+x+' '+(y+rad)+' L '+x+' '+y+' Z" fill="#080808"/>';}
+      svg+='<text x="250" y="'+(height-2)+'" fill="#5be7d0" text-anchor="middle" font-size="10">'+(note||'PLAY A DEFINED NOTE')+'</text>';
+      host.innerHTML=wrap(selectedInstrument.name.toUpperCase()+' · '+count+' HOLES',svg,height+10)+'<div class="fingering-legend">○ open&nbsp;&nbsp; ◐ half&nbsp;&nbsp; ● covered</div>';return;
     }
     if(id==='armenian_duduk'){
       const root=catalog.parseNote(selectedPreset.strings[0])??57,intervals=[-4,-2,0,2,4,5,7,9,11,12],fi=midi===null?-1:intervals.indexOf(midi-root),closed=fi<0?-1:fi<=4?8-fi:fi<=7?8-fi:0,thumb=fi>=0&&fi<=7;
@@ -215,7 +223,7 @@
     if(fretted){
       // Mirror InstrumentNoteVisual.kt: a wooden neck, headstock heel, metal nut,
       // five fret wires, pitch-ordered strings, open-string highlight and note dots.
-      const left=76,right=488,top=13,bottom=91,span=right-left;
+      const visualHeight=Math.max(104,displayStrings.length*11+26),left=76,right=488,top=13,bottom=visualHeight-13,span=right-left;
       const count=displayStrings.length,spacing=(bottom-top)/Math.max(1,count-1);
       let svg='<rect x="48" y="5" width="30" height="94" rx="5" fill="#76583d" stroke="#9b7958" stroke-width="1"/>';
       svg+='<rect x="'+left+'" y="'+top+'" width="'+span+'" height="'+(bottom-top)+'" fill="#5b4636" stroke="#382a20" stroke-width="1"/>';
@@ -231,7 +239,7 @@
         const y=count===1?(top+bottom)/2:top+i*spacing;
         const open=st.open;
         const thickness=Math.max(1.15,2.15-i*.12);
-        svg+='<text x="5" y="'+(y+3)+'" fill="'+(open?'#5be7d0':'#aebbc6')+'" font-size="10" font-family="monospace" font-weight="'+(open?'bold':'normal')+'">'+st.n+'</text>';
+        svg+='<text x="5" y="'+(y+3)+'" fill="'+(open?'#5be7d0':'#aebbc6')+'" font-size="'+(count>8?7:10)+'" font-family="monospace" font-weight="'+(open?'bold':'normal')+'">'+st.n+'</text>';
         svg+='<line x1="'+(left-3)+'" y1="'+y+'" x2="'+right+'" y2="'+y+'" stroke="'+(open?'#5be7d0':'#d5dce3')+'" stroke-width="'+(open?3:thickness)+'" stroke-linecap="round"/>';
         if(st.fret!==null){
           const x=st.fret===0?left:left+span*((st.fret-.5)/6);
@@ -240,7 +248,7 @@
         }
       });
       const title=selectedInstrument.name.toUpperCase()+' · NECK / FIRST FIVE FRETS';
-      host.innerHTML=wrap(title,svg,104);
+      host.innerHTML=wrap(title,svg,visualHeight);
       return;
     }
     const left=35,right=475,top=18,bottom=82,count=displayStrings.length,spacing=(bottom-top)/Math.max(1,count-1);
@@ -304,7 +312,7 @@
   $('tone-play').addEventListener('click',async()=>{if(tonePlaying){await stopTone();return;}toneContext=new(window.AudioContext||window.webkitAudioContext)();await toneContext.resume();const gain=toneContext.createGain();gain.gain.value=Number($('tone-volume').value)/100;gain.connect(toneContext.destination);toneContext.toneGain=gain;const osc=toneContext.createOscillator();osc.frequency.value=toneFrequency();osc.setPeriodicWave(buildToneWave(toneContext));osc.connect(gain);osc.start();toneOscillators=[osc];tonePlaying=true;$('tone-play').textContent='STOP TONE';});
   $('tone-self-test').addEventListener('click',()=>{const d=new dsp.YinPitchDetector(12000,20,5000),tests=[55,82.4069,110,220,440,880,1760];let failures=[],maxError=0;for(const hz of tests){const x=Float32Array.from({length:4096},(_,i)=>.75*Math.sin(2*Math.PI*hz*i/12000));const p=d.estimate(x);if(!p||!p.isUsable){failures.push(hz+'Hz:no lock');continue;}const cents=Math.abs(1200*Math.log2(p.frequencyHz/hz));maxError=Math.max(maxError,cents);if(cents>3)failures.push(hz+'Hz:'+cents.toFixed(1)+'¢');}const base=110,rich=Float32Array.from({length:4096},(_,i)=>{const p=2*Math.PI*base*i/12000;return .18*Math.sin(p)+.65*Math.sin(2*p)+.3*Math.sin(3*p);}),rp=d.estimate(rich);if(!rp||Math.abs(1200*Math.log2(rp.frequencyHz/base))>5)failures.push('harmonics:fundamental');$('tone-self-test-result').textContent=failures.length?'CHECK · '+failures.join(', '):'PASS · 8 tests · max error '+maxError.toFixed(2)+'¢';});
   setToneFrequency(440);
-  instrumentSelect.addEventListener('change',e=>{selectedInstrument=catalog.instrument(e.target.value);selectedPresetId=selectedInstrument.presets[0].id;populateSelectors();});
+  instrumentSelect.addEventListener('change',e=>{selectedInstrument=getInstrumentById(e.target.value);selectedPresetId=selectedInstrument.presets[0].id;populateSelectors();});
   presetSelect.addEventListener('change',e=>{selectedPresetId=e.target.value;selectedPreset=getPresetById(selectedInstrument,selectedPresetId);populateSelectors();});
   ['sensitivity','density','damping'].forEach(id=>$(id).addEventListener('input',()=>{const v=$(id).value;$(id+'-value').textContent=id==='damping'?v+'%':id==='sensitivity'?v+'%':v;localStorage.setItem(id,v);drawGauge();}));
   temperament.addEventListener('change',()=>{localStorage.setItem('temperament',temperament.value);});
