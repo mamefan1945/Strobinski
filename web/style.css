@@ -10,7 +10,7 @@ button,select{font:inherit}
 .top-actions{display:flex;align-items:center;gap:10px;white-space:nowrap}
 #a4-header{font:11px ui-monospace,monospace;color:#5be7d0}
 .icon-button,.text-button{border:0;background:transparent;color:#5be7d0;padding:6px 5px;cursor:pointer;font-size:10px;font-weight:700;letter-spacing:.7px}
-.icon-button{font-size:25px;line-height:1;padding:3px}
+.icon-button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:4px}.settings-icon{display:block;width:24px;height:24px;fill:currentColor}
  .instrument-panel{flex:0 0 150px;min-height:130px;margin-top:7px;padding:17px 18px 12px;border-radius:16px;background:#111a22;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 8px #0004}
 .instrument-top{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 #instrument{min-width:0;max-width:72%;border:0;outline:0;background:transparent;color:#5be7d0;font-size:11px;font-weight:800;letter-spacing:.6px;text-overflow:ellipsis}
