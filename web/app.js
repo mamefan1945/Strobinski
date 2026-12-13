@@ -135,8 +135,15 @@
     // Do not infer the active line from a display-sorted array: retain catalog indices.
     const active=Number.isInteger(target?.index)?target.index:(midi===null?null:(()=>{
       const candidates=selectedPreset.strings.map((n,index)=>({index,m:catalog.parseNote(n)})).filter(x=>x.m!==null);
-      const best=candidates.sort((a,b)=>Math.abs(a.m-midi)-Math.abs(b.m-midi))[0];
-      return best&&Math.abs(best.m-midi)<=1?best.index:null;
+      if(!candidates.length)return null;
+      // A fretted note is normally several semitones above its open string.
+      // Always identify the nearest playable string instead of requiring the
+      // detected pitch to be within one semitone of an open-string target.
+      const playable=candidates.filter(x=>midi>=x.m&&midi-x.m<=24);
+      const best=(playable.length?playable:candidates).sort((a,b)=>
+        playable.length?(midi-a.m)-(midi-b.m):Math.abs(a.m-midi)-Math.abs(b.m-midi)
+      )[0];
+      return best.index;
     })());
     const wrap=(label,svg,height=90)=>'<div class="visual-title">'+label+' <span>'+(note||'LISTENING')+'</span></div><svg class="instrument-svg" viewBox="0 0 500 '+height+'" role="img" aria-label="'+label+'">'+svg+'</svg>';
     if(id==='bulgarian_kaval'&&selectedPreset.id==='d'){
