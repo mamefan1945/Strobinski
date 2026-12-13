@@ -202,7 +202,7 @@
   function updateInstrumentVisual(target,detectedNote){
     $('instrument-visual').dataset.note=detectedNote||'';
     $('instrument-panel').classList.toggle('duduk',selectedInstrument.id==='armenian_duduk');
-    $('instrument-panel').classList.toggle('many-strings',selectedInstrument.customInstrument&&selectedInstrument.kind==='strings'&&selectedPreset.strings.length>8);
+    $('instrument-panel').classList.toggle('many-strings',selectedPreset.strings.length>8);
     renderInstrumentVisual(target,detectedNote);
   }
   function renderInstrumentVisual(target,detectedNote){
