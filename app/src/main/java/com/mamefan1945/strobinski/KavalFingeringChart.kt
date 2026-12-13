@@ -4,33 +4,30 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.URL
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private const val KAVAL_CHART_URL = "https://cdn.shopify.com/s/files/1/0991/3476/7439/files/Fingering-Chart-Zhivko-Vasilev.pdf?v=1769376340"
@@ -38,9 +35,9 @@ private const val KAVAL_CHART_URL = "https://cdn.shopify.com/s/files/1/0991/3476
 private data class KavalChartPosition(val note: String, val register: String, val x: Int, val top: Int, val bottom: Int) {
     val midi: Int get() = kavalNoteMidi(note)
 }
+private enum class KavalHoleState { OPEN, HALF, CLOSED }
+private data class HoleMark(val x: Float, val y: Float, val state: KavalHoleState)
 
-/* Coordinates map to the supplied one-page chart at 1024 x 1448.
-   Fingering artwork is cropped from the original PDF, never reconstructed. */
 private val kavalPositions = buildList {
     val a = listOf("D4", "D#4", "E4", "F4", "F#4", "G4", "G#4", "A4", "A#4", "B4", "C5")
     val ax = listOf(197, 260, 333, 395, 467, 539, 610, 679, 752, 824, 896)
@@ -57,8 +54,7 @@ private val kavalPositions = buildList {
 }
 
 private fun kavalNoteMidi(note: String): Int {
-    val normalized = note.replace("♯", "#").replace("♭", "b")
-    val m = Regex("^([A-G])([#b]?)(-?\\d+)$").matchEntire(normalized) ?: return Int.MIN_VALUE
+    val m = Regex("^([A-G])([#b]?)(-?\\d+)$").matchEntire(note) ?: return Int.MIN_VALUE
     val semitone = mapOf("C" to 0, "D" to 2, "E" to 4, "F" to 5, "G" to 7, "A" to 9, "B" to 11)[m.groupValues[1]] ?: 0
     val accidental = when (m.groupValues[2]) { "#" -> 1; "b" -> -1; else -> 0 }
     return (m.groupValues[3].toInt() + 1) * 12 + semitone + accidental
@@ -70,111 +66,149 @@ internal fun KavalFingeringChart(instrumentId: String, presetId: String, detecte
     val context = LocalContext.current
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
     var loadError by remember { mutableStateOf(false) }
-    var expanded by remember { mutableStateOf(true) }
-    var manual by remember { mutableStateOf<KavalChartPosition?>(null) }
-    var reload by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(reload) {
+    LaunchedEffect(Unit) {
         val loaded = withContext(Dispatchers.IO) { runCatching { loadKavalPdf(context) }.getOrNull() }
         bitmap = loaded
         loadError = loaded == null
     }
-
-    val auto = detectedNote?.let(::kavalNoteMidi)?.let { midi -> kavalPositions.firstOrNull { it.midi == midi } }
-    val selected = manual ?: auto
-    val crop = remember(bitmap, selected) {
-        if (bitmap == null || selected == null) null else cropKavalPosition(bitmap!!, selected)
+    val selected = detectedNote?.let(::kavalNoteMidi)?.let { midi -> kavalPositions.firstOrNull { it.midi == midi } }
+    val marks = remember(bitmap, selected) {
+        if (bitmap == null || selected == null) null else extractKavalHoleMarks(bitmap!!, selected)
     }
-
-    if (compact) {
-        androidx.compose.foundation.layout.Box(
-            Modifier.fillMaxWidth().height(112.dp)
-                .background(Color(0xFF111821), RoundedCornerShape(14.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            when {
-                crop != null && selected != null -> Image(
-                    crop.asImageBitmap(),
-                    "Original ${selected.note} fingering from Zhivko Vasilev's D-kaval chart",
-                    Modifier.fillMaxWidth().height(112.dp),
-                    contentScale = ContentScale.Fit
-                )
-                loadError -> Text("Kaval source chart unavailable · retry in instrument settings",
-                    color = Color(0xFFFFC46B), fontSize = 9.sp)
-                else -> Text("D-kaval · play D4–C♯7 to show its source fingering",
-                    color = Color(0xFF8493A5), fontSize = 9.sp)
-            }
-            Text(selected?.let { it.note + " · " + it.register } ?: "LISTENING",
-                Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp),
-                color = Color(0xFF111821), fontSize = 8.sp, fontWeight = FontWeight.Bold)
-        }
-        return
-    }
-
     Column(
-        Modifier.fillMaxWidth().background(Color(0xFF111821), RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 7.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp)
+        Modifier.fillMaxWidth().height(112.dp).background(Color(0xFF111821), RoundedCornerShape(14.dp))
+            .padding(horizontal = 12.dp, vertical = 7.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("D-KAVAL FINGERING", color = Color(0xFF5BE7D0), fontSize = if (compact) 9.sp else 10.sp,
-                    fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                Text(if (manual != null) "Manual note selection" else if (auto != null) "Matched to detected note" else "Bulgarian Kaval in D",
-                    color = Color(0xFF8493A5), fontSize = 8.sp)
-            }
-            if (manual != null) TextButton(onClick = { manual = null }) { Text("AUTO", color = Color(0xFF5BE7D0), fontSize = 9.sp) }
-            TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "HIDE" else "SHOW", color = Color(0xFF5BE7D0), fontSize = 9.sp) }
+            Text("BULGARIAN KAVAL · D", color = Color(0xFF5BE7D0), fontSize = 8.sp,
+                letterSpacing = 0.8.sp, fontWeight = FontWeight.Bold)
+            androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            Text(selected?.note ?: detectedNote ?: "LISTENING",
+                color = Color(0xFFF3F7FA), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
         }
-        if (expanded) {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(0.dp)) {
-                kavalPositions.forEach { p ->
-                    TextButton(
-                        onClick = { manual = p },
-                        modifier = Modifier.height(27.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 0.dp)
-                    ) {
-                        Text(p.note + when (p.register) { "Low middle" -> "·LM"; "High middle" -> "·HM"; "High" -> "·H"; else -> "·L" }, color = if (selected == p) Color(0xFF5BE7D0) else Color(0xFF8493A5),
-                            fontSize = 10.sp, fontWeight = if (selected == p) FontWeight.Bold else FontWeight.Normal)
+        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            when {
+                marks != null -> Canvas(Modifier.fillMaxWidth().height(66.dp)) {
+                    val radius = 7.dp.toPx()
+                    val frontX = size.width * 0.54f
+                    val top = 5.dp.toPx()
+                    val step = (size.height - 10.dp.toPx()) / 6f
+                    // The seven front holes are vertical; the rear thumb hole sits above-left.
+                    marks.take(7).forEachIndexed { index, mark ->
+                        val state = mark.state
+                        drawKavalDot(frontX, top + step * index, radius, state)
                     }
+                    marks.getOrNull(7)?.let { drawKavalDot(frontX - 31.dp.toPx(), top - 1.dp.toPx(), radius, it.state) }
                 }
+                loadError -> Text("Kaval reference chart could not be loaded", color = Color(0xFFFFC46B), fontSize = 9.sp)
+                selected == null -> Text("Play a note from D4 to C♯7", color = Color(0xFF8493A5), fontSize = 9.sp)
+                else -> Text("Reading source fingering…", color = Color(0xFF8493A5), fontSize = 9.sp)
             }
-            val fingeringHeight = if (compact) 112.dp else 170.dp
-            // Keep this slot the same size whether a note is detected or not.
-            // Otherwise the fingering image appears only on a detected note,
-            // stealing height from the weighted strobe display and shrinking it.
-            androidx.compose.foundation.layout.Box(
-                Modifier.fillMaxWidth().height(fingeringHeight),
-                contentAlignment = Alignment.Center
-            ) {
-                when {
-                    crop != null && selected != null -> Image(
-                        crop.asImageBitmap(),
-                        "Original " + selected.note + " fingering from Zhivko Vasilev's D-kaval chart",
-                        Modifier.height(fingeringHeight).align(Alignment.Center),
-                        contentScale = ContentScale.Fit
-                    )
-                    loadError -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Source chart unavailable.", color = Color(0xFFFFC46B), fontSize = 9.sp)
-                        TextButton(onClick = { reload++ }) {
-                            Text("RETRY", color = Color(0xFF5BE7D0), fontSize = 9.sp)
-                        }
-                    }
-                    else -> Text(
-                        "Play a note from D4 to C♯7, or select one above.",
-                        color = Color(0xFF8493A5), fontSize = 9.sp
-                    )
-                }
-            }
-            Text(
-                selected?.let { it.note + " · " + it.register + " register" } ?: "Waiting for a detected note",
-                Modifier.fillMaxWidth(),
-                color = Color(0xFFF3F7FA), fontSize = 9.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                maxLines = 1
-            )
         }
-        Text("Source: Zhivko Vasilev · Bulgarian Kaval in D", color = Color(0xFF8493A5), fontSize = 7.sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Text("●", color = Color.White, fontSize = 9.sp); Text(" open  ", color = Color(0xFF8493A5), fontSize = 8.sp)
+            Text("●", color = Color(0xFF929BA5), fontSize = 9.sp); Text(" half  ", color = Color(0xFF8493A5), fontSize = 8.sp)
+            Text("●", color = Color(0xFF080808), fontSize = 9.sp); Text(" covered", color = Color(0xFF8493A5), fontSize = 8.sp)
+        }
     }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawKavalDot(
+    x: Float, y: Float, radius: Float, state: KavalHoleState
+) {
+    val fill = when (state) {
+        KavalHoleState.OPEN -> Color.White
+        KavalHoleState.HALF -> Color(0xFF929BA5)
+        KavalHoleState.CLOSED -> Color(0xFF080808)
+    }
+    drawCircle(Color(0xFF526171), radius, androidx.compose.ui.geometry.Offset(x, y))
+    drawCircle(fill, radius * 0.78f, androidx.compose.ui.geometry.Offset(x, y))
+}
+
+private fun extractKavalHoleMarks(bitmap: Bitmap, p: KavalChartPosition): List<HoleMark>? {
+    val sx = bitmap.width / 1024f
+    val sy = bitmap.height / 1448f
+    val centerX = (p.x * sx).roundToInt()
+    val halfWidth = (27 * sx).roundToInt()
+    val left = (centerX - halfWidth).coerceIn(0, bitmap.width - 1)
+    val right = (centerX + halfWidth).coerceIn(left + 1, bitmap.width)
+    val top = ((p.top + 7) * sy).roundToInt().coerceIn(0, bitmap.height - 1)
+    val bottom = ((p.bottom - 7) * sy).roundToInt().coerceIn(top + 1, bitmap.height)
+    val width = right - left
+    val height = bottom - top
+    val pixels = IntArray(width * height)
+    bitmap.getPixels(pixels, 0, width, left, top, width, height)
+    val seen = BooleanArray(pixels.size)
+    val components = mutableListOf<HoleMark>()
+    val queue = IntArray(pixels.size)
+    for (start in pixels.indices) {
+        if (seen[start] || !isKavalInk(pixels[start])) continue
+        var head = 0; var tail = 0
+        queue[tail++] = start; seen[start] = true
+        var minX = width; var maxX = 0; var minY = height; var maxY = 0
+        var sumX = 0L; var sumY = 0L; var count = 0
+        while (head < tail) {
+            val index = queue[head++]
+            val x = index % width; val y = index / width
+            minX = minOf(minX, x); maxX = maxOf(maxX, x)
+            minY = minOf(minY, y); maxY = maxOf(maxY, y)
+            sumX += x; sumY += y; count++
+            for (dy in -1..1) for (dx in -1..1) {
+                val nx = x + dx; val ny = y + dy
+                if (nx !in 0 until width || ny !in 0 until height) continue
+                val ni = ny * width + nx
+                if (!seen[ni] && isKavalInk(pixels[ni])) {
+                    seen[ni] = true
+                    if (tail < queue.size) queue[tail++] = ni
+                }
+            }
+        }
+        val bw = maxX - minX + 1; val bh = maxY - minY + 1
+        // Circle outlines/fills are compact, approximately round components.
+        if (count >= 8 && bw in 7..34 && bh in 7..34 && abs(bw - bh) <= maxOf(5, maxOf(bw, bh) / 2)) {
+            val cx = (sumX.toFloat() / count)
+            val cy = (sumY.toFloat() / count)
+            val sampleX = cx.roundToInt().coerceIn(0, width - 1)
+            val sampleY = cy.roundToInt().coerceIn(0, height - 1)
+            val color = pixels[sampleY * width + sampleX]
+            components += HoleMark(cx, cy, classifyKavalHole(color))
+        }
+    }
+    if (components.size < 8) return null
+    // Seven front holes share a vertical centerline. The thumb marker is the remaining
+    // compact circle offset horizontally; choose the best seven-hole aligned group.
+    val candidates = components.sortedBy { it.x }
+    val front = candidates.groupBy { (it.x * 4f).roundToInt() }.values
+        .filter { it.size >= 7 }.maxByOrNull { it.size }
+        ?.sortedBy { it.y }?.take(7) ?: run {
+            val byY = components.sortedBy { it.y }
+            val best = (0..byY.size - 7).map { byY.subList(it, it + 7) }
+                .minByOrNull { group -> group.maxOf { it.x } - group.minOf { it.x } } ?: return null
+            best
+        }
+    val remaining = components.filterNot { it in front }
+    val thumb = remaining.minByOrNull { abs(it.y - front.first().y) + abs(it.x - front.map { f -> f.x }.average().toFloat()) }
+        ?: return null
+    return front.sortedBy { it.y } + thumb
+}
+
+private fun isKavalInk(color: Int): Boolean {
+    val r = android.graphics.Color.red(color)
+    val g = android.graphics.Color.green(color)
+    val b = android.graphics.Color.blue(color)
+    return (r < 105 && g < 105 && b < 105) ||
+        (r < 150 && g < 150 && b < 150 && abs(r - g) < 18 && abs(g - b) < 18) ||
+        (b > r + 35 && b > g + 20 && b < 245)
+}
+
+private fun classifyKavalHole(color: Int): KavalHoleState {
+    val r = android.graphics.Color.red(color)
+    val g = android.graphics.Color.green(color)
+    val b = android.graphics.Color.blue(color)
+    if (r < 95 && g < 95 && b < 95) return KavalHoleState.CLOSED
+    if (abs(r - g) < 20 && abs(g - b) < 20 && r in 95..205) return KavalHoleState.HALF
+    return KavalHoleState.OPEN
 }
 
 private fun loadKavalPdf(context: Context): Bitmap {
@@ -199,42 +233,4 @@ private fun loadKavalPdf(context: Context): Bitmap {
             } finally { page.close() }
         }
     }
-}
-
-private fun cropKavalPosition(bitmap: Bitmap, p: KavalChartPosition): Bitmap {
-    val sx = bitmap.width / 1024f
-    val sy = bitmap.height / 1448f
-    val center = (p.x * sx).roundToInt()
-    val halfWidth = (27 * sx).roundToInt()
-    val left = (center - halfWidth).coerceIn(0, bitmap.width - 2)
-    val right = (center + halfWidth).coerceIn(left + 1, bitmap.width)
-    // Keep a small safety margin inside each note's row so markings from
-    // neighboring registers cannot leak into the displayed fingering.
-    val top = ((p.top + 7) * sy).roundToInt().coerceIn(0, bitmap.height - 2)
-    val bottom = ((p.bottom - 7) * sy).roundToInt().coerceIn(top + 1, bitmap.height)
-    val cropped = Bitmap.createBitmap(bitmap, left, top, right - left, bottom - top)
-    return removeKavalPaperBackground(cropped)
-}
-
-/* Convert neutral near-white PDF paper to transparency so every fingering
-   blends into the same dark Compose card. Preserve antialiased dark strokes. */
-private fun removeKavalPaperBackground(source: Bitmap): Bitmap {
-    val result = Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888)
-    val pixels = IntArray(source.width * source.height)
-    source.getPixels(pixels, 0, source.width, 0, 0, source.width, source.height)
-    for (i in pixels.indices) {
-        val color = pixels[i]
-        val alpha = android.graphics.Color.alpha(color)
-        val r = android.graphics.Color.red(color)
-        val g = android.graphics.Color.green(color)
-        val b = android.graphics.Color.blue(color)
-        // Flatten any transparency onto solid white. This also restores the
-        // near-white PDF paper that was made transparent in the previous pass.
-        val outR = (r * alpha + 255 * (255 - alpha)) / 255
-        val outG = (g * alpha + 255 * (255 - alpha)) / 255
-        val outB = (b * alpha + 255 * (255 - alpha)) / 255
-        pixels[i] = android.graphics.Color.rgb(outR, outG, outB)
-    }
-    result.setPixels(pixels, 0, source.width, 0, 0, source.width, source.height)
-    return result
 }
