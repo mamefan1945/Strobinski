@@ -31,7 +31,7 @@
     if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(w*dpr))canvas.width=canvas.height=Math.round(w*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,w);
     const cx=300,cy=306,side=600,rim=side*.035,face=side*.465;
-    const brass=ctx.createConicGradient(0,cx,cy);
+    const brass=ctx.createConicGradient?ctx.createConicGradient(0,cx,cy):ctx.createLinearGradient(0,0,side,side);
     ['#68451f','#e1bc70','#9a682e','#f0d18b','#795027','#d5a95d','#68451f'].forEach((color,i)=>brass.addColorStop(i/6,color));
     ctx.beginPath();ctx.arc(cx,cy,face+rim*1.9,0,TAU);ctx.fillStyle='#17130e';ctx.fill();
     ctx.beginPath();ctx.arc(cx,cy,face+rim*1.45,0,TAU);ctx.strokeStyle=brass;ctx.lineWidth=rim*1.7;ctx.stroke();
@@ -169,10 +169,9 @@
   }
   // Browsers require a user gesture for microphone permission. Keep the tuner face clean
   // like Android; the first tap on the instrument or dial starts listening.
-  document.querySelector('.app').addEventListener('pointerdown',event=>{
-    if(active||event.target.closest('button,select,input,textarea,a,[role="button"]'))return;
-    start.click();
-  });
+  const enableMicrophone=()=>{if(!active&&!start.disabled)start.click();};
+  canvas.addEventListener('pointerdown',enableMicrophone);
+  $('instrument-visual').addEventListener('pointerdown',enableMicrophone);
   start.addEventListener('click',async()=>{
     if(active){await stop();return;}
     start.disabled=true;$('status').textContent='Requesting microphone access…';stabilizer=new dsp.PitchStabilizer();
