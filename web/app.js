@@ -192,7 +192,7 @@
     instrumentSelect.innerHTML='';allInstruments().forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.customInstrument?'★ '+x.name:x.name;instrumentSelect.append(o);});instrumentSelect.value=selectedInstrument.id;
     selectedPreset=getPresetById(selectedInstrument,selectedPresetId);selectedPresetId=selectedPreset.id;presetSelect.innerHTML='';[...selectedInstrument.presets,...tuningStore.list(selectedInstrument.id)].forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.custom?'★ '+x.name:x.name;presetSelect.append(o);});presetSelect.value=selectedPreset.id;
     $('preset-label').textContent=selectedInstrument.subOptionLabel;$('preset-notes').textContent=selectedPreset.strings.join('   ');refreshCustomTuningControls();
-    $('instrument-panel').classList.toggle('duduk',selectedInstrument.id==='armenian_duduk');renderInstrumentVisual(null,null);
+    $('instrument-panel').classList.toggle('duduk',selectedInstrument.id==='armenian_duduk');$('instrument-panel').classList.toggle('many-strings',selectedInstrument.customInstrument&&selectedInstrument.kind==='strings'&&selectedPreset.strings.length>8);renderInstrumentVisual(null,null);
     localStorage.setItem('instrument',selectedInstrument.id);localStorage.setItem('preset',selectedPreset.id);
     detector.setFrequencyRange(selectedInstrument.minFundamentalHz,selectedInstrument.maxFundamentalHz);harmonicAnalyzer.maxHz=selectedInstrument.harmonicCeilingHz;
     drawGauge();
@@ -200,6 +200,7 @@
   function updateInstrumentVisual(target,detectedNote){
     $('instrument-visual').dataset.note=detectedNote||'';
     $('instrument-panel').classList.toggle('duduk',selectedInstrument.id==='armenian_duduk');
+    $('instrument-panel').classList.toggle('many-strings',selectedInstrument.customInstrument&&selectedInstrument.kind==='strings'&&selectedPreset.strings.length>8);
     renderInstrumentVisual(target,detectedNote);
   }
   function renderInstrumentVisual(target,detectedNote){
@@ -224,7 +225,7 @@
     }
     if(selectedInstrument.customInstrument&&selectedInstrument.kind==='wind'){
       const entry=selectedInstrument.patterns.find(x=>x.note===note),states=entry?.holes||'';
-      const count=selectedInstrument.holeCount,height=Math.max(110,count*15+28),top=14,bottom=height-14;
+      const count=selectedInstrument.holeCount,height=120,top=12,bottom=height-12;
       let svg='<rect x="235" y="5" width="30" height="'+(height-10)+'" rx="14" fill="#9a7954" stroke="#6d5540"/>';
       for(let i=0;i<count;i++){const y=count===1?(top+bottom)/2:top+i*(bottom-top)/(count-1),state=states[i]||'O',x=i%2===0?226:274,rad=count>16?4:5;svg+='<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+(state==='C'?'#080808':'#fff')+'" stroke="#b99a73" stroke-width="1.5"/>';if(state==='H')svg+='<path d="M '+x+' '+(y-rad)+' A '+rad+' '+rad+' 0 0 1 '+x+' '+(y+rad)+' L '+x+' '+y+' Z" fill="#080808"/>';}
       svg+='<text x="250" y="'+(height-2)+'" fill="#5be7d0" text-anchor="middle" font-size="10">'+(note||'PLAY A DEFINED NOTE')+'</text>';
