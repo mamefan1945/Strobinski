@@ -2,6 +2,9 @@
   const $ = id => document.getElementById(id);
   const noteNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
   const canvas=$('gauge'),ctx=canvas.getContext('2d');
+  const historyCanvas=$('history'),historyCtx=historyCanvas.getContext('2d');
+  const settingsPanel=$('settings-panel'),settingsToggle=$('settings-toggle');
+  let frozen=false,historyValues=[];
   const a4=$('a4'),tolerance=$('tolerance'),start=$('start');
   let audioContext,analyser,source,stream,active=false,raf=0,lastAnalysis=0,lastFrame=0;
   let pitchState=null,phases=Array(7).fill(0),velocities=Array(7).fill(0),lastCents=null;
@@ -19,6 +22,14 @@
     const shift=Math.abs(den)>1e-12?Math.max(-1,Math.min(1,.5*(l-r)/den)):0;
     const hz=sampleRate/(candidate+shift);
     return Number.isFinite(hz)&&hz>=40&&hz<=1000?{hz,confidence:1-cmnd[candidate],rms}:null;
+  }
+  function drawHistory(){
+    const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,historyCanvas.clientWidth),h=Math.max(1,historyCanvas.clientHeight);
+    if(historyCanvas.width!==Math.round(w*dpr)||historyCanvas.height!==Math.round(h*dpr)){historyCanvas.width=Math.round(w*dpr);historyCanvas.height=Math.round(h*dpr);}
+    historyCtx.setTransform(dpr,0,0,dpr,0,0);historyCtx.clearRect(0,0,w,h);
+    historyCtx.strokeStyle='#43515e';historyCtx.lineWidth=1;historyCtx.beginPath();historyCtx.moveTo(0,h-5);historyCtx.lineTo(w,h-5);historyCtx.stroke();
+    for(let i=1;i<8;i++){const x=w*i/8;historyCtx.strokeStyle='#293541';historyCtx.beginPath();historyCtx.moveTo(x,h-12);historyCtx.lineTo(x,h);historyCtx.stroke();}
+    if(historyValues.length>1){historyCtx.strokeStyle='#5be7d0';historyCtx.lineWidth=1.5;historyCtx.beginPath();historyValues.forEach((v,i)=>{const x=i/(historyValues.length-1)*w,y=h/2-Math.max(-50,Math.min(50,v))/50*(h*.38);i?historyCtx.lineTo(x,y):historyCtx.moveTo(x,y);});historyCtx.stroke();}
   }
   function drawGauge(){
     const dpr=Math.min(window.devicePixelRatio||1,2),w=600;
@@ -63,7 +74,7 @@
   function render(now){
     raf=requestAnimationFrame(render);
     const dt=lastFrame?Math.min((now-lastFrame)/1000,.05):0;lastFrame=now;
-    if(dt>0){
+    if(dt>0&&!frozen){
       if(pitchState&&pitchState.confidence>=.55){
         // Match Android normal mode: all seven density zones share one phase
         // and one frequency-error velocity, anchored to the outer phase.
@@ -80,13 +91,13 @@
         velocities=Array(7).fill(0);
       }
     }
-    if(active&&analyser&&now-lastAnalysis>=65){
+    if(active&&analyser&&!frozen&&now-lastAnalysis>=65){
       lastAnalysis=now;analyser.getFloatTimeDomainData(buffer);
       const pitch=yin(buffer.subarray(buffer.length-2048),audioContext.sampleRate);
       if(pitch&&pitch.confidence>=.55){
         const midi=69+12*Math.log2(pitch.hz/Number(a4.value)),nearest=Math.round(midi);
         const hz=Number(a4.value)*Math.pow(2,(nearest-69)/12),cents=1200*Math.log2(pitch.hz/hz);
-        pitchState={...pitch,display:noteNames[(nearest%12+12)%12]+(Math.floor(nearest/12)-1),targetHz:hz};lastCents=cents;
+        pitchState={...pitch,display:noteNames[(nearest%12+12)%12]+(Math.floor(nearest/12)-1),targetHz:hz};lastCents=cents;historyValues.push(cents);if(historyValues.length>80)historyValues.shift();
         $('status').textContent=Math.abs(cents)<=Number(tolerance.value)?'In tune':'Adjust instrument pitch';
       }else{pitchState=null;lastCents=null;$('status').textContent='Listening… no stable pitch detected';}
     }
@@ -97,7 +108,7 @@
     if(source){try{source.disconnect()}catch{}source=null;}
     if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
     if(audioContext){await audioContext.close();audioContext=null;}
-    analyser=null;pitchState=null;lastCents=null;start.textContent='Start microphone';start.disabled=false;$('status').textContent='Microphone stopped.';
+    analyser=null;pitchState=null;lastCents=null;start.textContent='TAP TO LISTEN';start.disabled=false;$('listen-state').textContent='MICROPHONE OFF';$('status').textContent='Microphone stopped.';
     lastFrame=0;
   }
   start.addEventListener('click',async()=>{
@@ -108,14 +119,20 @@
       audioContext=new(window.AudioContext||window.webkitAudioContext)();await audioContext.resume();
       analyser=audioContext.createAnalyser();analyser.fftSize=4096;analyser.smoothingTimeConstant=0;
       source=audioContext.createMediaStreamSource(stream);source.connect(analyser);
-      active=true;start.textContent='Stop microphone';$('status').textContent='Listening…';lastAnalysis=0;lastFrame=0;
+      active=true;start.textContent='LISTENING';$('listen-state').textContent='LISTENING';$('status').textContent='Listening…';lastAnalysis=0;lastFrame=0;
     }catch(error){$('status').textContent='Microphone unavailable: '+(error.message||error);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;}
     finally{start.disabled=false;}
   });
   a4.addEventListener('input',()=>{$('a4-value').textContent=Number(a4.value).toFixed(1)+' Hz';});
   tolerance.addEventListener('input',()=>{$('tolerance-value').textContent=tolerance.value+'¢';drawGauge();});
-  window.addEventListener('resize',drawGauge);
+  window.addEventListener('resize',()=>{drawGauge();drawHistory();});
+  settingsToggle.addEventListener('click',()=>{settingsPanel.hidden=!settingsPanel.hidden;});
+  $('settings-close').addEventListener('click',()=>{settingsPanel.hidden=true;});
+  $('freeze').addEventListener('click',()=>{frozen=!frozen;$('freeze').textContent=frozen?'UNFREEZE':'FREEZE';$('freeze').classList.toggle('amber',frozen);});
+  $('harmonic').addEventListener('click',()=>{const b=$('harmonic'),on=b.dataset.mode!=='harmonic';b.dataset.mode=on?'harmonic':'normal';b.innerHTML='<i></i>'+(on?'HARMONIC':'NORMAL');});
+  $('tone').addEventListener('click',()=>{$('status').textContent='Tone generator is not yet available in the browser version.';});
+  $('instrument').addEventListener('change',e=>{const names={bulgarian_kaval:'Play a charted D-kaval note',armenian_duduk:'Play a note in the selected duduk key',guitar:'Play a single open string',turkish_ney:'Play the selected ney reference note',turkish_oud:'Play a single open course',violin:'Play an open string',viola:'Play an open string',cello:'Play an open string',bass_guitar:'Play an open string',banjo:'Play an open string',mandolin:'Play an open string',flute:'Play the selected reference note',piano:'Play a single piano note'};$('instrument-guidance').textContent=names[e.target.value]||'Play a note';});
   if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
   if(!navigator.mediaDevices?.getUserMedia){start.disabled=true;$('status').textContent='Microphone input requires HTTPS and a supported browser.';}
-  drawGauge();render(performance.now());
+  drawGauge();drawHistory();render(performance.now());
 })();
