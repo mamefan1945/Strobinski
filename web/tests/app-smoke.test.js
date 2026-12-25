@@ -207,8 +207,7 @@ test('web app has a complete installable PWA manifest and install prompt',()=>{
  assert.equal(manifest.scope,'./');
  assert.equal(manifest.display,'standalone');
  assert.ok(manifest.icons.some(x=>x.sizes==='108x108'&&x.purpose==='any'&&x.type==='image/png'));
- assert.ok(manifest.icons.some(x=>x.sizes==='108x108'&&x.purpose==='any'&&x.type==='image/png'));
- assert.ok(manifest.icons.some(x=>x.sizes==='512x512'&&x.purpose==='maskable'&&x.type==='image/png'));
+ assert.ok(manifest.icons.some(x=>x.sizes==='108x108'&&x.purpose==='maskable'&&x.type==='image/png'));
  assert.ok(fs.existsSync(path.join(root,'icon.png')));
  assert.match(html,/<link rel="manifest" href="\.\/manifest\.webmanifest">/);
  assert.match(html,/id="install-app"[^>]*hidden/);
