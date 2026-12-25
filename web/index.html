@@ -28,9 +28,8 @@
     </section>
 
     <section class="history-panel" aria-label="Pitch history">
-      <span>PITCH HISTORY</span>
-      <canvas id="history"></canvas>
-    </section>
+      <div class="history-heading"><span>PITCH HISTORY · LAST 12 SECONDS</span><button id="history-clear" type="button" aria-label="Clear pitch history">CLEAR</button></div><canvas id="history"></canvas><div id="history-readout" class="history-readout">No pitch samples yet</div>
+    </section><section id="harmonic-diagnostics" class="harmonic-diagnostics" aria-label="Measured harmonic partials" hidden><div class="diagnostic-heading"><strong>HARMONIC PARTIALS</strong><span id="analysis-latency">DSP —</span></div><div id="harmonic-readout" class="harmonic-grid"></div></section>
 
     <div class="mode-row">
       <button id="freeze" class="text-button amber">FREEZE</button>
