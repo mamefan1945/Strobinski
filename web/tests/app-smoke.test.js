@@ -206,13 +206,13 @@ test('web app has a complete installable PWA manifest and install prompt',()=>{
  assert.equal(manifest.start_url,'./');
  assert.equal(manifest.scope,'./');
  assert.equal(manifest.display,'standalone');
- assert.ok(manifest.icons.some(x=>x.sizes==='192x192'&&x.purpose==='any'&&x.type==='image/png'));
- assert.ok(manifest.icons.some(x=>x.sizes==='512x512'&&x.purpose==='any'&&x.type==='image/png'));
+ assert.ok(manifest.icons.some(x=>x.sizes==='108x108'&&x.purpose==='any'&&x.type==='image/png'));
+ assert.ok(manifest.icons.some(x=>x.sizes==='108x108'&&x.purpose==='any'&&x.type==='image/png'));
  assert.ok(manifest.icons.some(x=>x.sizes==='512x512'&&x.purpose==='maskable'&&x.type==='image/png'));
  assert.ok(fs.existsSync(path.join(root,'icon.png')));
  assert.match(html,/<link rel="manifest" href="\.\/manifest\.webmanifest">/);
  assert.match(html,/id="install-app"[^>]*hidden/);
- assert.match(sw,/strobinski-v20/);
+ assert.match(sw,/strobinski-v21/);
  assert.match(sw,/\.\/manifest\.webmanifest/);
  assert.match(sw,/\.\/icon\.png/);
  assert.match(app,/beforeinstallprompt/);
