@@ -60,3 +60,8 @@ test('harmonic analyzer honors its ceiling above 6 kHz',()=>{
  const limited=new HarmonicAnalyzer(rate,6000).estimate(samples,base);
  assert.equal(limited[2],null);
 });
+
+
+test('reused YIN buffers preserve accuracy across consecutive frequencies',()=>{const d=new YinPitchDetector(12000,25,5000);for(const hz of [27.5,55,82.4069,110,220,440,880,1760,330,73.416]){const p=d.estimate(sine(hz,12000,2048,.71));assert.ok(p&&p.isUsable,'lock '+hz);assert.ok(Math.abs(p.frequencyHz/hz-1)<.003,'error '+hz+': '+p.frequencyHz);}});
+test('harmonic diagnostics expose measured frequencies and relative levels',()=>{const rate=48000,n=8192,base=110,amps=[1,.5,.25,.125,.06,.03,.015],x=Float32Array.from({length:n},(_,i)=>amps.reduce((v,a,k)=>v+a*Math.sin(2*Math.PI*base*(k+1)*i/rate),0));const details=new HarmonicAnalyzer(rate,12000).estimateDetailed(x,base);assert.equal(details.length,7);details.forEach((p,i)=>{assert.ok(p&&p.frequencyHz);assert.ok(Math.abs(p.frequencyHz-base*(i+1))<1.5);assert.ok(Number.isFinite(p.relativeDb));});assert.ok(details[1].relativeDb<0);});
+test('harmonic diagnostics do not invent absent partials',()=>{const rate=48000,n=8192,base=110,x=Float32Array.from({length:n},(_,i)=>Math.sin(2*Math.PI*base*i/rate));const details=new HarmonicAnalyzer(rate,12000).estimateDetailed(x,base);assert.ok(details[0]);assert.equal(details[1],null);assert.equal(details[6],null);});
