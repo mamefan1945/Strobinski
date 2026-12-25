@@ -218,3 +218,6 @@ test('web app has a complete installable PWA manifest and install prompt',()=>{
  assert.match(app,/beforeinstallprompt/);
  assert.match(app,/appinstalled/);
 });
+
+
+test('history, harmonic diagnostics, and full piano range are wired',()=>{const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');for(const id of ['history-clear','history-readout','harmonic-diagnostics','harmonic-readout','analysis-latency'])assert.match(html,new RegExp('id="'+id+'"'));assert.match(app,/PIANO · 88-KEY RANGE/);assert.match(app,/whiteMidi/);assert.match(app,/12000/);assert.match(app,/relativeDb/);});
