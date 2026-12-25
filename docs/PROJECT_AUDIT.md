@@ -372,3 +372,14 @@ The web CI run and Pages deployment are still the release gate. Actual microphon
 - Added automated regression coverage for manifest metadata, icon declarations, cache assets, and install-prompt wiring.
 - This change is isolated to `web/**` and this audit file. Android app source and Android build configuration are untouched.
 - Installation requires a supported browser on the secure HTTPS GitHub Pages origin. On Android Chrome, use the page's **INSTALL** control when it appears, or Chrome's menu > **Install app** / **Add to Home screen**. The browser decides when to offer installation; the web app cannot force the prompt.
+
+
+## Browser tuner accuracy, diagnostics, latency, and piano-range improvements (2026-12-25)
+
+- Optimized browser YIN and FFT paths to reuse typed-array work buffers rather than allocate difference, CMND, FFT, and window buffers on each analysis frame.
+- Added measured harmonic-partial diagnostics for all seven partials, including frequency, relative level, and visual level meters. Missing partials remain absent rather than synthesized.
+- Reworked pitch history into a 12-second cents-deviation trace with zero reference, current cents/note readout, and CLEAR control.
+- Expanded the piano visual to the complete A0–C8 88-key range.
+- Added per-analysis DSP execution-time reporting; this is computation time, not microphone-to-display latency.
+- Corrected PWA icon metadata to the actual 108×108 source PNG and advanced the service-worker cache to v21.
+- Changes remain web-only. Synthetic tests cannot certify acoustic accuracy or physical microphone routing; those require target-device testing.
