@@ -146,7 +146,7 @@
     }
     drawGauge();drawHistory();
   }
-  function renderDiagnostics(){const panel=$('harmonic-diagnostics');panel.hidden=!harmonicMode;$('analysis-latency').textContent='DSP '+analysisMs.toFixed(1)+' ms';$('harmonic-readout').innerHTML=harmonicDetails.map((p,i)=>{const hz=p?.frequencyHz,level=p?Math.max(0,Math.min(100,(p.relativeDb+60)/60*100)):0;return '<div class="harmonic-cell"><b>'+(hz?hz.toFixed(1)+' Hz':'—')+'</b><small>H'+(i+1)+' · '+(p?p.relativeDb.toFixed(1)+' dB':'NO PEAK')+'</small><i style="--level:'+level+'%"></i></div>';}).join('');}
+  function renderDiagnostics(){const panel=$('harmonic-diagnostics');panel.hidden=!harmonicMode;$('analysis-latency').textContent='DSP '+analysisMs.toFixed(1)+' ms';if(!harmonicMode)return;$('harmonic-readout').innerHTML=harmonicDetails.map((p,i)=>{const hz=p?.frequencyHz,level=p?Math.max(0,Math.min(100,(p.relativeDb+60)/60*100)):0;return '<div class="harmonic-cell"><b>'+(hz?hz.toFixed(1)+' Hz':'—')+'</b><small>H'+(i+1)+' · '+(p?p.relativeDb.toFixed(1)+' dB':'NO PEAK')+'</small><i style="--level:'+level+'%"></i></div>';}).join('');}
   function getTarget(frequency,nearestMidi){
     const notes=selectedPreset.strings.map((note,index)=>({note,index,midi:catalog.parseNote(note)})).filter(x=>x.midi!==null);
     if(notes.length){const best=notes.map(n=>({...n,frequency:catalog.targetFrequency(Number(a4.value),n.midi,temperament.value)})).sort((a,b)=>Math.abs(1200*Math.log2(frequency/a.frequency))-Math.abs(1200*Math.log2(frequency/b.frequency)))[0];if(Math.abs(1200*Math.log2(frequency/best.frequency))<=150)return best;}
